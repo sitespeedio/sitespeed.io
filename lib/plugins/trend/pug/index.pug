@@ -11,6 +11,10 @@
 - const signed = (metric, value) => (value < 0 ? '−' : '+') + format(metric, Math.abs(value))
 - const percent = value => (value < 0 ? '−' : '+') + Math.abs(value).toFixed(Math.abs(value) < 10 ? 1 : 0) + ' %'
 - const label = metric => h.metricName(metric.split('.').pop())
+//- Layout shift is a score near 0, so a percent says little and 'slower' is wrong
+- const changeText = (metric, v) => signed(metric, v.currentMedian - v.baselineMedian) + (isTime(metric) ? ` (${percent(v.change)})` : '')
+- const worse = metric => isTime(metric) ? 'slower' : 'higher'
+- const slowerText = row => isTime(row.metric) ? `${label(row.metric)} got ${Math.round(row.verdict.change)}% slower` : `${label(row.metric)} went up from ${format(row.metric, row.verdict.baselineMedian)} to ${format(row.metric, row.verdict.currentMedian)}`
 - const day = timestamp => String(timestamp).slice(0, 16).replace('T', ' ')
 - const date = timestamp => String(timestamp).slice(0, 10)
 - const rows = followed.filter(metric => !missing.includes(metric) || tests.some(test => test.values[metric] !== undefined)).map(metric => ({ metric, verdict: get(trend.metrics, metric), values: tests.map(test => test.values[metric]) }))
@@ -41,7 +45,7 @@
     .cmp-verdict-sub The trend compares the last #{currentCount} tests of this page with the #{baselineCount} tests before, so it starts to compare after #{h.plural(required - tests.length, 'more test')}. The first test in the history is from #{first}.
   else if slower.length > 0
     .cmp-verdict-line
-      b #{slower.map(row => label(row.metric) + ' got ' + Math.round(row.verdict.change) + '% slower').join(', ')}
+      b #{slower.map(slowerText).join(', ')}
     .cmp-verdict-sub= windowLine
   else
     .cmp-verdict-line
@@ -51,7 +55,7 @@
       - const v = closest.row.verdict
       .cmp-verdict-sub
         if v.currentMedian > v.baselineMedian
-          | Closest to an alert: #{label(closest.row.metric)} is #{signed(closest.row.metric, v.currentMedian - v.baselineMedian)} (#{percent(v.change)}) above the tests before. It alerts at #{signed(closest.row.metric, v.limit - v.baselineMedian)}.
+          | Closest to an alert: #{label(closest.row.metric)} is #{changeText(closest.row.metric, v)} above the tests before. It alerts at #{signed(closest.row.metric, v.limit - v.baselineMedian)}.
         else
           | Every metric is at or below the median of the tests before.
   if missing.length > 0 && tests.length > 0
@@ -101,20 +105,20 @@ if tests.length > 0
               | #{format(row.metric, verdict.baselineMedian)}
               span.cmp-arrow  →
               |  #{format(row.metric, verdict.currentMedian)}
-            small #{signed(row.metric, verdict.currentMedian - verdict.baselineMedian)} (#{percent(verdict.change)}) · p #{verdict.pValue.toPrecision(2)}
+            small #{changeText(row.metric, verdict)} · p #{verdict.pValue.toPrecision(2)}
             small(class=slow ? 'trend-limit' : '') alerts at #{format(row.metric, verdict.limit)}
           else
             b= format(row.metric, row.values.at(-1))
             small this test
         .cmp-metric-chip
           if slow
-            span.cmp-chip.cmp-chip--error slower
+            span.cmp-chip.cmp-chip--error= worse(row.metric)
           else if small
-            span.cmp-chip.cmp-chip--warning slower, under limit
+            span.cmp-chip.cmp-chip--warning #{worse(row.metric)}, under limit
           else if verdict
             span.cmp-chip.cmp-chip--neutral no change
           else
-            span.cmp-chip.cmp-chip--neutral #{tests.length} of #{required}
+            span.cmp-chip.cmp-chip--neutral #{measured.length} of #{required}
     .cmp-legend
       if enough
         span
@@ -129,7 +133,7 @@ if tests.length > 0
             | Median of the #{baselineCount} tests before
           span
             span.trend-swatch--alert
-            | Alert zone: p below 0.01 and at least #{options.trend.minChangePercent}% and #{options.trend.minChangeValue} (ms for timings) slower
+            | Alert zone: p below 0.01 and at least #{options.trend.minChangePercent}% and #{options.trend.minChangeValue} ms#{rows.some(row => !isTime(row.metric)) ? ` (${options.trend.minChangeCLS} for layout shift)` : ''} slower
       else
         span
           span.cmp-swatch.trend-swatch--history
