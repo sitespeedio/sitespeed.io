@@ -1,16 +1,76 @@
 //
-// Trend tab — one bar for each test, coloured like the baseline and
+// Trend tab — one dot for each test, coloured like the baseline and
 // current series of the Compare tab. Rows, chips and legend reuse the
-// compare classes, so this file only has the bars.
+// compare classes. Dots are HTML, not SVG: a stretched SVG turns
+// circles into ellipses (the same lesson as the Compare strip).
 //
 .trend-chart {
-  display: block;
-  width: 100%;
-  height: 48px;
+  position: relative;
+  height: 64px;
+  border-bottom: 1px solid $color--border;
 }
 
-.trend-bar--baseline { fill: $cmp--baseline; }
-.trend-bar--current { fill: $cmp--current; }
-.trend-bar--history { fill: $color--border-strong; }
+.trend-current {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: rgba($cmp--current, 0.08);
+}
+
+// Everything above the limit is the zone where the test alerts.
+.trend-alert {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba($color--error, 0.07);
+  border-bottom: 1px dashed rgba($color--error, 0.6);
+}
+
+.trend-baseline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed $color--border-strong;
+}
+
+.trend-dot {
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+
+  &--baseline { background: $cmp--baseline; }
+  &--current { background: $cmp--current; }
+  &--history { background: $color--border-strong; }
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 0.66rem;
+  color: $color--text-muted;
+  font-variant-numeric: tabular-nums;
+}
 
 .trend-swatch--history { background: $color--border-strong; }
+
+.trend-swatch--alert {
+  display: inline-block;
+  width: 18px;
+  height: 9px;
+  background: rgba($color--error, 0.07);
+  border-bottom: 1px dashed rgba($color--error, 0.6);
+}
+
+.trend-swatch--baseline {
+  display: inline-block;
+  width: 18px;
+  border-top: 1px dashed $color--border-strong;
+}
+
+.cmp-metric-delta small.trend-limit { color: $color--error; }
