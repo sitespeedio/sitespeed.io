@@ -70,7 +70,8 @@ test('Graphite gets isSlower and change for each page', t => {
     browser: 'chrome',
     slug: 'firstViewDocker',
     browsertime: { connectivity: { profile: '4g' } },
-    graphite: { addSlugToKey: true }
+    graphite: { addSlugToKey: true },
+    trend: { metrics: [LCP] }
   };
   const context = {
     messageMaker: () => ({ make: () => {} }),
@@ -237,6 +238,95 @@ test('The plugin saves the history and sends the trend for each page', async t =
   t.is(last.data.metrics.googleWebVitals.largestContentfulPaint.isSlower, 0);
 });
 
+const CLS = 'googleWebVitals.cumulativeLayoutShift';
+
+async function runTests(browser, metrics, count, pagexray) {
+  const folder = mkdtempSync(path.join(tmpdir(), 'trend-'));
+  const messages = [];
+  const options = {
+    browser,
+    browsertime: { connectivity: {} },
+    trend: {
+      path: folder,
+      metrics,
+      minChangePercent: 10,
+      minChangeValue: 100,
+      minChangeCLS: 0.01,
+      minChangeSize: 10_240
+    }
+  };
+  const context = {
+    messageMaker: () => ({ make: (type, data) => ({ type, data }) }),
+    getLogger: () => {},
+    filterRegistry: { registerFilterForType: () => {} }
+  };
+  const queue = { postMessage: async message => messages.push(message) };
+  const previousPython = process.env.PYTHON;
+  process.env.PYTHON = path.join(
+    __dirname,
+    'data',
+    'compare',
+    'fakePython.mjs'
+  );
+  try {
+    for (let index = 0; index < count; index++) {
+      const plugin = new TrendPlugin(options, context, queue);
+      await plugin.open(context, options);
+      await plugin.processMessage({
+        type: 'browsertime.pageSummary',
+        url: 'https://www.sitespeed.io/',
+        group: 'www.sitespeed.io',
+        data: {
+          info: { timestamp: index },
+          statistics: {
+            googleWebVitals: {
+              largestContentfulPaint: { median: 1000 },
+              cumulativeLayoutShift: { median: 0.05 }
+            }
+          }
+        }
+      });
+      if (pagexray) {
+        await plugin.processMessage({
+          type: 'pagexray.pageSummary',
+          url: 'https://www.sitespeed.io/',
+          data: { statistics: pagexray }
+        });
+      }
+      await plugin.processMessage({ type: 'sitespeedio.summarize' });
+    }
+  } finally {
+    if (previousPython === undefined) {
+      delete process.env.PYTHON;
+    } else {
+      process.env.PYTHON = previousPython;
+    }
+  }
+  return messages;
+}
+
+test('Layout shift alerts from its own minimum change', async t => {
+  const messages = await runTests(
+    'chrome',
+    [LCP, CLS],
+    BASELINE_TESTS + CURRENT_TESTS
+  );
+  const metrics = messages.at(-1).data.metrics.googleWebVitals;
+  t.is(metrics.largestContentfulPaint.limit, 1100);
+  // The 0.01 minimum is more than 10% of 0.05, and far below 100
+  t.is(metrics.cumulativeLayoutShift.limit.toFixed(4), '0.0600');
+});
+
+test('Firefox and Safari do not follow layout shift', async t => {
+  for (const browser of ['firefox', 'safari']) {
+    const messages = await runTests(browser, [LCP, CLS], 1);
+    t.deepEqual(messages[0].data.followed, [LCP]);
+    t.deepEqual(messages[0].data.missing, []);
+  }
+  const messages = await runTests('edge', [LCP, CLS], 1);
+  t.deepEqual(messages[0].data.followed, [LCP, CLS]);
+});
+
 function renderTab(pageSummary) {
   return pug.compileFile(
     path.join(__dirname, '..', 'lib', 'plugins', 'trend', 'pug', 'index.pug')
@@ -290,4 +380,231 @@ test('The Trend tab names the metric that got slower', t => {
   });
   t.regex(html, /Largest contentful paint got 20% slower/);
   t.regex(html, /cmp-chip--error">slower/);
+});
+
+test('The verdict has the value where the metric alerts', t => {
+  t.is(getVerdict([1000, 1000], [1050, 1050], 0.001, 10, 100).limit, 1100);
+  t.is(getVerdict([2000, 2000], [2050, 2050], 0.001, 10, 100).limit, 2200);
+});
+
+test('The Trend tab marks a clear change under the limit', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [LCP]: index < 28 ? 1000 : 1050 }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          tests.slice(0, 28).map(test => test.values[LCP]),
+          tests.slice(28).map(test => test.values[LCP]),
+          0.0001,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /No metric got slower/);
+  t.regex(html, /cmp-chip--warning">slower, under limit/);
+  t.regex(
+    html,
+    /Closest to an alert: Largest contentful paint is \+50 ms \(\+5\.0 %\)/
+  );
+  t.regex(html, /alerts at 1\.100 s/);
+});
+
+test('The Trend tab tells the layout shift values, not a percent', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [CLS]: index < 28 ? 0.001 : 0.25 }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        cumulativeLayoutShift: getVerdict(
+          tests.slice(0, 28).map(test => test.values[CLS]),
+          tests.slice(28).map(test => test.values[CLS]),
+          0.0001,
+          10,
+          0.01
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [CLS],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /Cumulative layout shift went up from 0.001 to 0.25/);
+  t.regex(html, /cmp-chip--error">higher/);
+  t.notRegex(html, /24900/);
+});
+
+const FIRST_PARTY_JS =
+  'pagexray.firstParty.contentTypes.javascript.transferSize';
+const THIRD_PARTY_JS =
+  'pagexray.thirdParty.contentTypes.javascript.transferSize';
+const THIRD_PARTY = 'pagexray.thirdParty.transferSize';
+
+test('The trend follows PageXray sizes', async t => {
+  const messages = await runTests(
+    'chrome',
+    [LCP, FIRST_PARTY_JS, THIRD_PARTY_JS],
+    BASELINE_TESTS + CURRENT_TESTS,
+    {
+      requests: { median: 10 },
+      firstParty: {
+        contentTypes: { javascript: { transferSize: { median: 300_000 } } }
+      },
+      thirdParty: {
+        contentTypes: { javascript: { transferSize: { median: 0 } } }
+      }
+    }
+  );
+  const last = messages.at(-1).data;
+  t.is(last.tests.at(-1).values[FIRST_PARTY_JS], 300_000);
+  const pagexray = last.metrics.pagexray;
+  t.is(pagexray.firstParty.contentTypes.javascript.transferSize.limit, 330_000);
+  // 10% of nothing is nothing, so the minimum size decides
+  t.is(pagexray.thirdParty.contentTypes.javascript.transferSize.limit, 10_240);
+  t.is(last.metrics.googleWebVitals.largestContentfulPaint.limit, 1100);
+});
+
+test('A page without third parties has 0 bytes of them', async t => {
+  const messages = await runTests('chrome', [THIRD_PARTY], 1, {
+    requests: { median: 10 },
+    firstParty: { transferSize: { median: 1000 } }
+  });
+  t.is(messages[0].data.tests[0].values[THIRD_PARTY], 0);
+  t.deepEqual(messages[0].data.missing, []);
+});
+
+test('Without PageXray the PageXray metrics are missing', async t => {
+  const messages = await runTests('chrome', [LCP, THIRD_PARTY], 1);
+  t.deepEqual(messages[0].data.missing, [THIRD_PARTY]);
+});
+
+test('Graphite gets the PageXray verdicts', t => {
+  const options = {
+    browser: 'chrome',
+    browsertime: { connectivity: { profile: '4g' } },
+    trend: { metrics: [THIRD_PARTY_JS] }
+  };
+  const context = {
+    messageMaker: () => ({ make: () => {} }),
+    getLogger: () => {},
+    filterRegistry
+  };
+  new TrendPlugin(options, context, {}).open(context, options);
+  const message = filterRegistry.filterMessage({
+    type: 'trend.pageSummary',
+    url: 'https://www.sitespeed.io/',
+    group: 'www.sitespeed.io',
+    data: {
+      metrics: {
+        pagexray: {
+          transferSize: { isSlower: 0, change: 1, limit: 3 },
+          thirdParty: {
+            transferSize: { isSlower: 0, change: 2, limit: 3 },
+            contentTypes: {
+              javascript: {
+                transferSize: { isSlower: 1, change: 30, limit: 3 }
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+  const lines = new GraphiteDataGenerator(
+    'sitespeed_io.desktop',
+    false,
+    options
+  ).dataFromMessage(message, new Date(0), {});
+  t.deepEqual(
+    lines
+      .map(line => line.replace(/^.*\.trend\.metrics\.pagexray\./, ''))
+      .sort(),
+    [
+      'thirdParty.contentTypes.javascript.transferSize.change 30 0',
+      'thirdParty.contentTypes.javascript.transferSize.isSlower 1 0',
+      'thirdParty.transferSize.change 2 0',
+      'thirdParty.transferSize.isSlower 0 0',
+      'transferSize.change 1 0',
+      'transferSize.isSlower 0 0'
+    ]
+  );
+});
+
+test('The Trend tab shows sizes', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: {
+      [THIRD_PARTY_JS]: index < 28 ? 0 : 300_000,
+      [FIRST_PARTY_JS]: index < 28 ? 300_000 : 360_000
+    }
+  }));
+  const verdict = metric =>
+    getVerdict(
+      tests.slice(0, 28).map(test => test.values[metric]),
+      tests.slice(28).map(test => test.values[metric]),
+      0.0001,
+      10,
+      10_240
+    );
+  const html = pug.compileFile(
+    path.join(__dirname, '..', 'lib', 'plugins', 'trend', 'pug', 'index.pug')
+  )({
+    pageInfo: {
+      data: {
+        trend: {
+          pageSummary: {
+            metrics: {
+              pagexray: {
+                firstParty: {
+                  contentTypes: {
+                    javascript: { transferSize: verdict(FIRST_PARTY_JS) }
+                  }
+                },
+                thirdParty: {
+                  contentTypes: {
+                    javascript: { transferSize: verdict(THIRD_PARTY_JS) }
+                  }
+                }
+              }
+            },
+            tests,
+            missing: [],
+            followed: [FIRST_PARTY_JS, THIRD_PARTY_JS],
+            required: BASELINE_TESTS + CURRENT_TESTS,
+            currentTests: CURRENT_TESTS
+          }
+        }
+      }
+    },
+    options: {
+      trend: {
+        minChangePercent: 10,
+        minChangeValue: 100,
+        minChangeCLS: 0.01,
+        minChangeSize: 10_240
+      }
+    },
+    h: helpers,
+    get
+  });
+  t.regex(html, /First-party JavaScript transfer size got 20% bigger/);
+  t.regex(
+    html,
+    /Third-party JavaScript transfer size went up from 0 b to 293.0 KB/
+  );
+  t.regex(html, /cmp-chip--error">bigger/);
+  t.regex(html, /10.0 KB for sizes/);
 });

@@ -32,6 +32,7 @@
          "maxPotentialFid": limit,
          "longTasks": limit,
          "longTasksTotalDuration": limit,
+         "powerConsumption": limit,
     },
    "browser": {
          "cpuBenchmark": limit,
