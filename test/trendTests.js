@@ -70,7 +70,8 @@ test('Graphite gets isSlower and change for each page', t => {
     browser: 'chrome',
     slug: 'firstViewDocker',
     browsertime: { connectivity: { profile: '4g' } },
-    graphite: { addSlugToKey: true }
+    graphite: { addSlugToKey: true },
+    trend: { metrics: [LCP] }
   };
   const context = {
     messageMaker: () => ({ make: () => {} }),
@@ -237,6 +238,87 @@ test('The plugin saves the history and sends the trend for each page', async t =
   t.is(last.data.metrics.googleWebVitals.largestContentfulPaint.isSlower, 0);
 });
 
+const CLS = 'googleWebVitals.cumulativeLayoutShift';
+
+async function runTests(browser, metrics, count) {
+  const folder = mkdtempSync(path.join(tmpdir(), 'trend-'));
+  const messages = [];
+  const options = {
+    browser,
+    browsertime: { connectivity: {} },
+    trend: {
+      path: folder,
+      metrics,
+      minChangePercent: 10,
+      minChangeValue: 100,
+      minChangeCLS: 0.01
+    }
+  };
+  const context = {
+    messageMaker: () => ({ make: (type, data) => ({ type, data }) }),
+    getLogger: () => {},
+    filterRegistry: { registerFilterForType: () => {} }
+  };
+  const queue = { postMessage: async message => messages.push(message) };
+  const previousPython = process.env.PYTHON;
+  process.env.PYTHON = path.join(
+    __dirname,
+    'data',
+    'compare',
+    'fakePython.mjs'
+  );
+  try {
+    for (let index = 0; index < count; index++) {
+      const plugin = new TrendPlugin(options, context, queue);
+      await plugin.open(context, options);
+      await plugin.processMessage({
+        type: 'browsertime.pageSummary',
+        url: 'https://www.sitespeed.io/',
+        group: 'www.sitespeed.io',
+        data: {
+          info: { timestamp: index },
+          statistics: {
+            googleWebVitals: {
+              largestContentfulPaint: { median: 1000 },
+              cumulativeLayoutShift: { median: 0.05 }
+            }
+          }
+        }
+      });
+      await plugin.processMessage({ type: 'sitespeedio.summarize' });
+    }
+  } finally {
+    if (previousPython === undefined) {
+      delete process.env.PYTHON;
+    } else {
+      process.env.PYTHON = previousPython;
+    }
+  }
+  return messages;
+}
+
+test('Layout shift alerts from its own minimum change', async t => {
+  const messages = await runTests(
+    'chrome',
+    [LCP, CLS],
+    BASELINE_TESTS + CURRENT_TESTS
+  );
+  const metrics = messages.at(-1).data.metrics.googleWebVitals;
+  t.is(metrics.largestContentfulPaint.limit, 1100);
+  // The 0.01 minimum is more than 10% of 0.05, and far below 100
+  t.is(metrics.cumulativeLayoutShift.limit.toFixed(4), '0.0600');
+});
+
+test('Firefox and Safari do not follow layout shift', async t => {
+  for (const browser of ['firefox', 'safari']) {
+    const messages = await runTests(browser, [LCP, CLS], 1);
+    t.deepEqual(messages[0].data.followed, [LCP]);
+    t.deepEqual(messages[0].data.missing, []);
+  }
+  const messages = await runTests('edge', [LCP, CLS], 1);
+  t.deepEqual(messages[0].data.followed, [LCP, CLS]);
+});
+
 function renderTab(pageSummary) {
   return pug.compileFile(
     path.join(__dirname, '..', 'lib', 'plugins', 'trend', 'pug', 'index.pug')
@@ -327,4 +409,32 @@ test('The Trend tab marks a clear change under the limit', t => {
     /Closest to an alert: Largest contentful paint is \+50 ms \(\+5\.0 %\)/
   );
   t.regex(html, /alerts at 1\.100 s/);
+});
+
+test('The Trend tab tells the layout shift values, not a percent', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [CLS]: index < 28 ? 0.001 : 0.25 }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        cumulativeLayoutShift: getVerdict(
+          tests.slice(0, 28).map(test => test.values[CLS]),
+          tests.slice(28).map(test => test.values[CLS]),
+          0.0001,
+          10,
+          0.01
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [CLS],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /Cumulative layout shift went up from 0.001 to 0.25/);
+  t.regex(html, /cmp-chip--error">higher/);
+  t.notRegex(html, /24900/);
 });
