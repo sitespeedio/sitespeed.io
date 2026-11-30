@@ -291,3 +291,40 @@ test('The Trend tab names the metric that got slower', t => {
   t.regex(html, /Largest contentful paint got 20% slower/);
   t.regex(html, /cmp-chip--error">slower/);
 });
+
+test('The verdict has the value where the metric alerts', t => {
+  t.is(getVerdict([1000, 1000], [1050, 1050], 0.001, 10, 100).limit, 1100);
+  t.is(getVerdict([2000, 2000], [2050, 2050], 0.001, 10, 100).limit, 2200);
+});
+
+test('The Trend tab marks a clear change under the limit', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [LCP]: index < 28 ? 1000 : 1050 }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          tests.slice(0, 28).map(test => test.values[LCP]),
+          tests.slice(28).map(test => test.values[LCP]),
+          0.0001,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /No metric got slower/);
+  t.regex(html, /cmp-chip--warning">slower, under limit/);
+  t.regex(
+    html,
+    /Closest to an alert: Largest contentful paint is \+50 ms \(\+5\.0 %\)/
+  );
+  t.regex(html, /alerts at 1\.100 s/);
+});
