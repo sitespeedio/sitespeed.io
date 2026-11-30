@@ -6,15 +6,21 @@
 - const currentCount = trend.currentTests
 - const baselineCount = required - currentCount
 - const enough = tests.length >= required
-- const isTime = metric => !/cumulativeLayoutShift/.test(metric)
-- const format = (metric, value) => value === undefined ? '–' : isTime(metric) ? h.time.ms(Math.round(value)) : h.decimals(value)
+- const isSize = metric => /^pagexray\..*Size$/.test(metric)
+- const isCLS = metric => /cumulativeLayoutShift/.test(metric)
+- const isTime = metric => !isCLS(metric) && !isSize(metric)
+- const format = (metric, value) => value === undefined ? '–' : isSize(metric) ? h.size.format(value) : isTime(metric) ? h.time.ms(Math.round(value)) : h.decimals(value)
 - const signed = (metric, value) => (value < 0 ? '−' : '+') + format(metric, Math.abs(value))
 - const percent = value => (value < 0 ? '−' : '+') + Math.abs(value).toFixed(Math.abs(value) < 10 ? 1 : 0) + ' %'
-- const label = metric => h.metricName(metric.split('.').pop())
+- const parties = { firstParty: 'First-party', thirdParty: 'Third-party' }
+- const pagexrayLabel = parts => [parties[parts[0]], parts.includes('contentTypes') ? parts.at(-2).replace('javascript', 'JavaScript').replace('css', 'CSS') : undefined, h.metricName(parts.at(-1)).toLowerCase()].filter(Boolean).join(' ')
+- const label = metric => metric.startsWith('pagexray.') ? h.cap(pagexrayLabel(metric.split('.').slice(1))) : h.metricName(metric.split('.').pop())
 //- Layout shift is a score near 0, so a percent says little and 'slower' is wrong
-- const changeText = (metric, v) => signed(metric, v.currentMedian - v.baselineMedian) + (isTime(metric) ? ` (${percent(v.change)})` : '')
-- const worse = metric => isTime(metric) ? 'slower' : 'higher'
-- const slowerText = row => isTime(row.metric) ? `${label(row.metric)} got ${Math.round(row.verdict.change)}% slower` : `${label(row.metric)} went up from ${format(row.metric, row.verdict.baselineMedian)} to ${format(row.metric, row.verdict.currentMedian)}`
+//- A size that starts at 0 has no percent either
+- const hasPercent = (metric, v) => isTime(metric) || (isSize(metric) && v.baselineMedian > 0)
+- const changeText = (metric, v) => signed(metric, v.currentMedian - v.baselineMedian) + (hasPercent(metric, v) ? ` (${percent(v.change)})` : '')
+- const worse = metric => isTime(metric) ? 'slower' : isSize(metric) ? 'bigger' : 'higher'
+- const slowerText = row => hasPercent(row.metric, row.verdict) ? `${label(row.metric)} got ${Math.round(row.verdict.change)}% ${worse(row.metric)}` : `${label(row.metric)} went up from ${format(row.metric, row.verdict.baselineMedian)} to ${format(row.metric, row.verdict.currentMedian)}`
 - const day = timestamp => String(timestamp).slice(0, 16).replace('T', ' ')
 - const date = timestamp => String(timestamp).slice(0, 10)
 - const rows = followed.filter(metric => !missing.includes(metric) || tests.some(test => test.values[metric] !== undefined)).map(metric => ({ metric, verdict: get(trend.metrics, metric), values: tests.map(test => test.values[metric]) }))
@@ -133,7 +139,8 @@ if tests.length > 0
             | Median of the #{baselineCount} tests before
           span
             span.trend-swatch--alert
-            | Alert zone: p below 0.01 and at least #{options.trend.minChangePercent}% and #{options.trend.minChangeValue} ms#{rows.some(row => !isTime(row.metric)) ? ` (${options.trend.minChangeCLS} for layout shift)` : ''} slower
+            - const otherMinimums = [rows.some(row => isCLS(row.metric)) ? `${options.trend.minChangeCLS} for layout shift` : undefined, rows.some(row => isSize(row.metric)) ? `${h.size.format(options.trend.minChangeSize)} for sizes` : undefined].filter(Boolean)
+            | Alert zone: p below 0.01 and at least #{options.trend.minChangePercent}% and #{options.trend.minChangeValue} ms#{otherMinimums.length > 0 ? ` (${otherMinimums.join(', ')})` : ''} slower
       else
         span
           span.cmp-swatch.trend-swatch--history

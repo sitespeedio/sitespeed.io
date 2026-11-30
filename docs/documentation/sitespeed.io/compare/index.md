@@ -166,6 +166,16 @@ docker run -v "$(pwd)":/trend sitespeedio/sitespeed.io:{% include version/sitesp
 
 By default the plugin follows Largest Contentful Paint, First Contentful Paint and Cumulative Layout Shift. Only Chrome and Edge measure layout shift, so in Firefox and Safari the plugin follows the two paint metrics. Choose other metrics with `--trend.metrics`, as the path in the statistics of the browsertime page summary, for example `--trend.metrics googleWebVitals.largestContentfulPaint --trend.metrics visualMetrics.SpeedIndex`. Lower values must be better. If a test does not have a metric, for example because the browser does not measure it, the log says so and the test does not count for that metric. On a live site, metrics like Total Blocking Time, TTFB and Last Visual Change change much from test to test, so they give alerts that are not real. Last Visual Change often jumps between two values, for example when a banner or a late image loads in some tests and not in others.
 
+The trend can also follow how much JavaScript a page loads, split in first and third party. A bigger JavaScript bundle is one of the most common regressions, and it often makes the page slower long after the change. Add the PageXray sizes with a `pagexray.` path:
+
+```bash
+--trend.metrics pagexray.firstParty.contentTypes.javascript.transferSize --trend.metrics pagexray.thirdParty.contentTypes.javascript.transferSize
+```
+
+Other PageXray sizes work the same way, for example `pagexray.transferSize` for the whole page or `pagexray.thirdParty.transferSize` for all third-party requests. A size is bigger when it grew by `--trend.minChangePercent` and by at least `--trend.minChangeSize` (default 10 KB). Without the minimum size, a page with no third-party JavaScript would alert when a few bytes show up. A page without third-party requests counts as 0 bytes of them, so the trend sees a page that starts to load a third-party script. PageXray decides what is first party from the domain of the page. If you serve your own JavaScript from another domain, for example a CDN, set `--firstParty` (a regular expression of your domains), or your own JavaScript counts as third party. When you change `--firstParty`, bytes move between the two sizes, and the trend sees that as a change.
+
+On a site with many third parties, third-party JavaScript changes from test to test (ads, tag managers, A/B tests), so try it for some weeks before you alert on it.
+
 For WebPageReplay tests, use a smaller minimum change, for example `--trend.minChangePercent 2 --trend.minChangeValue 10`. In a replay setup, 5 to 11 runs for each test are enough.
 
 Like the compare plugin, the trend plugin needs Python with scipy. The Docker containers have it.
