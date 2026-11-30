@@ -25,6 +25,7 @@ cpu.totalBlockingTime
 cpu.maxPotentialFid
 cpu.longTasks
 cpu.longTasksTotalDuration
+cpu.powerConsumption
 browser.cpuBenchmark
 pageinfo.cumulativeLayoutShift
 pageinfo.domElements

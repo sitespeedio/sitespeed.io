@@ -4,13 +4,59 @@
         <title>onlinetest release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of onlinetest</description>
-        <lastBuildDate>Thu, 19 Nov 2026 19:57:27 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 30 Nov 2026 21:37:54 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/onlinetest.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[onlinetest 7.1.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.1.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.1.0</guid>
+            <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- A testrunner can take tests only from the API. Set <code>LOCATION_API_ONLY=true</code> in its <code>.env</code> and the web GUI does not show that location and does not accept tests for it. Use it to keep your own monitoring tests, for example the ones that send metrics to Graphite, on another machine than the tests from the users of the web GUI <a href="https://github.com/sitespeedio/onlinetest/pull/316">#316</a>.<br>
+- <code>DOCKER_BASELINEDIR</code> sets the directory on the testrunner machine where tests with compare keep their baselines <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+- More testrunners can share a location to get more capacity. The server no longer logs that as a queue collision, and the web GUI shows the location one time. The server warns if the testrunners on a location have a different setup <a href="https://github.com/sitespeedio/onlinetest/pull/316">#316</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The 7.0.0 testrunner did not start in the multi-server setup when <code>SITESPEEDIO_CONFIG_FILE</code> was not set <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+- Tests with compare always failed in the Docker testrunner, because Docker got the text <code>&quot;$(pwd)&quot;</code> as the baseline directory. A test with compare now needs <code>DOCKER_BASELINEDIR</code>, and without it the test fails with a message that tells you to set it <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.0.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.0.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.0.0</guid>
+            <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- <code>./deploy/update.sh --domain example.com</code> installs onlinetest with one command: it creates <code>.env</code>, generates the passwords and sets the URLs that depend on the domain. On updates it pulls the sitespeed.io image and warns about settings in <code>.env.example</code> that are missing in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/296">#296</a>.<br>
+- <code>./deploy/update.sh --mode local</code> starts onlinetest on your own machine with generated secrets <a href="https://github.com/sitespeedio/onlinetest/pull/303">#303</a>.<br>
+- The running page shows the progress of the test: the step, the iteration, the LCP of each finished iteration and the median so far <a href="https://github.com/sitespeedio/onlinetest/pull/293">#293</a>.<br>
+- <code>MAXQUEUESIZE</code> limits how many tests from the web GUI can wait in a queue, so that one user cannot fill it. It is off by default and the API is not limited <a href="https://github.com/sitespeedio/onlinetest/pull/305">#305</a>.<br>
+- The testrunner can extend a different sitespeed.io configuration file for tests from the API (<code>sitespeedioApiConfigFile</code>), for example to send only your own tests to Graphite. The secrets stay on the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/309">#309</a>.<br>
+- In the multi-server setup, <code>SERVER_PUBLISH</code> sets the address and port of the server, for example <code>127.0.0.1:3001</code> behind a reverse proxy on the same machine <a href="https://github.com/sitespeedio/onlinetest/pull/311">#311</a>.<br>
+- A testrunner can store results without SeaweedFS, for example with scp: an empty <code>SITESPEED_IO_S3_ENDPOINT</code> turns off the upload to S3, and <code>DOCKER_EXTRAPARAMETERS</code>, <code>SITESPEEDIO_CONFIG_FILE</code> and <code>SITESPEEDIO_API_CONFIG_FILE</code> can be set in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/312">#312</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The multi-server docs locked down Redis and SeaweedFS with iptables <code>INPUT</code> rules, but Docker sends traffic to published ports past <code>INPUT</code>, so the rules blocked nothing. The docs now use the provider firewall or <code>DOCKER-USER</code> rules. If you followed the old steps, check that your ports are closed <a href="https://github.com/sitespeedio/onlinetest/pull/306">#306</a>.<br>
+- A request from the web GUI could skip the domain check by adding an <code>api.scripting</code> field <a href="https://github.com/sitespeedio/onlinetest/pull/307">#307</a>.<br>
+- The edit dialog in search could change the label of any test <a href="https://github.com/sitespeedio/onlinetest/pull/310">#310</a>.<br>
+- When the server or a testrunner did not use UTC, new tests looked hours old or hours in the future in the admin statistics, the check for stuck tests and retention. The connectivity of a test was never saved <a href="https://github.com/sitespeedio/onlinetest/pull/310">#310</a>.<br>
+- The <code>VALID_TEST_DOMAINS</code> examples matched a full URL, but the server checks only the host name, so they refused every test <a href="https://github.com/sitespeedio/onlinetest/pull/296">#296</a>.<br>
+- The API examples in the README used a URL as the hostname, which sitespeed.io cannot resolve <a href="https://github.com/sitespeedio/onlinetest/pull/303">#303</a>.<br>
+<br>
+<strong>Changed</strong><br>
+- Use sitespeed.io 43 <a href="https://github.com/sitespeedio/onlinetest/pull/302">#302</a>.<br>
+- The Scripting tab shows also when scripting is off, and explains how to turn it on <a href="https://github.com/sitespeedio/onlinetest/pull/308">#308</a>.<br>
+- Every container keeps at most three log files of 10 MB, so the logs no longer fill the disk <a href="https://github.com/sitespeedio/onlinetest/pull/297">#297</a>.<br>
+- The lockfiles are <code>package-lock.json</code>, so the Docker builds also work with npm 12 <a href="https://github.com/sitespeedio/onlinetest/pull/299">#299</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
         <item>
             <title><![CDATA[onlinetest 6.2.0]]></title>
             <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0</link>
@@ -119,39 +165,6 @@
 <strong>Fixed</strong><br>
 - <code>/admin</code> &quot;failed&quot; pill is now a real health signal: it counts failed test runs in the last 24 h from Postgres instead of Bull&#39;s <code>getJobCounts()</code>, which was capped by <code>removeOnFail</code> and only decayed on a successful retry — so the pill accumulated weeks of stale failures and shouted &quot;13 failed&quot; next to activity cards that correctly showed 0 in 24 h <a href="https://github.com/sitespeedio/onlinetest/pull/261">#261</a>.<br>
 - Compare cookie list no longer renders domains like <code>.example.com\nUIDR=...</code> when a HAR concatenates multiple <code>Set-Cookie</code> response headers into one newline-joined value — the next cookie&#39;s name was leaking into the previous cookie&#39;s <code>Domain=</code> attribute. Picked up via the pagexray bump <a href="https://github.com/sitespeedio/onlinetest/pull/262">#262</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 3.7.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.7.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.7.0</guid>
-            <pubDate>Wed, 13 May 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Per-queue 24 h sparkline on each <code>/admin</code> queue row, independently scaled so low- and high-traffic queues both show shape <a href="https://github.com/sitespeedio/onlinetest/pull/256">#256</a>.<br>
-- Subtle motion on <code>/admin</code>: one-time staggered bar-chart entrance, refresh-indicator pulse, and tweened number rollups when totals change. All honour <code>prefers-reduced-motion</code> <a href="https://github.com/sitespeedio/onlinetest/pull/256">#256</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Queue defaults bumped to <code>removeOnComplete: 50 / removeOnFail: 100 / attempts: 2</code>; code-level fallbacks aligned with the yaml <a href="https://github.com/sitespeedio/onlinetest/pull/255">#255</a>.<br>
-- Internal queues (<code>testrunners</code>, <code>result</code>) no longer listed on <code>/admin</code> — they had no failures, no sparkline, and an inert Empty button <a href="https://github.com/sitespeedio/onlinetest/pull/258">#258</a>.<br>
-- Refresh indicator on <code>/admin</code> now sits in a fixed-width column so the version pill can&#39;t shift sideways each tick <a href="https://github.com/sitespeedio/onlinetest/pull/258">#258</a>.<br>
-- Testrunner setup duplicated on restart — registration was concatenating old + new instead of deduping <a href="https://github.com/sitespeedio/onlinetest/pull/257">#257</a>.<br>
-- Multi-type setups on one location (e.g. desktop + emulatedMobile) collapsed into the last entry after a restart; dedupe now keys on full setup identity, not just queue name <a href="https://github.com/sitespeedio/onlinetest/pull/259">#259</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 3.6.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.6.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.6.0</guid>
-            <pubDate>Wed, 13 May 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Activity stats on <code>/admin</code>: totals for the last 24 hours and 7 days plus a stacked bar chart of tests per hour over the last 24 h (completed / failed / other). Pure server-rendered SVG, cached for 60 s so the auto-refresh doesn&#39;t beat on Postgres <a href="https://github.com/sitespeedio/onlinetest/pull/252">#252</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Hide the Failed count for the internal <code>testrunners</code> and <code>result</code> queues — the number was unactionable because the queues don&#39;t appear in Recent failures <a href="https://github.com/sitespeedio/onlinetest/pull/251">#251</a>.<br>
-- Age labels in Recent failures now graduate to <code>d</code>/<code>mo</code> past 48 h instead of shouting <code>12608h ago</code> <a href="https://github.com/sitespeedio/onlinetest/pull/251">#251</a>.<br>
-- Long URLs no longer push the <code>/search/</code> results table past its container and shove the page off-centre. URL cells now wrap at any character; the form has <code>overflow-x: auto</code> as a safety net <a href="https://github.com/sitespeedio/onlinetest/pull/253">#253</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>

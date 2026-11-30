@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>sitespeed.io-release-feed</id>
     <title>sitespeed.io release feed</title>
-    <updated>2026-11-18T00:00:00.000Z</updated>
+    <updated>2026-11-30T00:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -15,6 +15,144 @@
     <logo>https://www.sitespeed.io/img/logos/sitespeed.io.png</logo>
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
+    <entry>
+        <title type="html"><![CDATA[sitespeed.io 44.0.0]]></title>
+        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.0.0</id>
+        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.0.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
+        <updated>2026-11-30T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- The new trend plugin finds pages that get slower over time. The compare plugin compares the runs of one test with a baseline, and on a live site normal day-to-day changes often look significant. The trend plugin compares the medians of the last 4 tests with the 28 tests before, and only reports a change that is also big enough to matter. It follows Largest and First Contentful Paint and Cumulative Layout Shift by default, and can also follow first- and third-party JavaScript size. It sends the result to Graphite and shows it in a new Trend tab for each page, with how far each metric is from an alert. Turn it on with <code>--trend.enable</code>. Like compare, it needs Python with scipy, which the Docker container has. The plugin needs 32 tests of a page before it compares, so keep the trend folder between tests, for example mount it in Docker <a href="https://github.com/sitespeedio/sitespeed.io/pull/5028">#5028</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5030">#5030</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5031">#5031</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5050">#5050</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5051">#5051</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5052">#5052</a>.<br>
+- With <code>--compare.baselineMaxAge 7</code> a test becomes the new compare baseline when there is no baseline or the baseline is older than 7 days. <code>--compare.baselineDays</code> limits that to some days, for example the weekend. Before, you had to add <code>--compare.saveBaseline</code> from a cron job on one day of the week <a href="https://github.com/sitespeedio/sitespeed.io/pull/5040">#5040</a>.<br>
+- The new <code>sitespeed.io-compare</code> command compares two tests saved with <code>--compare.saveBaseline</code> without running a new test, and writes the same page as the Compare tab <a href="https://github.com/sitespeedio/sitespeed.io/pull/4975">#4975</a>.<br>
+- The new OpenSearch plugin stores the result of each test in OpenSearch, and an OpenSearch dashboard shows the latest tests with links to their results, every run and the significant changes. The plugin sets up its index templates and the retention <a href="https://github.com/sitespeedio/sitespeed.io/pull/4597">#4597</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5012">#5012</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5013">#5013</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5014">#5014</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5015">#5015</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5016">#5016</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5021">#5021</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5026">#5026</a>.<br>
+- The new webhook plugin posts the result of a run as JSON to any URL when everything is done, including the upload. Use it to get the result into Microsoft Teams, Jenkins or your own system <a href="https://github.com/sitespeedio/sitespeed.io/pull/4962">#4962</a>.<br>
+- The first SIGTERM or SIGINT (Ctrl+C) now lets the run that is going on finish, skips the rest and writes the report from the finished runs. A second signal stops at once. In Docker, <code>docker stop</code> and Ctrl+C now reach sitespeed.io, also with WebPageReplay <a href="https://github.com/sitespeedio/sitespeed.io/pull/4966">#4966</a>.<br>
+- Budgets for groups of pages: a budget file can have one budget for each part of a site. Existing budget files work as before <a href="https://github.com/sitespeedio/sitespeed.io/pull/4974">#4974</a>.<br>
+- <code>--sustainable.country</code> calculates the CO2 with the electricity of a country or region instead of the global average. Thanks <a href="https://github.com/Harsh-Git39">Harsh-Git39</a> for the first implementation <a href="https://github.com/sitespeedio/sitespeed.io/pull/4967">#4967</a>.<br>
+- <code>--csv.enable</code> adds a <code>pages.csv</code> with one row for each tested page and the same metrics as the pages table <a href="https://github.com/sitespeedio/sitespeed.io/pull/4969">#4969</a>.<br>
+- <code>--axe.firstRunOnly</code> runs axe only in the first iteration, which makes tests with many iterations faster <a href="https://github.com/sitespeedio/sitespeed.io/pull/4972">#4972</a>.<br>
+- <code>--userTimingBlockList</code> leaves user timings out of the result, for example the many user timings from ads. Thanks <a href="https://github.com/Amerousful">Pavel Bairov</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5024">#5024</a>.<br>
+- The CPU stability of the test machine on Linux (steal time and thermal throttling) is sent to Graphite and shown in the report, and a run page warns when the CPU was not stable in that run. On cloud machines a slow page and a slow machine look the same in the timings <a href="https://github.com/sitespeedio/sitespeed.io/pull/5048">#5048</a>.<br>
+- The CrUX ad metrics (ad count, ad density, ad CPU time and ad network weight) are shown in the report and sent to Graphite and InfluxDB <a href="https://github.com/sitespeedio/sitespeed.io/pull/4896">#4896</a>.<br>
+- Firefox CPU power can be used in <code>--html.pageSummaryMetrics</code>, the pages CSV and budgets, and the run page shows it <a href="https://github.com/sitespeedio/sitespeed.io/pull/4977">#4977</a>.<br>
+- The latest test info for Grafana says which baseline the test was compared with <a href="https://github.com/sitespeedio/sitespeed.io/pull/4971">#4971</a>.<br>
+- <code>--copyLatestFilesToBaseGraphiteNamespace</code> is in <code>--help</code> and the configuration docs. The dashboards need it to find the latest screenshot and video <a href="https://github.com/sitespeedio/sitespeed.io/pull/5008">#5008</a>.<br>
+- The Grafana dashboards are the same as on dashboard.sitespeed.io and much easier to use: Page metrics, Leaderboard, CrUX and User journey use tabs, show only the data you collect and explain every panel. Page metrics has a Visual metrics tab and a Regressions tab that shows which metrics got slower. The Leaderboard ranks pages by Google Web Vitals. The Welcome dashboard shows which tests sent data in the last 24 hours and the pages that got slower, and the Docker compose setup has an alert for pages that got significantly slower <a href="https://github.com/sitespeedio/sitespeed.io/pull/4988">#4988</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4991">#4991</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4992">#4992</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5000">#5000</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5001">#5001</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5005">#5005</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5006">#5006</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5007">#5007</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5017">#5017</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5018">#5018</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5019">#5019</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5020">#5020</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5025">#5025</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5029">#5029</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5033">#5033</a>.<br>
+- Chrome 158, Firefox 161 and Edge 158 in the Docker container <a href="https://github.com/sitespeedio/sitespeed.io/pull/4981">#4981</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5027">#5027</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5042">#5042</a>.<br>
+- Browsertime 29.5.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/4978">#4978</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4989">#4989</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5044">#5044</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5049">#5049</a>. Safari reports LCP, FCP and TTFB in the Google Web Vitals. Visual elements and Element Timing work in open shadow roots and in iframes from the same origin. Pre and post scripts get the tested URL as <code>context.url</code>. Visual Metrics from the Firefox window recorder no longer move to a 40 ms grid, so they change a little after you upgrade. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
+- New tutorials: your first test, find out if a change made a page slower, monitor pages with Grafana, and stop pages from getting heavier in CI <a href="https://github.com/sitespeedio/sitespeed.io/pull/4965">#4965</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5032">#5032</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5034">#5034</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5037">#5037</a>.<br>
+- New docs on where the result ends up, how to read the waterfall, how often pre and post scripts run, visual elements in web components and iframes, and what to protect when the dashboard runs on a server <a href="https://github.com/sitespeedio/sitespeed.io/pull/4963">#4963</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4964">#4964</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4973">#4973</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4980">#4980</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5035">#5035</a>.<br>
+- Click the video on the Rendering tab to play or pause it <a href="https://github.com/sitespeedio/sitespeed.io/pull/4957">#4957</a>, and the side-by-side page explains median, mean, stddev and RSD <a href="https://github.com/sitespeedio/sitespeed.io/pull/4956">#4956</a>.<br>
+- Graphite and Grafana annotations are sent when the result is uploaded with S3, GCS, scp or rsync. Before, the link in the annotation gave a 404 until the whole run was done. The annotations still show at the time the page was tested <a href="https://github.com/sitespeedio/sitespeed.io/pull/4993">#4993</a>.<br>
+- A test with a failed or missing run is never saved as the compare baseline. The next test that works saves it instead <a href="https://github.com/sitespeedio/sitespeed.io/pull/5041">#5041</a>.<br>
+- With WebPageReplay, the compare plugin warns only below 10 runs instead of 20, because replayed runs are closer to each other <a href="https://github.com/sitespeedio/sitespeed.io/pull/5036">#5036</a>.<br>
+- The Matrix plugin uses the current Matrix API (v3, the Authorization header and PUT). Thanks <a href="https://github.com/tulir">Tulir Asokan</a> for the PR <a href="https://github.com/sitespeedio/sitespeed.io/pull/4598">#4598</a>.<br>
+- The example Docker compose file pins the versions of its images and Grafana plugins, and uses Graphite 1.1.10-5 <a href="https://github.com/sitespeedio/sitespeed.io/pull/4987">#4987</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5003">#5003</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Since 41.1.0, a budget for one URL, or for an alias with a dot in it, was ignored and the page got the generic budget <a href="https://github.com/sitespeedio/sitespeed.io/pull/4970">#4970</a>.<br>
+- A budget file with a metric that sitespeed.io does not know stopped the whole run without a report. Now the metric is skipped. Thanks <a href="https://github.com/Prajas02">Prajas Kulkarni</a> for the PR <a href="https://github.com/sitespeedio/sitespeed.io/pull/4960">#4960</a>.<br>
+- A page that could not be tested (for example the browser did not start) is now an error in the JUnit, TAP and HTML budget output. Before, JUnit had no tests and no errors, so CI showed it as green although the exit code was an error <a href="https://github.com/sitespeedio/sitespeed.io/pull/4961">#4961</a>.<br>
+- When the baseline and the new test had a different number of runs and a metric had the same value in all runs (for example TBT 0), the comparison of every metric of the page was lost <a href="https://github.com/sitespeedio/sitespeed.io/pull/5038">#5038</a>.<br>
+- The latest test summary for Grafana never had the viewport of a desktop test <a href="https://github.com/sitespeedio/sitespeed.io/pull/4976">#4976</a>.<br>
+- Many Grafana panels showed no data, wrong values or wrong names, for example the Fully Loaded trend, the CPU panels on the Leaderboard and the share of slow round trips in CrUX. Metrics that were not collected showed as green tiles <a href="https://github.com/sitespeedio/sitespeed.io/pull/4984">#4984</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4985">#4985</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4990">#4990</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4994">#4994</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4996">#4996</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4998">#4998</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5004">#5004</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5009">#5009</a>.<br>
+- The <code>--debug</code> help named <code>commands.breakpoint()</code>, which does not exist. It is <code>commands.debug.breakpoint()</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4968">#4968</a>.<br>
+- The <code>--matrix.rooms</code> help showed <code>[object Function]</code> instead of the message types <a href="https://github.com/sitespeedio/sitespeed.io/pull/4889">#4889</a>.<br>
+- When the API client could not reach the server, the error had no message, and a result that could not be parsed said &quot;Could parse result&quot; <a href="https://github.com/sitespeedio/sitespeed.io/pull/4601">#4601</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[onlinetest 7.1.0]]></title>
+        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.1.0</id>
+        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.1.0"/>
+        <updated>2026-11-30T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- A testrunner can take tests only from the API. Set <code>LOCATION_API_ONLY=true</code> in its <code>.env</code> and the web GUI does not show that location and does not accept tests for it. Use it to keep your own monitoring tests, for example the ones that send metrics to Graphite, on another machine than the tests from the users of the web GUI <a href="https://github.com/sitespeedio/onlinetest/pull/316">#316</a>.<br>
+- <code>DOCKER_BASELINEDIR</code> sets the directory on the testrunner machine where tests with compare keep their baselines <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+- More testrunners can share a location to get more capacity. The server no longer logs that as a queue collision, and the web GUI shows the location one time. The server warns if the testrunners on a location have a different setup <a href="https://github.com/sitespeedio/onlinetest/pull/316">#316</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The 7.0.0 testrunner did not start in the multi-server setup when <code>SITESPEEDIO_CONFIG_FILE</code> was not set <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+- Tests with compare always failed in the Docker testrunner, because Docker got the text <code>&quot;$(pwd)&quot;</code> as the baseline directory. A test with compare now needs <code>DOCKER_BASELINEDIR</code>, and without it the test fails with a message that tells you to set it <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[onlinetest 7.0.0]]></title>
+        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.0.0</id>
+        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.0.0"/>
+        <updated>2026-11-27T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- <code>./deploy/update.sh --domain example.com</code> installs onlinetest with one command: it creates <code>.env</code>, generates the passwords and sets the URLs that depend on the domain. On updates it pulls the sitespeed.io image and warns about settings in <code>.env.example</code> that are missing in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/296">#296</a>.<br>
+- <code>./deploy/update.sh --mode local</code> starts onlinetest on your own machine with generated secrets <a href="https://github.com/sitespeedio/onlinetest/pull/303">#303</a>.<br>
+- The running page shows the progress of the test: the step, the iteration, the LCP of each finished iteration and the median so far <a href="https://github.com/sitespeedio/onlinetest/pull/293">#293</a>.<br>
+- <code>MAXQUEUESIZE</code> limits how many tests from the web GUI can wait in a queue, so that one user cannot fill it. It is off by default and the API is not limited <a href="https://github.com/sitespeedio/onlinetest/pull/305">#305</a>.<br>
+- The testrunner can extend a different sitespeed.io configuration file for tests from the API (<code>sitespeedioApiConfigFile</code>), for example to send only your own tests to Graphite. The secrets stay on the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/309">#309</a>.<br>
+- In the multi-server setup, <code>SERVER_PUBLISH</code> sets the address and port of the server, for example <code>127.0.0.1:3001</code> behind a reverse proxy on the same machine <a href="https://github.com/sitespeedio/onlinetest/pull/311">#311</a>.<br>
+- A testrunner can store results without SeaweedFS, for example with scp: an empty <code>SITESPEED_IO_S3_ENDPOINT</code> turns off the upload to S3, and <code>DOCKER_EXTRAPARAMETERS</code>, <code>SITESPEEDIO_CONFIG_FILE</code> and <code>SITESPEEDIO_API_CONFIG_FILE</code> can be set in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/312">#312</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The multi-server docs locked down Redis and SeaweedFS with iptables <code>INPUT</code> rules, but Docker sends traffic to published ports past <code>INPUT</code>, so the rules blocked nothing. The docs now use the provider firewall or <code>DOCKER-USER</code> rules. If you followed the old steps, check that your ports are closed <a href="https://github.com/sitespeedio/onlinetest/pull/306">#306</a>.<br>
+- A request from the web GUI could skip the domain check by adding an <code>api.scripting</code> field <a href="https://github.com/sitespeedio/onlinetest/pull/307">#307</a>.<br>
+- The edit dialog in search could change the label of any test <a href="https://github.com/sitespeedio/onlinetest/pull/310">#310</a>.<br>
+- When the server or a testrunner did not use UTC, new tests looked hours old or hours in the future in the admin statistics, the check for stuck tests and retention. The connectivity of a test was never saved <a href="https://github.com/sitespeedio/onlinetest/pull/310">#310</a>.<br>
+- The <code>VALID_TEST_DOMAINS</code> examples matched a full URL, but the server checks only the host name, so they refused every test <a href="https://github.com/sitespeedio/onlinetest/pull/296">#296</a>.<br>
+- The API examples in the README used a URL as the hostname, which sitespeed.io cannot resolve <a href="https://github.com/sitespeedio/onlinetest/pull/303">#303</a>.<br>
+<br>
+<strong>Changed</strong><br>
+- Use sitespeed.io 43 <a href="https://github.com/sitespeedio/onlinetest/pull/302">#302</a>.<br>
+- The Scripting tab shows also when scripting is off, and explains how to turn it on <a href="https://github.com/sitespeedio/onlinetest/pull/308">#308</a>.<br>
+- Every container keeps at most three log files of 10 MB, so the logs no longer fill the disk <a href="https://github.com/sitespeedio/onlinetest/pull/297">#297</a>.<br>
+- The lockfiles are <code>package-lock.json</code>, so the Docker builds also work with npm 12 <a href="https://github.com/sitespeedio/onlinetest/pull/299">#299</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.5.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.1"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-11-26T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
+- On Linux machines that do not report thermal throttling, Browsertime logged <code>Unhandled value type undefined found when adding data for server,cpuStability,throttleCount</code> as an error in every iteration. Most virtual machines and every CPU that is not Intel lack the throttling counters, so almost every cloud test on Linux got the error, and it looked like the test was broken. Now the throttle count is left out when the CPU does not report it. The stored result is the same as before <a href="https://github.com/sitespeedio/browsertime/pull/2677">#2677</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.5.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-11-25T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Safari now reports LCP, FCP and TTFB in <code>googleWebVitals</code>, like Chrome and Firefox already do. Before, everything that reads <code>googleWebVitals</code> got nothing for Safari: the Graphite keys and dashboards, and the sitespeed.io trend plugin, so it could never compare a Safari test. The values include the corrections Safari already does for TTFB on iOS and for pages that send <code>Cross-Origin-Opener-Policy</code> <a href="https://github.com/sitespeedio/browsertime/pull/2671">#2671</a>.<br>
+- On Linux, Browsertime now reads steal time and thermal throttling events from the kernel while the page is measured, stores them for each iteration in <code>server.cpuStability</code>, and warns when the CPU was not stable. On cloud machines noisy neighbours and throttling are the usual causes of timings that vary between runs, and the CPU benchmark cannot see them. Now you can tell a slow page from a slow machine <a href="https://github.com/sitespeedio/browsertime/pull/2673">#2673</a>.<br>
+- The visual elements now list the LCP element as skipped, with the reason (<code>noElement</code>, <code>notVisible</code> or <code>outsideViewport</code>), when Visual Metrics cannot measure it. Visual Metrics uses the position of the element at the end of the test, so when a layout shift moved the LCP element out of the viewport, for example a banner that pushes the page down, the visual LCP disappeared from the result and nothing told you why <a href="https://github.com/sitespeedio/browsertime/pull/2668">#2668</a>.<br>
+- You can turn off the Firefox Glean CPU time with <code>--firefox.cpuTime false</code>. To get the CPU time, Browsertime flushes and resets the Glean data before each URL, and in user journeys that adds an extra Glean flush to each navigation. It is still on by default. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2654">#2654</a> <a href="https://github.com/sitespeedio/browsertime/pull/2657">#2657</a>.<br>
+- Updated the Docker image to Firefox 161 and Edge 158 <a href="https://github.com/sitespeedio/browsertime/pull/2670">#2670</a> <a href="https://github.com/sitespeedio/browsertime/pull/2672">#2672</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The Firefox window recorder video moved every frame to a 40 ms grid, because ffmpeg read the PNG frames at its default 25 fps. That added up to 40 ms of noise to every Visual Metric, and the same page could jump 40 ms between runs. The video now keeps the exact frame times, so Visual Metrics from the window recorder change a little after you upgrade. ffmpeg before 5.1 keeps the old behaviour. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2640">#2640</a> <a href="https://github.com/sitespeedio/browsertime/pull/2669">#2669</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[browsertime 29.4.0]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.4.0</id>
@@ -221,19 +359,6 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[onlinetest 6.2.0]]></title>
-        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0</id>
-        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0"/>
-        <updated>2026-10-23T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Changed</strong><br>
-- The server and testrunner Docker images now use Node.js 26 <a href="https://github.com/sitespeedio/onlinetest/pull/295">#295</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
         <title type="html"><![CDATA[browsertime 28.5.0]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.5.0</id>
         <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.5.0"/>
@@ -248,6 +373,19 @@
 - Loading a <code>.js</code> script as CommonJS overwrote and then deleted an existing <code>package.json</code> in the folder of the script. Browsertime now only creates and removes its own temporary file <a href="https://github.com/sitespeedio/browsertime/pull/2579">#2579</a>.<br>
 - The browser was not stopped after a failed iteration when Browsertime ran without connectivity settings, for example when used as a library <a href="https://github.com/sitespeedio/browsertime/pull/2580">#2580</a>.<br>
 - The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test <a href="https://github.com/sitespeedio/browsertime/pull/2581">#2581</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[onlinetest 6.2.0]]></title>
+        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0</id>
+        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0"/>
+        <updated>2026-10-23T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Changed</strong><br>
+- The server and testrunner Docker images now use Node.js 26 <a href="https://github.com/sitespeedio/onlinetest/pull/295">#295</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -355,6 +493,23 @@
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[browsertime 28.4.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-10-13T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- On Linux, you can set a download limit with <code>--connectivity.throttle.localhost</code>, for example for WebPageReplay tests: <code>--connectivity.engine throttle --connectivity.throttle.localhost --connectivity.rtt 100 --connectivity.down 5000</code>. The limit is for all loopback traffic. A ready-made profile (like <code>--connectivity.profile 3g</code>) together with <code>--connectivity.throttle.localhost</code> now also uses the download limit of the profile <a href="https://github.com/sitespeedio/browsertime/pull/2577">#2577</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Updated to Throttle 6.2.0. On Linux, <code>--connectivity.throttle.localhost</code> now sets the loopback MTU to 1500, like a real network. With the old MTU (65536), WebPageReplay metrics were a full round trip apart from run to run. Localhost metrics can change (become lower and more stable) after you upgrade <a href="https://github.com/sitespeedio/browsertime/pull/2576">#2576</a> <a href="https://github.com/sitespeedio/browsertime/pull/2577">#2577</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[throttle 6.2.0]]></title>
         <id>https://github.com/sitespeedio/throttle/blob/main/CHANGELOG.md#6.2.0</id>
         <link href="https://github.com/sitespeedio/throttle/blob/main/CHANGELOG.md#6.2.0"/>
@@ -377,23 +532,6 @@
         <updated>2026-10-13T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Fixed</strong><br>
 - On Linux, <code>--localhost</code> now sets the loopback MTU to 1500, like a real network. With the default MTU (65536), WebPageReplay runs were a full round trip apart from run to run. <code>--stop --localhost</code> sets the MTU back to 65536. Localhost metrics can change after you upgrade <a href="https://github.com/sitespeedio/throttle/pull/115">#115</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.4.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- On Linux, you can set a download limit with <code>--connectivity.throttle.localhost</code>, for example for WebPageReplay tests: <code>--connectivity.engine throttle --connectivity.throttle.localhost --connectivity.rtt 100 --connectivity.down 5000</code>. The limit is for all loopback traffic. A ready-made profile (like <code>--connectivity.profile 3g</code>) together with <code>--connectivity.throttle.localhost</code> now also uses the download limit of the profile <a href="https://github.com/sitespeedio/browsertime/pull/2577">#2577</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Updated to Throttle 6.2.0. On Linux, <code>--connectivity.throttle.localhost</code> now sets the loopback MTU to 1500, like a real network. With the old MTU (65536), WebPageReplay metrics were a full round trip apart from run to run. Localhost metrics can change (become lower and more stable) after you upgrade <a href="https://github.com/sitespeedio/browsertime/pull/2576">#2576</a> <a href="https://github.com/sitespeedio/browsertime/pull/2577">#2577</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -466,41 +604,6 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 28.3.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-07-31T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New <code>cpuPerformance</code> field in <code>browserScripts.browser</code> (Chrome 152+): the browser&#39;s own coarse device rating (1 to 4) from <code>navigator.cpuPerformance</code>. Helps explain why the same page measures differently on different machines <a href="https://github.com/sitespeedio/browsertime/pull/2540">#2540</a>.<br>
-- SPA route changes that make no requests are now measured: the page-complete check finishes on quiet time instead of waiting out the whole timeout, and the HAR page is no longer lost. Closes #2001 <a href="https://github.com/sitespeedio/browsertime/pull/2550">#2550</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- INP is now the slowest (p98) interaction, like web-vitals reports it. With more than one interaction the fastest was picked, so a journey with 500 ms and 150 ms clicks reported 150 <a href="https://github.com/sitespeedio/browsertime/pull/2556">#2556</a>.<br>
-- Chrome&#39;s built-in list of disabled features was accidentally replaced by a later duplicated switch, so default runs kept Translate and other phone-home features enabled. User-supplied feature flags are now merged with the built-in list <a href="https://github.com/sitespeedio/browsertime/pull/2557">#2557</a>.<br>
-- Firefox <code>--block</code> and <code>--appendToUserAgent</code> were silently ignored unless <code>--requestheader</code> was also set <a href="https://github.com/sitespeedio/browsertime/pull/2542">#2542</a>.<br>
-- Soft-navigation LCP works again on Chromium 151+, where the API changed; older versions keep working <a href="https://github.com/sitespeedio/browsertime/pull/2538">#2538</a>.<br>
-- Edge runs using <code>--proxy.*</code> crashed on a broken import <a href="https://github.com/sitespeedio/browsertime/pull/2543">#2543</a>.<br>
-- A timeout in the page complete check escalated to a failed URL instead of logging and continuing to measure as documented <a href="https://github.com/sitespeedio/browsertime/pull/2544">#2544</a>.<br>
-- One video failing visual-metrics analysis gave all later pages in the iteration metrics from the wrong video and failed the whole iteration <a href="https://github.com/sitespeedio/browsertime/pull/2545">#2545</a>.<br>
-- Request header values containing a colon (like Referer URLs) were truncated at the first colon <a href="https://github.com/sitespeedio/browsertime/pull/2546">#2546</a>.<br>
-- Installs without the optional jimp dependency saved every screenshot twice <a href="https://github.com/sitespeedio/browsertime/pull/2547">#2547</a>.<br>
-- Recorded videos are now actually removed from Android devices; a doubled file path made cleanup silently fail on every run <a href="https://github.com/sitespeedio/browsertime/pull/2548">#2548</a>.<br>
-- The documented <code>commands.wait</code> byId, byXpath and bySelector commands are visible to TypeScript users again. Closes #2495 <a href="https://github.com/sitespeedio/browsertime/pull/2549">#2549</a>.<br>
-- Navigations with no network activity (cached pages, SPA routes) waited out the full timeout in the network idle check instead of finishing on idle time. Leftover CDP listeners are also cleaned up <a href="https://github.com/sitespeedio/browsertime/pull/2552">#2552</a>.<br>
-- Firefox log and gecko profile post-processing was not awaited, so results could be handed over mid-write and a failure crashed the process <a href="https://github.com/sitespeedio/browsertime/pull/2553">#2553</a>.<br>
-- When no viewport could be detected, the video was cropped to a sliver and produced garbage visual metrics; it is now analysed uncropped instead <a href="https://github.com/sitespeedio/browsertime/pull/2554">#2554</a>.<br>
-- Scripts measuring more than one page per iteration got <code>_renderBlocking</code> and <code>_isLCP</code> annotations on the wrong HAR page <a href="https://github.com/sitespeedio/browsertime/pull/2551">#2551</a>.<br>
-- <code>--android</code> swallowed the argument after it, so <code>browsertime --android url</code> dropped the URL and <code>--android false</code> still enabled Android <a href="https://github.com/sitespeedio/browsertime/pull/2560">#2560</a>.<br>
-- With <code>--chrome.timeline</code>, one page load failing mid-trace made every remaining iteration fail <a href="https://github.com/sitespeedio/browsertime/pull/2558">#2558</a>.<br>
-- The scripting stopWatch only worked as a single-use timer: <code>watch.start()</code> always threw, and so did stopping the same watch twice. Both work now <a href="https://github.com/sitespeedio/browsertime/pull/2559">#2559</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
         <title type="html"><![CDATA[sitespeed.io 42.5.1]]></title>
         <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.1</id>
         <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.1"/>
@@ -550,49 +653,6 @@
 - A shared or bookmarked link to any Metrics-tab card opened on the default tab with the target hidden, so the card looked empty. Every Metrics-tab anchor now resolves to its tab so deep links land on the card they name <a href="https://github.com/sitespeedio/sitespeed.io/pull/4874">#4874</a>.<br>
 - The Cumulative Layout Shift list showed sub-0.01 shifts that printed as &quot;0.000&quot; and &quot;0% of CLS&quot;, a row that reads like a bug, and disagreed with the screenshot beside it, which only highlights shifts above 0.01. The list now shows shifts of 0.01 and up while smaller ones stay counted in the score and the verdict, and a page whose whole CLS is tiny movements gets an honest empty state pointing at the video <a href="https://github.com/sitespeedio/sitespeed.io/pull/4878">#4878</a>.<br>
 - The Coach Page info card was lopsided, stacking Document, DOM structure and Storage and connection in the left column while the right showed only a short Resource hints card. Storage and connection moved to the right column so the two end at roughly the same height, and the right column is no longer empty on pages that ship no resource hints <a href="https://github.com/sitespeedio/sitespeed.io/pull/4872">#4872</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[sitespeed.io 42.3.0]]></title>
-        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.3.0</id>
-        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.3.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
-        <updated>2026-07-22T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- The per-URL summary page leads with an action-first hero (what the user saw, the Coach score and the top fixes) instead of a box of numbers <a href="https://github.com/sitespeedio/sitespeed.io/pull/4867">#4867</a>.<br>
-- The CrUx tab opens with a Core Web Vitals verdict and draws the field-data breakdowns as donuts <a href="https://github.com/sitespeedio/sitespeed.io/pull/4865">#4865</a>.<br>
-- The Axe tab sorts violations worst-first, leads with a verdict and shows a real clean state when nothing failed <a href="https://github.com/sitespeedio/sitespeed.io/pull/4866">#4866</a>.<br>
-- The Coach Page info card groups the facts and explains each value in plain language <a href="https://github.com/sitespeedio/sitespeed.io/pull/4870">#4870</a>.<br>
-- Report composition donuts and cleanups <a href="https://github.com/sitespeedio/sitespeed.io/pull/4871">#4871</a>:<br>
-<br>
-<strong>Fixed</strong><br>
-- Score bands are inclusive at 80 and 90, so an exactly-80 score is no longer colored as a failure <a href="https://github.com/sitespeedio/sitespeed.io/pull/4868">#4868</a>.<br>
-- The summary hero&#39;s verdict phrases no longer look spaced out before their commas <a href="https://github.com/sitespeedio/sitespeed.io/pull/4869">#4869</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.2.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.2.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.2.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-07-20T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New <code>videoParams.noiseTolerance</code>: a percentage of a frame&#39;s pixels that is allowed to differ before duplicate-frame elimination still treats the frame as unchanged. Browsers re-rasterize a visually-done page long after it settles, leaving invisible sub-pixel noise on glyph edges that the default handful-of-pixels tolerance counts as real change, inflating Last Visual Change, VisualComplete95/99 and Speed Index. Off by default <a href="https://github.com/sitespeedio/browsertime/pull/2528">#2528</a>.<br>
-- New <code>videoParams.filmstripDiff</code> frame diffs: writes <code>diff_&lt;ms&gt;.png</code> next to each filmstrip frame (the frame dimmed with every changed pixel painted red, using the same per-pixel threshold report UIs use at runtime) plus a Frame Diffs metric. Report UIs cannot read frame pixels from <code>file://</code> results, so an exact &quot;what changed in this frame&quot; view was impossible exactly where people debug local results. Off by default <a href="https://github.com/sitespeedio/browsertime/pull/2531">#2531</a>.<br>
-- Visual instability heatmap: the same <code>videoParams.filmstripDiff</code> run now also writes one <code>instability.png</code> showing how many times each pixel changed across the video (amber for changed once, deep red for ten or more), plus a Frame Instability summary in the JSON. Answers &quot;which parts of the page keep changing&quot;, so invisible re-rasterization noise can be told apart from a genuinely restless element <a href="https://github.com/sitespeedio/browsertime/pull/2533">#2533</a>.<br>
-- <code>cpu.styleInvalidations</code> (Chrome only) now splits every reason, trigger and source at first paint: new <code>afterFirstPaint</code> counts and <code>styleRecalcsAfterFirstPaint</code> / <code>layoutInvalidationsAfterFirstPaint</code> totals separate building the page from churn on a page the user is already looking at. The fields only exist when the trace carried the FCP event, so absent means unknown rather than zero <a href="https://github.com/sitespeedio/browsertime/pull/2530">#2530</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Visual metrics no longer require OpenCV and pyssim unless the metrics that need them are requested: OpenCV is only used by <code>--contentful</code> and pyssim only by <code>--perceptual</code>, so a default install now runs on just ffmpeg, Numpy and Pillow. The Docker image keeps installing everything so both metrics keep working there <a href="https://github.com/sitespeedio/browsertime/pull/2535">#2535</a>.<br>
-- <code>VisualComplete99</code> is now reset when the page repaints backward. Two copy-paste typos reset <code>VisualComplete95</code> twice and never reset <code>VisualComplete99</code>, so on a page that reaches 100%, repaints backward and then recovers, <code>VisualComplete99</code> could report a time earlier than <code>VisualComplete95</code> (99% complete before 95%, which cannot happen) <a href="https://github.com/sitespeedio/browsertime/pull/2537">#2537</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -702,59 +762,6 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[onlinetest 3.7.0]]></title>
-        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.7.0</id>
-        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.7.0"/>
-        <updated>2026-05-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Per-queue 24 h sparkline on each <code>/admin</code> queue row, independently scaled so low- and high-traffic queues both show shape <a href="https://github.com/sitespeedio/onlinetest/pull/256">#256</a>.<br>
-- Subtle motion on <code>/admin</code>: one-time staggered bar-chart entrance, refresh-indicator pulse, and tweened number rollups when totals change. All honour <code>prefers-reduced-motion</code> <a href="https://github.com/sitespeedio/onlinetest/pull/256">#256</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Queue defaults bumped to <code>removeOnComplete: 50 / removeOnFail: 100 / attempts: 2</code>; code-level fallbacks aligned with the yaml <a href="https://github.com/sitespeedio/onlinetest/pull/255">#255</a>.<br>
-- Internal queues (<code>testrunners</code>, <code>result</code>) no longer listed on <code>/admin</code> — they had no failures, no sparkline, and an inert Empty button <a href="https://github.com/sitespeedio/onlinetest/pull/258">#258</a>.<br>
-- Refresh indicator on <code>/admin</code> now sits in a fixed-width column so the version pill can&#39;t shift sideways each tick <a href="https://github.com/sitespeedio/onlinetest/pull/258">#258</a>.<br>
-- Testrunner setup duplicated on restart — registration was concatenating old + new instead of deduping <a href="https://github.com/sitespeedio/onlinetest/pull/257">#257</a>.<br>
-- Multi-type setups on one location (e.g. desktop + emulatedMobile) collapsed into the last entry after a restart; dedupe now keys on full setup identity, not just queue name <a href="https://github.com/sitespeedio/onlinetest/pull/259">#259</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[onlinetest 3.6.0]]></title>
-        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.6.0</id>
-        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.6.0"/>
-        <updated>2026-05-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Activity stats on <code>/admin</code>: totals for the last 24 hours and 7 days plus a stacked bar chart of tests per hour over the last 24 h (completed / failed / other). Pure server-rendered SVG, cached for 60 s so the auto-refresh doesn&#39;t beat on Postgres <a href="https://github.com/sitespeedio/onlinetest/pull/252">#252</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Hide the Failed count for the internal <code>testrunners</code> and <code>result</code> queues — the number was unactionable because the queues don&#39;t appear in Recent failures <a href="https://github.com/sitespeedio/onlinetest/pull/251">#251</a>.<br>
-- Age labels in Recent failures now graduate to <code>d</code>/<code>mo</code> past 48 h instead of shouting <code>12608h ago</code> <a href="https://github.com/sitespeedio/onlinetest/pull/251">#251</a>.<br>
-- Long URLs no longer push the <code>/search/</code> results table past its container and shove the page off-centre. URL cells now wrap at any character; the form has <code>overflow-x: auto</code> as a safety net <a href="https://github.com/sitespeedio/onlinetest/pull/253">#253</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[pagexray 4.5.0]]></title>
-        <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.5.0</id>
-        <link href="https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.5.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/pagexray.png" type="image/png"/>
-        <updated>2026-05-12T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Surface page-level style recalculation work on <code>renderBlocking.recalculateStyle</code><br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
         <title type="html"><![CDATA[compare 2.0.0]]></title>
         <id>https://github.com/sitespeedio/compare/blob/main/CHANGELOG.md#2.0.0</id>
         <link href="https://github.com/sitespeedio/compare/blob/main/CHANGELOG.md#2.0.0"/>
@@ -782,6 +789,20 @@
 <br>
 <strong>Removed</strong><br>
 - The service worker / Workbox offline support. A one-time cleanup<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[pagexray 4.5.0]]></title>
+        <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.5.0</id>
+        <link href="https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.5.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/pagexray.png" type="image/png"/>
+        <updated>2026-05-12T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Surface page-level style recalculation work on <code>renderBlocking.recalculateStyle</code><br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

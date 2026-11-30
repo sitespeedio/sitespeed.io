@@ -4,7 +4,7 @@ Browser
   -b, --browsertime.browser, --browser                                                              Choose which Browser to use when you test. Safari only works on Mac OS X and iOS 13 (or later). Samsung Internet (samsung) only works on Android.  [choices: "chrome", "firefox", "safari", "edge", "samsung"] [default: "chrome"]
   -n, --browsertime.iterations                                                                      How many times you want to test each page  [default: 3]
       --browsertime.spa, --spa                                                                      Convenient parameter to use if you test a SPA application: will automatically wait for X seconds after last network activity and use hash in file names. Read https://www.sitespeed.io/documentation/sitespeed.io/spa/  [boolean] [default: false]
-      --browsertime.debug, --debug                                                                  Run Browsertime in debug mode. Use commands.breakpoint(name) to set breakpoints in your script. Debug mode works for Firefox/Chrome/Edge on desktop.  [boolean] [default: false]
+      --browsertime.debug, --debug                                                                  Run Browsertime in debug mode. Use commands.debug.breakpoint(name) to set breakpoints in your script, and run browsertime.pause = false in the browser console to continue. Debug mode works for Firefox/Chrome/Edge on desktop.  [boolean] [default: false]
       --browsertime.limitedRunData                                                                  Send only limited metrics from one run to the datasource.  [boolean] [default: true]
   -c, --browsertime.connectivity.profile                                                            The connectivity profile. To actually set the connectivity you can choose between Docker networks or Throttle, read https://www.sitespeed.io/documentation/sitespeed.io/connectivity/  [string] [choices: "4g", "3g", "3gfast", "3gslow", "3gem", "2g", "cable", "native", "custom"] [default: "native"]
       --browsertime.connectivity.alias                                                              Give your connectivity profile a custom name  [string]
@@ -33,9 +33,13 @@ Browser
       --browsertime.delay, --delay                                                                  Delay between runs, in milliseconds. Use it if your web server needs to rest between runs :)
       --browsertime.scriptInput.longTask, --minLongTaskLength                                       Set the minimum length of a task to be categorised as a CPU Long Task. It can never be smaller than 50. The value is in ms and you make Browsertime collect long tasks using --chrome.collectLongTasks or --cpu.  [number] [default: 50]
       --browsertime.userTimingAllowList, --userTimingAllowList                                      This option takes a regex that will whitelist which userTimings to capture in the results. All userTimings are captured by default.
+      --browsertime.userTimingBlockList, --userTimingBlockList                                      This option takes a regex that will block which userTimings to capture in the results. All userTimings are captured by default.
       --axe.enable                                                                                  Run axe tests. Axe will run after all other metrics is collected and will add some extra time to each test.  [boolean]
+      --axe.firstRunOnly                                                                            Run axe only in the first iteration. The axe result is almost always the same in all iterations, and axe adds time to each one.  [boolean]
   -r, --browsertime.requestheader, --requestheader                                                  Request header that will be added to the request. Add multiple instances to add multiple request headers. Use the following format key:value. Only works in Chrome, Firefox and Edge.
       --browsertime.cookie, --cookie                                                                Cookie that will be added to the request. Add multiple instances to add multiple cookies. Use the following format cookieName=cookieValue. Only works in Chrome and Firefox.
+      --browsertime.cleanSensitiveHeaders, --cleanSensitiveHeaders                                  Remove the values of sensitive headers (like Authorization and Cookie) and of all cookies in the HAR file. Cookie names and attributes are kept. Use --cleanSensitiveHeaders false to keep the values.  [boolean] [default: true]
+      --browsertime.sensitiveHeader, --sensitiveHeader                                              The name of a header to clean in the HAR file, in addition to the headers that --cleanSensitiveHeaders cleans. The name is not case sensitive. Add multiple instances to clean multiple headers.
       --browsertime.block, --block                                                                  Domain or URL or URL pattern to block. If you use Chrome you can also use --blockDomainsExcept (that is more performant). Works in Chrome/Edge. For Firefox you can only block domains.
       --browsertime.basicAuth, --basicAuth                                                          Use it if your server is behind Basic Auth. Format: username@password. Only works in Chrome and Firefox.
       --browsertime.flushDNS, --flushDNS                                                            Flush the DNS between runs (works on Mac OS and Linux). The user needs sudo rights to flush the DNS.
@@ -167,6 +171,17 @@ Graphite
       --graphite.bulkSize                    Break up number of metrics to send with each request.  [number]
       --graphite.messages                    Define which messages to send to Graphite. By default we do not send data per run, but you can change that by adding run as one of the options  [default: ["pageSummary","summary"]]
 
+OpenSearch
+      --opensearch.host              The OpenSearch host to store captured metrics.
+      --opensearch.port              The OpenSearch port.  [default: 9200]
+      --opensearch.index             The index name prefix. Indices are created as {prefix}-pagesummary-YYYY.MM.DD, {prefix}-run-YYYY.MM.DD and {prefix}-compare-YYYY.MM.DD.  [default: "sitespeed"]
+      --opensearch.secure            Use HTTPS when connecting to OpenSearch.  [boolean] [default: false]
+      --opensearch.username          OpenSearch username for Basic Auth.
+      --opensearch.password          OpenSearch password for Basic Auth.
+      --opensearch.includeRuns       Send per-iteration run data to OpenSearch in addition to page summaries.  [boolean] [default: false]
+      --opensearch.runRetentionDays  Number of days to retain per-iteration run data in OpenSearch.  [number] [default: 7]
+      --opensearch.retentionDays     Number of days to retain page summary, pagexray, coach and compare data in OpenSearch.  [number] [default: 90]
+
 Grafana
       --grafana.host                  The Grafana host used when sending annotations.
       --grafana.port                  The Grafana port used when sending annotations to Grafana.  [default: 80]
@@ -185,6 +200,7 @@ HTML
       --html.assetsBaseURL                  The base URL to the server serving the assets of HTML results. In the format of https://result.sitespeed.io. This can be used to reduce size in large setups. If set, disables writing of assets to the output folder.
       --html.compareURL, --html.compareUrl  Will add a link on the waterfall page, helping you to compare the HAR. The full path to your compare installation. In the format of https://compare.sitespeed.io/
       --html.pageSummaryMetrics             Select from a list of metrics to be displayed for given URL(s).  Pass on multiple --html.pageSummaryMetrics to add more than one column. This is best used as an array in your config.json file.  [default: ["googleWebVitals.largestContentfulPaint","googleWebVitals.cumulativeLayoutShift","googleWebVitals.totalBlockingTime","timings.SpeedIndex","transferSize.total","requests.total","score.performance"]]
+      --csv.enable                          Also write the pages table as pages.csv in the result folder, with one row for each tested page and the metrics from --html.pageSummaryMetrics as raw values.  [boolean] [default: false]
       --html.homeurl                        The URL for the logo in the result  [default: "https://www.sitespeed.io/"]
 
 Slack
@@ -242,9 +258,10 @@ Matrix
       --matrix.accessToken  The Matrix access token.
       --matrix.room         The default Matrix room. It is alsways used. You can override the room per message type using --matrix.rooms
       --matrix.messages     Choose what type of message to send to Matrix. There are two types of messages: Error messages and budget messages. Errors are errors that happens through the tests (failures like strarting a test) and budget is test failing against your budget.  [choices: "error", "budget"] [default: ["error","budget"]]
-      --matrix.rooms        Send messages to different rooms. Current message types are [function messageTypes() {
-                              return ['error', 'budget'];
-                            }]. If you want to send error messages to a specific room use --matrix.rooms.error ROOM
+      --matrix.rooms        Send messages to different rooms. Current message types are [error,budget]. If you want to send error messages to a specific room use --matrix.rooms.error ROOM
+
+Webhook
+      --webhook.url  POST a JSON summary of the run (result URL, Google Web Vitals per page, budget result and errors) to this URL when the run is finished.
 
 Budget
       --budget.configPath                                         Path to the JSON budget file.
@@ -264,6 +281,7 @@ Sustainable
       --sustainable.enable                 Test if the web page is sustainable.  [boolean]
       --sustainable.model                  Model used for measure digital carbon emissions.  [choices: "1byte", "swd"] [default: "1byte"]
       --sustainable.modelVersion           The version used for the model. Only applicable for model swd at the moment.  [choices: 3, 4] [default: 3]
+      --sustainable.country                Use the electricity grid intensity of a country or region instead of the global average, as an ISO 3166 alpha-3 code (for example SWE) or a region from CO2.js (for example EU). Needs --sustainable.model swd.  [string]
       --sustainable.pageViews              Number of page views used when calculating CO2.
       --sustainable.disableHosting         Disable the hosting check. Default we do a check to a local database of domains with green hosting provided by the Green Web Foundation  [boolean] [default: false]
       --sustainable.useGreenWebHostingAPI  Instead of using the local copy of the hosting database, you can use the latest version through the Green Web Foundation API. This means sitespeed.io will make HTTP GET to the the hosting info.  [boolean] [default: false]
@@ -284,12 +302,23 @@ compare
       --compare.id                          The id of the test. Will be used to find the baseline test, that is using the id as a part of the name. If you do not add an id, an id will be generated using the URL and that will only work if you baseline against the exact same URL.  [string]
       --compare.baselinePath                Specifies the path to the baseline data file. This file is used as a reference for comparison against the current test data.  [string]
       --compare.saveBaseline                Determines whether to save the current test data as the new baseline. Set to true to save the current data as baseline for future comparisons.  [boolean] [default: false]
+      --compare.baselineMaxAge              Save the test as the new baseline when there is no baseline or the baseline is older than this number of days. The test is compared with the old baseline first. Use it instead of --compare.saveBaseline on a schedule.  [number]
+      --compare.baselineDays                Only renew the baseline on these days, for example saturday,sunday. Works together with --compare.baselineMaxAge and uses the local time of the computer. Without a baseline, the test is saved whatever the day.  [string]
       --compare.testType                    Selects the statistical test type to be used for comparison. Options are mannwhitneyu for the Mann-Whitney U test and wilcoxon for the Wilcoxon signed-rank test.  [choices: "mannwhitneyu", "wilcoxon"] [default: "mannwhitneyu"]
       --compare.alternative                 Specifies the alternative hypothesis to be tested. Default is greater than means current data is greater than the baseline. two-sided means we look for different both ways and less means current is less than baseline.  [choices: "less", "greater", "two-sided"] [default: "greater"]
       --compare.wilcoxon.correction         Enables or disables the continuity correction in the Wilcoxon signed-rank test. Set to true to enable the correction.  [boolean] [default: false]
       --compare.wilcoxon.zeroMethod         Specifies the method for handling zero differences in the Wilcoxon test. wilcox discards all zero-difference pairs, pratt includes all, and zsplit splits them evenly among positive and negative ranks.  [choices: "wilcox", "pratt", "zsplit"] [default: "zsplit"]
       --compare.mannwhitneyu.useContinuity  Determines whether to use continuity correction in the Mann-Whitney U test. Set to true to apply the correction.  [boolean] [default: false]
       --compare.mannwhitneyu.method         Selects the method for calculating the Mann-Whitney U test. auto automatically selects between exact and asymptotic based on sample size, exact uses the exact distribution of U, and asymptotic uses a normal approximation.  [choices: "auto", "exact", "asymptotic"] [default: "auto"]
+
+trend
+      --trend.enable            Find out if a page got slower over time. Compares the median of the last 4 tests with the 28 tests before. Needs Python with scipy, like the compare plugin.  [boolean]
+      --trend.path              The folder for the trend history, one file for each page. Keep the folder between tests, for example mount it when you run in Docker. Default is --compare.baselinePath, and without it the current folder.  [string]
+      --trend.metrics           A metric to follow, as its path in the statistics of the browsertime page summary, or a PageXray size that starts with pagexray., for example pagexray.firstParty.contentTypes.javascript.transferSize. Repeat the option to follow more metrics. Lower values must be better. Cumulative Layout Shift is only followed in Chrome and Edge, the browsers that measure it.  [array] [default: ["googleWebVitals.largestContentfulPaint","googleWebVitals.firstContentfulPaint","googleWebVitals.cumulativeLayoutShift"]]
+      --trend.minChangePercent  The smallest change in percent of the baseline median that counts as slower. Use a lower value, for example 2, for WebPageReplay tests.  [number] [default: 10]
+      --trend.minChangeValue    The smallest change in milliseconds that counts as slower. Use a lower value, for example 10, for WebPageReplay tests. Cumulative Layout Shift uses --trend.minChangeCLS.  [number] [default: 100]
+      --trend.minChangeCLS      The smallest change in Cumulative Layout Shift that counts as slower. Without it, a page with almost no layout shift would alert on tiny changes, because they are many percent.  [number] [default: 0.01]
+      --trend.minChangeSize     The smallest change in bytes that counts as bigger, for the PageXray sizes. Without it, a page with almost no third-party JavaScript would alert when it grows by a few bytes.  [number] [default: 10240]
 
 API
       --api.key       The API key to use.
@@ -320,6 +349,7 @@ Options:
       --gzipHAR                                               Compress the HAR files with GZIP.  [boolean] [default: false]
       --outputFolder                                          The folder where the result will be stored. If you do not set it, the result will be stored in "DOMAIN_OR_FILENAME_OR_SLUG/TIMESTAMP"  [string]
       --copyLatestFilesToBase                                 Copy the latest screenshots to the root folder (so you can include it in Grafana). Do not work together it --outputFolder.  [boolean] [default: false]
+      --copyLatestFilesToBaseGraphiteNamespace                Add the Graphite namespace (--graphite.namespace) first in the names of the files that --copyLatestFilesToBase copies. The Page metrics and User journey dashboards expect these names.  [boolean] [default: false]
       --firstParty                                            A regex running against each request and categorize it as first vs third party URL. (ex: ".*sitespeed.*"). If you do not set a regular expression parts of the domain from the tested URL will be used: ".*domain.*"
       --urlAlias                                              Use an alias for the URL (if you feed URLs from a file you can instead have the alias in the file). You need to pass on the same amount of alias as URLs. The alias is used as the name of the URL on the HTML report and in Graphite. Pass on multiple --urlAlias for multiple alias/URLs. This will override alias in a file.  [string]
       --groupAlias                                            Use an alias for the group/domain. You need to pass on the same amount of alias as URLs. The alias is used as the name of the group in Graphite. Pass on multiple --groupAlias for multiple alias/groups. This do not work for scripting at the moment.  [string]
