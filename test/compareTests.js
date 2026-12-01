@@ -10,7 +10,7 @@ import {
   hodgesLehmann,
   getMetrics
 } from '../lib/plugins/compare/helper.js';
-import { minimumIterations } from '../lib/plugins/compare/index.js';
+import { minimumIterations, urlToId } from '../lib/plugins/compare/index.js';
 
 test('cliffsDelta is 0 for identical samples', t => {
   t.is(cliffsDelta([1, 2, 3], [1, 2, 3]), 0);
@@ -81,4 +81,30 @@ test('A replay needs fewer iterations than a test of a live site', t => {
   t.is(minimumIterations({}), 20);
   t.is(minimumIterations({ replay: true }), 10);
   t.is(minimumIterations({ webpagereplay: true }), 10);
+});
+
+test('A short URL keeps its id', t => {
+  t.is(
+    urlToId('https://www.sitespeed.io/documentation/', {
+      slug: 'docs',
+      browser: 'chrome',
+      browsertime: { connectivity: { profile: 'cable' } }
+    }),
+    'docs-cable-www.sitespeed.io_documentation-chrome'
+  );
+});
+
+test('A long URL gets an id that fits in a file name', t => {
+  const options = {
+    slug: 'spa',
+    browser: 'chrome',
+    browsertime: { connectivity: { profile: '4g' } }
+  };
+  const url =
+    'https://dashboard.sitespeed.io/d/9NDMzFfMk/page-metrics-desktop?orgId=1&var-base=sitespeed_io&var-path=desktop&var-testname=spa&var-group=dashboard_sitespeed_io&var-page=pageTimingMetricsDefault&var-browser=chrome&var-connectivity=cable&var-function=median&var-resulturl=https:%2F%2Fdata.sitespeed.io%2F&var-screenshottype=jpg';
+  const id = urlToId(url, options);
+  t.is(id.length, 200);
+  t.true(`${id}-trend.json`.length <= 255);
+  t.is(urlToId(url, options), id);
+  t.not(urlToId(url.replace('jpg', 'png'), options), id);
 });
