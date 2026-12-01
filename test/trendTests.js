@@ -240,7 +240,7 @@ test('The plugin saves the history and sends the trend for each page', async t =
 
 const CLS = 'googleWebVitals.cumulativeLayoutShift';
 
-async function runTests(browser, metrics, count, pagexray) {
+async function runTests(browser, metrics, count, pagexray, resultUrls) {
   const folder = mkdtempSync(path.join(tmpdir(), 'trend-'));
   const messages = [];
   const options = {
@@ -258,7 +258,8 @@ async function runTests(browser, metrics, count, pagexray) {
   const context = {
     messageMaker: () => ({ make: (type, data) => ({ type, data }) }),
     getLogger: () => {},
-    filterRegistry: { registerFilterForType: () => {} }
+    filterRegistry: { registerFilterForType: () => {} },
+    resultUrls
   };
   const queue = { postMessage: async message => messages.push(message) };
   const previousPython = process.env.PYTHON;
@@ -607,4 +608,37 @@ test('The Trend tab shows sizes', t => {
   );
   t.regex(html, /cmp-chip--error">bigger/);
   t.regex(html, /10.0 KB for sizes/);
+});
+
+test('Each test in the history links to its result', async t => {
+  const resultUrls = {
+    hasBaseUrl: () => true,
+    absoluteSummaryPageUrl: (url, alias) =>
+      `https://result.example/pages/${alias ?? 'start'}/`
+  };
+  const messages = await runTests('chrome', [LCP], 1, undefined, resultUrls);
+  t.is(
+    messages[0].data.tests[0].resultUrl,
+    'https://result.example/pages/start/index.html'
+  );
+  const html = renderTab({
+    metrics: {},
+    tests: messages[0].data.tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(
+    html,
+    /<a class="trend-dot trend-dot--history" href="https:\/\/result.example\/pages\/start\/index.html"/
+  );
+  t.regex(html, /Click a dot to open that test/);
+});
+
+test('Without a result base URL the tests have no link', async t => {
+  const messages = await runTests('chrome', [LCP], 1, undefined, {
+    hasBaseUrl: () => false
+  });
+  t.false('resultUrl' in messages[0].data.tests[0]);
 });

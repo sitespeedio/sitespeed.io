@@ -101,7 +101,11 @@ if tests.length > 0
             each value, index in row.values
               if value !== undefined
                 - const kind = !enough ? 'history' : index >= required - currentCount ? 'current' : 'baseline'
-                span(class=`trend-dot trend-dot--${kind}`, style=`left: ${xPos(index)}%; top: ${yPos(value)}%`, title=`${day(tests[index].timestamp)}: ${format(row.metric, value)}`)
+                - const dot = { class: `trend-dot trend-dot--${kind}`, style: `left: ${xPos(index)}%; top: ${yPos(value)}%`, title: `${day(tests[index].timestamp)}: ${format(row.metric, value)}` }
+                if tests[index].resultUrl
+                  a(href=tests[index].resultUrl, aria-label=`Open the test from ${day(tests[index].timestamp)}`)&attributes(dot)
+                else
+                  span&attributes(dot)
           .trend-axis
             span= date(tests[0].timestamp)
             span= date(tests.at(-1).timestamp)
@@ -145,3 +149,5 @@ if tests.length > 0
         span
           span.cmp-swatch.trend-swatch--history
           | The tests so far, oldest to the left
+      if tests.some(test => test.resultUrl)
+        span Click a dot to open that test.
