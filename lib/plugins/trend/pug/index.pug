@@ -32,8 +32,8 @@
 - const hasVerdict = rows.some(row => row.verdict)
 - const closest = rows.filter(row => row.verdict && row.verdict.isSlower !== 1 && row.verdict.limit > row.verdict.baselineMedian).map(row => ({ row, share: (row.verdict.currentMedian - row.verdict.baselineMedian) / (row.verdict.limit - row.verdict.baselineMedian) })).sort((a, b) => b.share - a.share)[0]
 - const first = tests.length > 0 ? day(tests[0].timestamp) : undefined
-- const baselineStart = enough ? day(tests[0].timestamp) : undefined
-- const currentStart = enough ? day(tests[required - currentCount].timestamp) : undefined
+- const baselineStart = enough ? day(tests[tests.length - required].timestamp) : undefined
+- const currentStart = enough ? day(tests[tests.length - currentCount].timestamp) : undefined
 - const windowLine = `The last ${currentCount} tests (from ${currentStart}) compared with the ${baselineCount} tests before (from ${baselineStart}).`
 
 .cmp-verdict
@@ -81,11 +81,13 @@ if tests.length > 0
       - const bottom = Math.min(...measured, verdict ? verdict.baselineMedian : Infinity)
       - const pad = top > bottom ? (top - bottom) * 0.15 : Math.max(top * 0.05, 1)
       - const yPos = value => (100 - ((value - (bottom - pad)) / (top + pad - (bottom - pad))) * 100).toFixed(2)
-      - const xPos = index => (((index + 0.5) / required) * 100).toFixed(2)
+      //- Before the windows are full, the empty slots show how many tests are left
+      - const slots = Math.max(tests.length, required)
+      - const xPos = index => (((index + 0.5) / slots) * 100).toFixed(2)
       - const slow = verdict && verdict.isSlower === 1
       - const small = smallChange(verdict)
       - const tone = slow ? 'cmp-metric--significant cmp-metric--error' : small ? 'cmp-metric--significant cmp-metric--warning' : ''
-      - const currentLeft = (((required - currentCount) / required) * 100).toFixed(2)
+      - const currentLeft = (((slots - currentCount) / slots) * 100).toFixed(2)
       .cmp-metric(class=tone)
         .cmp-metric-name(title=row.metric)
           b= label(row.metric)
@@ -100,7 +102,7 @@ if tests.length > 0
               .trend-baseline(style=`top: ${yPos(verdict.baselineMedian)}%`)
             each value, index in row.values
               if value !== undefined
-                - const kind = !enough ? 'history' : index >= required - currentCount ? 'current' : 'baseline'
+                - const kind = !enough || index < tests.length - required ? 'history' : index >= tests.length - currentCount ? 'current' : 'baseline'
                 - const dot = { class: `trend-dot trend-dot--${kind}`, style: `left: ${xPos(index)}%; top: ${yPos(value)}%`, title: `${day(tests[index].timestamp)}: ${format(row.metric, value)}` }
                 if tests[index].resultUrl
                   a(href=tests[index].resultUrl, aria-label=`Open the test from ${day(tests[index].timestamp)}`)&attributes(dot)
@@ -137,6 +139,10 @@ if tests.length > 0
         span
           span.cmp-swatch.cmp-swatch--current
           | The last #{currentCount} tests
+        if tests.length > required
+          span
+            span.cmp-swatch.trend-swatch--history
+            | Older tests, not compared
         if hasVerdict
           span
             span.trend-swatch--baseline

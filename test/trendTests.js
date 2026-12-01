@@ -30,8 +30,27 @@ function historyOf(values) {
   return history;
 }
 
-test('The history keeps only the tests the windows need', t => {
-  const history = historyOf(Array.from({ length: 50 }, (_, index) => index));
+function historyEvery(hours, count) {
+  let history = { tests: [] };
+  for (let index = 0; index < count; index++) {
+    const timestamp = new Date(
+      Date.UTC(2026, 10, 1) + index * hours * 3_600_000
+    );
+    history = addTest(history, timestamp.toISOString(), { [LCP]: index });
+  }
+  return history;
+}
+
+test('The history keeps the tests of the last two weeks', t => {
+  // A test every 6 hours for 25 days
+  const history = historyEvery(6, 100);
+  t.is(history.tests.length, 14 * 4 + 1);
+  t.is(history.tests.at(-1).values[LCP], 99);
+});
+
+test('The history keeps the tests the windows need', t => {
+  // One test a day gives 15 tests in two weeks
+  const history = historyEvery(24, 50);
   t.is(history.tests.length, BASELINE_TESTS + CURRENT_TESTS);
   t.is(history.tests.at(-1).values[LCP], 49);
 });
