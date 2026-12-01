@@ -430,8 +430,15 @@ test('The Trend tab marks a clear change under the limit', t => {
     required: BASELINE_TESTS + CURRENT_TESTS,
     currentTests: CURRENT_TESTS
   });
-  t.regex(html, /No metric got slower/);
-  t.regex(html, /cmp-chip--warning">slower, under limit/);
+  t.regex(html, /No metric reached the alert limit/);
+  t.regex(
+    html,
+    /Largest contentful paint changed clearly, but less than the limit/
+  );
+  t.regex(
+    html,
+    /cmp-chip--warning" title="The change is real \(p below 0.01\), but smaller than 10% and 100 ms.">slower, under limit/
+  );
   t.regex(
     html,
     /Closest to an alert: Largest contentful paint is \+50 ms \(\+5\.0 %\)/
@@ -660,4 +667,35 @@ test('Without a result base URL the tests have no link', async t => {
     hasBaseUrl: () => false
   });
   t.false('resultUrl' in messages[0].data.tests[0]);
+});
+
+test('A new metric tells when it starts to compare', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: new Date(
+      Date.UTC(2026, 10, 1) + index * 6 * 3_600_000
+    ).toISOString(),
+    values: { [LCP]: 1000, ...(index === 31 && { [CLS]: 0.25 }) }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          Array.from({ length: 28 }).fill(1000),
+          [1000, 1000, 1000, 1000],
+          1,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP, CLS],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /No metric got slower/);
+  // 31 more tests, 6 hours apart, after 2026-11-08 18:00
+  t.regex(html, /compares from about 2026-11-16/);
+  t.regex(html, /1 of 32/);
 });
