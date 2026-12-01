@@ -6,6 +6,10 @@ import { execFile as _execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import test from 'ava';
+import { compileFile } from 'pug';
+
+import { compareTests } from '../lib/plugins/compare/compare.js';
+import * as helpers from '../lib/support/helpers/index.js';
 
 const execFile = promisify(_execFile);
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -50,4 +54,44 @@ test('Fail on a file that is not a saved test', async t => {
   );
   t.is(error.code, 1);
   t.regex(error.stderr + error.stdout, /is not a saved test/);
+});
+
+test('The Compare tab warns from the same minimum as the log', async t => {
+  const read = file => JSON.parse(readFileSync(path.join(data, file), 'utf8'));
+  const previousPython = process.env.PYTHON;
+  process.env.PYTHON = path.join(data, 'fakePython.mjs');
+  const render = async minimumIterations => {
+    const result = await compareTests(
+      read('fast.json'),
+      read('slow.json'),
+      { testType: 'mannwhitneyu', mannwhitneyu: {} },
+      'https://www.sitespeed.io/',
+      7,
+      minimumIterations
+    );
+    return compileFile(
+      path.join(
+        __dirname,
+        '..',
+        'lib',
+        'plugins',
+        'compare',
+        'pug',
+        'index.pug'
+      )
+    )({ pageInfo: { data: { compare: { pageSummary: result } } }, h: helpers });
+  };
+  try {
+    // Results from older versions have no minimum
+    t.regex(await render(), /recommended minimum of 20/);
+    // WebPageReplay needs fewer runs
+    t.regex(await render(10), /recommended minimum of 10/);
+    t.notRegex(await render(5), /recommended minimum/);
+  } finally {
+    if (previousPython === undefined) {
+      delete process.env.PYTHON;
+    } else {
+      process.env.PYTHON = previousPython;
+    }
+  }
 });
