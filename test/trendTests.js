@@ -20,6 +20,10 @@ import {
 } from '../lib/plugins/trend/trend.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
+// The tests run at the same time and share process.env, so set the fake
+// Python once. CI has no scipy.
+process.env.PYTHON = path.join(__dirname, 'data', 'compare', 'fakePython.mjs');
+
 const LCP = 'googleWebVitals.largestContentfulPaint';
 
 function historyOf(values) {
@@ -210,36 +214,21 @@ test('The plugin saves the history and sends the trend for each page', async t =
     filterRegistry: { registerFilterForType: () => {} }
   };
   const queue = { postMessage: async message => messages.push(message) };
-  const previousPython = process.env.PYTHON;
-  process.env.PYTHON = path.join(
-    __dirname,
-    'data',
-    'compare',
-    'fakePython.mjs'
-  );
-  try {
-    for (let index = 0; index < BASELINE_TESTS + CURRENT_TESTS; index++) {
-      const plugin = new TrendPlugin(options, context, queue);
-      await plugin.open(context, options);
-      await plugin.processMessage({
-        type: 'browsertime.pageSummary',
-        url: 'https://www.sitespeed.io/',
-        group: 'www.sitespeed.io',
-        data: {
-          info: { timestamp: index },
-          statistics: {
-            googleWebVitals: { largestContentfulPaint: { median: 1000 } }
-          }
+  for (let index = 0; index < BASELINE_TESTS + CURRENT_TESTS; index++) {
+    const plugin = new TrendPlugin(options, context, queue);
+    await plugin.open(context, options);
+    await plugin.processMessage({
+      type: 'browsertime.pageSummary',
+      url: 'https://www.sitespeed.io/',
+      group: 'www.sitespeed.io',
+      data: {
+        info: { timestamp: index },
+        statistics: {
+          googleWebVitals: { largestContentfulPaint: { median: 1000 } }
         }
-      });
-      await plugin.processMessage({ type: 'sitespeedio.summarize' });
-    }
-  } finally {
-    if (previousPython === undefined) {
-      delete process.env.PYTHON;
-    } else {
-      process.env.PYTHON = previousPython;
-    }
+      }
+    });
+    await plugin.processMessage({ type: 'sitespeedio.summarize' });
   }
 
   const history = JSON.parse(
@@ -281,46 +270,31 @@ async function runTests(browser, metrics, count, pagexray, resultUrls) {
     resultUrls
   };
   const queue = { postMessage: async message => messages.push(message) };
-  const previousPython = process.env.PYTHON;
-  process.env.PYTHON = path.join(
-    __dirname,
-    'data',
-    'compare',
-    'fakePython.mjs'
-  );
-  try {
-    for (let index = 0; index < count; index++) {
-      const plugin = new TrendPlugin(options, context, queue);
-      await plugin.open(context, options);
-      await plugin.processMessage({
-        type: 'browsertime.pageSummary',
-        url: 'https://www.sitespeed.io/',
-        group: 'www.sitespeed.io',
-        data: {
-          info: { timestamp: index },
-          statistics: {
-            googleWebVitals: {
-              largestContentfulPaint: { median: 1000 },
-              cumulativeLayoutShift: { median: 0.05 }
-            }
+  for (let index = 0; index < count; index++) {
+    const plugin = new TrendPlugin(options, context, queue);
+    await plugin.open(context, options);
+    await plugin.processMessage({
+      type: 'browsertime.pageSummary',
+      url: 'https://www.sitespeed.io/',
+      group: 'www.sitespeed.io',
+      data: {
+        info: { timestamp: index },
+        statistics: {
+          googleWebVitals: {
+            largestContentfulPaint: { median: 1000 },
+            cumulativeLayoutShift: { median: 0.05 }
           }
         }
-      });
-      if (pagexray) {
-        await plugin.processMessage({
-          type: 'pagexray.pageSummary',
-          url: 'https://www.sitespeed.io/',
-          data: { statistics: pagexray }
-        });
       }
-      await plugin.processMessage({ type: 'sitespeedio.summarize' });
+    });
+    if (pagexray) {
+      await plugin.processMessage({
+        type: 'pagexray.pageSummary',
+        url: 'https://www.sitespeed.io/',
+        data: { statistics: pagexray }
+      });
     }
-  } finally {
-    if (previousPython === undefined) {
-      delete process.env.PYTHON;
-    } else {
-      process.env.PYTHON = previousPython;
-    }
+    await plugin.processMessage({ type: 'sitespeedio.summarize' });
   }
   return messages;
 }
@@ -430,8 +404,15 @@ test('The Trend tab marks a clear change under the limit', t => {
     required: BASELINE_TESTS + CURRENT_TESTS,
     currentTests: CURRENT_TESTS
   });
-  t.regex(html, /No metric got slower/);
-  t.regex(html, /cmp-chip--warning">slower, under limit/);
+  t.regex(html, /No metric reached the alert limit/);
+  t.regex(
+    html,
+    /Largest contentful paint changed clearly, but less than the limit/
+  );
+  t.regex(
+    html,
+    /cmp-chip--warning" title="The change is real \(p below 0.01\), but smaller than 10% and 100 ms.">slower, under limit/
+  );
   t.regex(
     html,
     /Closest to an alert: Largest contentful paint is \+50 ms \(\+5\.0 %\)/
@@ -660,4 +641,35 @@ test('Without a result base URL the tests have no link', async t => {
     hasBaseUrl: () => false
   });
   t.false('resultUrl' in messages[0].data.tests[0]);
+});
+
+test('A new metric tells when it starts to compare', t => {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: new Date(
+      Date.UTC(2026, 10, 1) + index * 6 * 3_600_000
+    ).toISOString(),
+    values: { [LCP]: 1000, ...(index === 31 && { [CLS]: 0.25 }) }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          Array.from({ length: 28 }).fill(1000),
+          [1000, 1000, 1000, 1000],
+          1,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP, CLS],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /No metric got slower/);
+  // 31 more tests, 6 hours apart, after 2026-11-08 18:00
+  t.regex(html, /compares from about 2026-11-16/);
+  t.regex(html, /1 of 32/);
 });

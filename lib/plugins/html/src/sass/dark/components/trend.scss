@@ -4,6 +4,40 @@
 // compare classes. Dots are HTML, not SVG: a stretched SVG turns
 // circles into ellipses (the same lesson as the Compare strip).
 //
+// The chip goes under the numbers, so the chart gets the width of the
+// chip column. Each row is its own grid, so the columns must be fixed to
+// line up the charts.
+.trend-card .cmp-metric {
+  grid-template-columns: 170px minmax(0, 1fr) 190px;
+
+  .cmp-metric-name,
+  .cmp-metric-strip {
+    grid-row: span 2;
+  }
+
+  .cmp-metric-delta {
+    align-self: end;
+  }
+
+  .cmp-metric-chip {
+    grid-column: 3;
+    align-self: start;
+  }
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr 140px;
+
+    .cmp-metric-name,
+    .cmp-metric-strip {
+      grid-row: auto;
+    }
+
+    .cmp-metric-chip {
+      grid-column: auto;
+    }
+  }
+}
+
 .trend-chart {
   position: relative;
   height: 64px;

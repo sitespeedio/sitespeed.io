@@ -29,6 +29,13 @@
 //- that passes only the p-value test moved for real, but too little.
 - const smallChange = verdict => verdict && verdict.isSlower !== 1 && verdict.pValue < 0.01 && verdict.currentMedian > verdict.baselineMedian
 - const slower = rows.filter(row => row.verdict && row.verdict.isSlower === 1)
+- const smallRows = rows.filter(row => smallChange(row.verdict))
+- const minimum = metric => isCLS(metric) ? options.trend.minChangeCLS : isSize(metric) ? h.size.format(options.trend.minChangeSize) : `${options.trend.minChangeValue} ms`
+- const P_EXPLAINER = 'How likely a difference this big is when nothing changed. Below 0.01 counts as a real change.'
+//- The usual time between tests tells when a new metric starts to compare
+- const gaps = tests.slice(1).map((test, index) => new Date(test.timestamp) - new Date(tests[index].timestamp)).filter(gap => gap > 0).sort((a, b) => a - b)
+- const pace = gaps.length > 0 ? gaps[Math.floor(gaps.length / 2)] : undefined
+- const startDate = left => pace ? new Date(new Date(tests.at(-1).timestamp).getTime() + left * pace).toISOString().slice(0, 10) : undefined
 - const hasVerdict = rows.some(row => row.verdict)
 - const closest = rows.filter(row => row.verdict && row.verdict.isSlower !== 1 && row.verdict.limit > row.verdict.baselineMedian).map(row => ({ row, share: (row.verdict.currentMedian - row.verdict.baselineMedian) / (row.verdict.limit - row.verdict.baselineMedian) })).sort((a, b) => b.share - a.share)[0]
 - const first = tests.length > 0 ? day(tests[0].timestamp) : undefined
@@ -55,8 +62,10 @@
     .cmp-verdict-sub= windowLine
   else
     .cmp-verdict-line
-      b No metric got slower
+      b= smallRows.length > 0 ? 'No metric reached the alert limit' : 'No metric got slower'
     .cmp-verdict-sub= windowLine
+    if smallRows.length > 0
+      .cmp-verdict-sub #{smallRows.map(row => label(row.metric)).join(', ')} changed clearly, but less than the limit.
     if closest
       - const v = closest.row.verdict
       .cmp-verdict-sub
@@ -68,7 +77,7 @@
     .cmp-verdict-sub This test has no #{missing.map(label).join(', ')}, so it does not count for that metric.
 
 if tests.length > 0
-  .cmp-card
+  .cmp-card.trend-card
     .cmp-card-header
       h2.cmp-card-title Median of each test
       span.cmp-run-timestamp #{h.plural(tests.length, 'test')} since #{first}
@@ -117,16 +126,19 @@ if tests.length > 0
               | #{format(row.metric, verdict.baselineMedian)}
               span.cmp-arrow  →
               |  #{format(row.metric, verdict.currentMedian)}
-            small #{changeText(row.metric, verdict)} · p #{verdict.pValue.toPrecision(2)}
+            small(title=P_EXPLAINER) #{changeText(row.metric, verdict)} · p #{verdict.pValue.toPrecision(2)}
             small(class=slow ? 'trend-limit' : '') alerts at #{format(row.metric, verdict.limit)}
           else
             b= format(row.metric, row.values.at(-1))
             small this test
+            if measured.length < required
+              - const left = required - measured.length
+              small(title=`Compares after ${h.plural(left, 'more test')}`)= startDate(left) ? `compares from about ${startDate(left)}` : `compares after ${h.plural(left, 'more test')}`
         .cmp-metric-chip
           if slow
             span.cmp-chip.cmp-chip--error= worse(row.metric)
           else if small
-            span.cmp-chip.cmp-chip--warning #{worse(row.metric)}, under limit
+            span.cmp-chip.cmp-chip--warning(title=`The change is real (p below 0.01), but smaller than ${options.trend.minChangePercent}% and ${minimum(row.metric)}.`) #{worse(row.metric)}, under limit
           else if verdict
             span.cmp-chip.cmp-chip--neutral no change
           else
