@@ -259,6 +259,41 @@
   }
 }
 
+// No room for the label in either row: only a marker on the axis. The
+// title gives the name, and the padding makes it easier to click.
+.rendering-flag--bare {
+  top: 32px;
+  padding: 0 4px;
+
+  .rendering-flag-label {
+    display: none;
+  }
+
+  .rendering-flag-stem {
+    height: 14px;
+  }
+}
+
+// Near an end of the track the label grows inwards, and the stem stays
+// on the point in time.
+.rendering-flag--start {
+  translate: -1px;
+  text-align: left;
+
+  .rendering-flag-stem {
+    margin: 2px 0 0;
+  }
+}
+
+.rendering-flag--end {
+  translate: calc(-100% + 1px);
+  text-align: right;
+
+  .rendering-flag-stem {
+    margin: 2px 0 0 auto;
+  }
+}
+
 // Long-task lane under the playback axis — when the main thread was
 // busy, the CPU half of "why did nothing change here". Bars past the
 // recording end are dropped in the template, a straddler clamps.

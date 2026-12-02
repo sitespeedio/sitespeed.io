@@ -214,6 +214,22 @@
   top: 0;
 
   &.is-hi .summary-flag-tag { color: $color--blue; }
+
+  // Near an end of the axis the flag grows inwards, and the stem stays
+  // on the point in time.
+  &.is-start {
+    transform: translateX(-1px);
+    text-align: left;
+
+    .summary-flag-stem { margin: 2px 0 0; }
+  }
+
+  &.is-end {
+    transform: translateX(calc(-100% + 1px));
+    text-align: right;
+
+    .summary-flag-stem { margin: 2px 0 0 auto; }
+  }
 }
 .summary-flag-tag { display: block; font-size: 0.68rem; font-weight: $font--weight--heavy; color: $color--text-secondary; white-space: nowrap; }
 .summary-flag-ms { display: block; font-size: 0.64rem; color: $color--text-muted; font-variant-numeric: tabular-nums; }
