@@ -64,6 +64,11 @@
 //- Completeness ticks below the track, merged the same way when they
 //- coincide (a page that hits 85% on its first paint is common).
 - const vmTicks = vmMerge(vmProgress.filter(d => d.value).sort((a, b) => a.value - b.value), 0.01)
+//- A merged tick has a long label, so rows by turn let labels overlap.
+//- Use the same width estimate as the flags and put each tick in the
+//- first row where its label fits. Add a row when no row is free.
+- const vmTickRowEnds = []
+- for (const [i, t] of vmTicks.entries()) { t.end = t.pos > 66 || (i === 0 && t.pos > 25); const width = (t.label.length + 7) * 0.75; const from = t.end ? t.pos - width : t.pos; let row = vmTickRowEnds.findIndex(e => from > e + 2); if (row === -1) { row = vmTickRowEnds.length; vmTickRowEnds.push(0) } vmTickRowEnds[row] = t.end ? t.pos : t.pos + width; t.row = row }
 
 //- Track segments: the fill level after passing each completeness
 //- boundary. Between First Visual Change and 85% the page is still
@@ -152,13 +157,12 @@
             each flag in vmFlags
               span.vm-track-dot.vm-track-dot--orange(class=(flag.edge ? 'vm-track-dot--edge' : ''), style='left: ' + flag.pos.toFixed(2) + '%;', data-tip=flag.label + ' · ' + vmFmt(flag.value))
 
-        .vm-lower
-          each tick, i in vmTicks
-            - const tickEnd = tick.pos > 66 || (i === 0 && tick.pos > 25)
-            .vm-tick(class=(i % 2 === 1 ? 'vm-tick--r2' : 'vm-tick--r1'), class=(tickEnd ? 'vm-tick--end' : ''), style='left: ' + tick.pos.toFixed(2) + '%;')
+        .vm-lower(style='--vm-tick-rows: ' + Math.max(2, vmTickRowEnds.length) + ';')
+          each tick in vmTicks
+            .vm-tick(class=(tick.end ? 'vm-tick--end' : ''), style='left: ' + tick.pos.toFixed(2) + '%; --vm-tick-row: ' + tick.row + ';')
               span.vm-tick-stem
               span.vm-tick-label
-                if tickEnd
+                if tick.end
                   span.vm-tick-name #{tick.label}
                   span.vm-tick-time #{vmFmt(tick.value)}
                 else
