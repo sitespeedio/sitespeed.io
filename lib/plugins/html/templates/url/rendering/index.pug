@@ -340,14 +340,17 @@ if hasVideo || hasFilmstrip
                 - const busyWidth = (Math.min(task.startTime + task.duration, renderingEnd) - task.startTime) / renderingEnd * 100
                 span.rendering-busy-bar(style='left: ' + busyLeft.toFixed(2) + '%; width: ' + Math.max(busyWidth, 0.4).toFixed(2) + '%', title='Main thread busy ' + Math.round(task.duration) + ' ms at ' + h.time.ms(Math.round(task.startTime)))
           .rendering-playhead#rendering-playhead
-          - let lastFlagPct = -100
-          - let lowLane = false
-          each m in milestones
-            - const flagPct = m.t / renderingEnd * 100
-            - lowLane = (flagPct - lastFlagPct < 7) ? !lowLane : false
-            - lastFlagPct = flagPct
-            button.rendering-flag(type='button', class=lowLane ? 'rendering-flag--low' : null, style='left: ' + flagPct.toFixed(2) + '%', data-t=m.t)
-              span.rendering-flag-label #{m.name} #{h.time.ms(m.t)}
+          //- Early milestones are often a few ms apart, and their labels
+          //- covered each other. A label goes in the first of two rows
+          //- where it has room (about 0.75 % of the track for each
+          //- character). Without room the flag is only a marker on the
+          //- axis: the chips above list every milestone. A label near an
+          //- end of the track grows inwards, to stay in the card.
+          - const flagRowEnds = [-Infinity, -Infinity]
+          - const flagLayout = milestones.map(m => { const pct = m.t / renderingEnd * 100; const label = m.name + ' ' + h.time.ms(m.t); const width = label.length * 0.75 + 1.5; const edge = pct - width / 2 < 0 ? 'start' : (pct + width / 2 > 100 ? 'end' : undefined); const from = edge === 'start' ? pct : (edge === 'end' ? pct - width : pct - width / 2); const row = flagRowEnds.findIndex(end => from > end + 0.5); if (row !== -1) flagRowEnds[row] = from + width; return { m, pct, label, row, edge } })
+          each f in flagLayout
+            button.rendering-flag(type='button', class=[f.row === 1 ? 'rendering-flag--low' : null, f.row === -1 ? 'rendering-flag--bare' : null, f.edge ? 'rendering-flag--' + f.edge : null], style='left: ' + f.pct.toFixed(2) + '%', data-t=f.m.t, title=f.label)
+              span.rendering-flag-label #{f.label}
               span.rendering-flag-stem
           each t in ticks
             span.rendering-tick(style='left: ' + (t / renderingEnd * 100).toFixed(2) + '%') #{t / 1000}s

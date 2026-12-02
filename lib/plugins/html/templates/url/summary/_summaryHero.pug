@@ -88,14 +88,19 @@
 //- branches share it; segments/flags/axis passed as args because
 //- mixins can't see the psv* consts above.
 mixin phaseTimeline(segments, flags, axisEnd)
+  //- Milestones close to each other (FCP and LCP are often the same
+  //- paint) share one flag, or their labels cover each other. A flag near
+  //- an end of the axis grows inwards, so that it stays in the card.
+  - const psvPlaced = []
+  - for (const f of [...flags].sort((a, b) => a.t - b.t)) { const left = f.t / axisEnd * 100; const ms = h.time.ms(f.t.toFixed ? f.t.toFixed(0) : f.t); const prev = psvPlaced.at(-1); if (prev && left - prev.left < 8) { prev.tags.push(f.tag); if (!prev.times.includes(ms)) prev.times.push(ms); prev.hi = prev.hi || f.hi } else psvPlaced.push({left, tags: [f.tag], times: [ms], hi: f.hi}) }
   if segments.length
     .summary-axis
       .summary-flags
-        each f in flags
-          - const psvLeft = (f.t / axisEnd * 100).toFixed(1)
-          .summary-flag(class=f.hi ? 'is-hi' : '', style='left:' + psvLeft + '%')
-            span.summary-flag-tag #{f.tag}
-            span.summary-flag-ms #{h.time.ms(f.t.toFixed ? f.t.toFixed(0) : f.t)}
+        each f in psvPlaced
+          - const psvEdge = f.left < 10 ? 'is-start' : (f.left > 90 ? 'is-end' : '')
+          .summary-flag(class=[f.hi ? 'is-hi' : '', psvEdge], style='left:' + f.left.toFixed(1) + '%')
+            span.summary-flag-tag #{f.tags.join(' · ')}
+            span.summary-flag-ms #{f.times.join(' · ')}
             span.summary-flag-stem
       .summary-phase-band
         each s in segments
