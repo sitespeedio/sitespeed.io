@@ -38,6 +38,40 @@
   }
 }
 
+// The values of the scale go in a column left of the chart, where they
+// cannot cover the dots.
+.trend-plot {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 6px;
+
+  .trend-axis {
+    grid-column: 2;
+  }
+}
+
+.trend-scale {
+  position: relative;
+}
+
+.trend-scale-value {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: $color--text-muted;
+  font-variant-numeric: tabular-nums;
+
+  // The limit is above its line and the median under its line, so the
+  // two values never cover each other.
+  &--alert,
+  &--above { transform: translateY(calc(-100% - 2px)); }
+  &--below { transform: translateY(2px); }
+  &--alert { color: $color--error; }
+}
+
 .trend-chart {
   position: relative;
   height: 64px;
@@ -52,14 +86,15 @@
   background: rgba($cmp--current, 0.08);
 }
 
-// Everything above the limit is the zone where the test alerts.
+// The line is the limit where the test alerts. No fill above it: a test
+// also needs p below 0.01 to alert, so a noisy test above the line is
+// not an alert.
 .trend-alert {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  background: rgba($color--error, 0.07);
-  border-bottom: 1px dashed rgba($color--error, 0.6);
+  border-bottom: 1px dashed $color--error;
 }
 
 .trend-baseline {
@@ -82,6 +117,44 @@
   &--history { background: $color--border-strong; }
 }
 
+// A test outside the scale sits on the edge, with its value beside it.
+.trend-edge-value {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: $color--text-secondary;
+  font-variant-numeric: tabular-nums;
+
+  .trend-dot--high &::before { content: '\25B2  '; }
+  .trend-dot--low &::before { content: '\25BC  '; }
+
+  .trend-dot--right & {
+    left: auto;
+    right: 12px;
+  }
+}
+
+// A linked dot gets a bigger target than its 8px, and a ring on hover.
+a.trend-dot {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+
+  &:hover,
+  &:focus-visible {
+    z-index: 2;
+    outline: none;
+    box-shadow: 0 0 0 2px $color--surface-card, 0 0 0 4px $color--text;
+  }
+}
+
 .trend-axis {
   display: flex;
   justify-content: space-between;
@@ -97,8 +170,7 @@
   display: inline-block;
   width: 18px;
   height: 9px;
-  background: rgba($color--error, 0.07);
-  border-bottom: 1px dashed rgba($color--error, 0.6);
+  border-bottom: 1px dashed $color--error;
 }
 
 .trend-swatch--baseline {

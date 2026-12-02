@@ -446,6 +446,42 @@ test('The Trend tab marks a clear change under the limit', t => {
   t.regex(html, /alerts at 1\.100 s/);
 });
 
+test('The Trend tab shows the scale and puts a spike on the edge', t => {
+  const values = Array.from({ length: 32 }, (_, index) =>
+    index === 10 ? 5000 : 1000 + (index % 3) * 20
+  );
+  const tests = values.map((value, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [LCP]: value }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          values.slice(0, 28),
+          values.slice(28),
+          0.5,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /trend-scale-value--alert"[^>]*>1\.122 s</);
+  t.regex(html, /trend-scale-value--below"[^>]*>1\.020 s</);
+  // The spike does not set the scale, so the other tests keep their spread
+  t.regex(
+    html,
+    /trend-dot--high[^>]*top: 0%[^>]*><span class="trend-edge-value">5\.000 s</
+  );
+  t.is(html.match(/trend-dot--high/g).length, 1);
+});
+
 test('The Trend tab tells the layout shift values, not a percent', t => {
   const tests = Array.from({ length: 32 }, (_, index) => ({
     timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
