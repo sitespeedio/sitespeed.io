@@ -308,10 +308,11 @@ $vm--tip-text: #ffffff;
   }
 }
 
-// Lower lane: completeness ticks staggered on two rows.
+// Lower lane: completeness ticks staggered on rows (at least two).
+// The template sets the row count and the row of each tick.
 .vm-lower {
   position: relative;
-  height: 76px;
+  height: calc(24px + 26px * var(--vm-tick-rows, 2));
 }
 
 .vm-tick {
@@ -324,6 +325,7 @@ $vm--tip-text: #ffffff;
   top: 0;
   left: 0;
   width: 2px;
+  height: calc(16px + 26px * var(--vm-tick-row, 0));
   background: $vm--purple;
   opacity: 0.55;
   border-radius: 1px;
@@ -333,7 +335,11 @@ $vm--tip-text: #ffffff;
   position: absolute;
   white-space: nowrap;
   font-size: 0.76rem;
+  top: calc(18px + 26px * var(--vm-tick-row, 0));
   left: -4px;
+  // The stem of a tick in a lower row goes behind the labels above it.
+  z-index: 1;
+  background: $color--surface-card;
 
   > span + span {
     margin-left: 5px;
@@ -347,24 +353,6 @@ $vm--tip-text: #ffffff;
 
 .vm-tick-name {
   color: $color--text-muted;
-}
-
-.vm-tick--r1 {
-  .vm-tick-stem {
-    height: 16px;
-  }
-  .vm-tick-label {
-    top: 18px;
-  }
-}
-
-.vm-tick--r2 {
-  .vm-tick-stem {
-    height: 42px;
-  }
-  .vm-tick-label {
-    top: 44px;
-  }
 }
 
 .vm-tick--end .vm-tick-label {
