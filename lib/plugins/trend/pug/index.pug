@@ -84,12 +84,32 @@ if tests.length > 0
     each row in rows
       - const measured = row.values.filter(value => value !== undefined)
       - const verdict = row.verdict
+      - const minSpan = isCLS(row.metric) ? options.trend.minChangeCLS : isSize(row.metric) ? options.trend.minChangeSize : options.trend.minChangeValue
+      //- One spike must not flatten the other tests. A test far outside the
+      //- middle half of the tests goes on the edge of the chart instead.
+      - const sorted = [...measured].sort((a, b) => a - b)
+      - const q1 = sorted[Math.floor((sorted.length - 1) * 0.25)]
+      - const q3 = sorted[Math.ceil((sorted.length - 1) * 0.75)]
+      - const fence = 3 * Math.max(q3 - q1, minSpan || 0)
+      - const inside = measured.filter(value => value >= q1 - fence && value <= q3 + fence)
       //- The scale always reaches the alert limit, so the distance to an
       //- alert is visible and a few ms of noise does not look like a jump.
-      - const top = Math.max(...measured, verdict ? verdict.limit : -Infinity)
-      - const bottom = Math.min(...measured, verdict ? verdict.baselineMedian : Infinity)
-      - const pad = top > bottom ? (top - bottom) * 0.15 : Math.max(top * 0.05, 1)
-      - const yPos = value => (100 - ((value - (bottom - pad)) / (top + pad - (bottom - pad))) * 100).toFixed(2)
+      //- It also reaches the median of the last tests, so a real step is
+      //- never on the edge.
+      - const top = Math.max(...inside, verdict ? Math.max(verdict.limit, verdict.currentMedian) : -Infinity)
+      - const bottom = Math.min(...inside, verdict ? Math.min(verdict.baselineMedian, verdict.currentMedian) : Infinity)
+      //- The scale is at least one minimum change high, so values that
+      //- differ less than that sit on one line and do not look like a jump.
+      - const grow = Math.max((minSpan || 0) - (top - bottom), 0) / 2
+      - const high = top + grow
+      - const low = bottom - grow
+      - const pad = high > low ? (high - low) * 0.15 : Math.max(high * 0.05, 1)
+      - const yPos = value => (100 - ((value - (low - pad)) / (high + pad - (low - pad))) * 100).toFixed(2)
+      //- Values on the scale: the alert limit above its line and the median
+      //- of the tests before under its line, so they cannot cover each other.
+      //- Before there is a verdict: the highest and lowest test.
+      - const scaleValues = verdict ? [{ value: verdict.limit, kind: 'alert' }, { value: verdict.baselineMedian, kind: 'below' }] : [{ value: Math.max(...inside), kind: 'above' }, { value: Math.min(...inside), kind: 'below' }]
+      - const scale = scaleValues.filter((mark, index) => index === 0 || format(row.metric, mark.value) !== format(row.metric, scaleValues[0].value))
       //- Before the windows are full, the empty slots show how many tests are left
       - const slots = Math.max(tests.length, required)
       - const xPos = index => (((index + 0.5) / slots) * 100).toFixed(2)
@@ -102,7 +122,10 @@ if tests.length > 0
           b= label(row.metric)
           if row.twin
             span.cmp-same same values as #{row.twin}
-        .cmp-metric-strip
+        .cmp-metric-strip.trend-plot
+          .trend-scale(aria-hidden='true')
+            each mark in scale
+              span(class=mark.kind ? `trend-scale-value trend-scale-value--${mark.kind}` : 'trend-scale-value', style=`top: ${yPos(mark.value)}%`)= format(row.metric, mark.value)
           .trend-chart(role='img', aria-label=`${label(row.metric)} for each test`)
             if enough
               .trend-current(style=`left: ${currentLeft}%`)
@@ -112,11 +135,17 @@ if tests.length > 0
             each value, index in row.values
               if value !== undefined
                 - const kind = !enough || index < tests.length - required ? 'history' : index >= tests.length - currentCount ? 'current' : 'baseline'
-                - const dot = { class: `trend-dot trend-dot--${kind}`, style: `left: ${xPos(index)}%; top: ${yPos(value)}%`, title: `${day(tests[index].timestamp)}: ${format(row.metric, value)}` }
+                - const y = Number(yPos(value))
+                - const edge = y < 0 ? 'high' : y > 100 ? 'low' : undefined
+                - const dot = { class: `trend-dot trend-dot--${kind}${edge ? ` trend-dot--${edge}` : ''}${edge && xPos(index) > 70 ? ' trend-dot--right' : ''}`, style: `left: ${xPos(index)}%; top: ${edge === 'high' ? 0 : edge === 'low' ? 100 : y}%`, title: `${day(tests[index].timestamp)}: ${format(row.metric, value)}` }
                 if tests[index].resultUrl
                   a(href=tests[index].resultUrl, aria-label=`Open the test from ${day(tests[index].timestamp)}`)&attributes(dot)
+                    if edge
+                      span.trend-edge-value= format(row.metric, value)
                 else
                   span&attributes(dot)
+                    if edge
+                      span.trend-edge-value= format(row.metric, value)
           .trend-axis
             span= date(tests[0].timestamp)
             span= date(tests.at(-1).timestamp)
@@ -162,7 +191,7 @@ if tests.length > 0
           span
             span.trend-swatch--alert
             - const otherMinimums = [rows.some(row => isCLS(row.metric)) ? `${options.trend.minChangeCLS} for layout shift` : undefined, rows.some(row => isSize(row.metric)) ? `${h.size.format(options.trend.minChangeSize)} for sizes` : undefined].filter(Boolean)
-            | Alert zone: p below 0.01 and at least #{options.trend.minChangePercent}% and #{options.trend.minChangeValue} ms#{otherMinimums.length > 0 ? ` (${otherMinimums.join(', ')})` : ''} slower
+            | Alert limit: the test alerts when p is below 0.01 and the median is at least #{options.trend.minChangePercent}% and #{options.trend.minChangeValue} ms#{otherMinimums.length > 0 ? ` (${otherMinimums.join(', ')})` : ''} slower
       else
         span
           span.cmp-swatch.trend-swatch--history
