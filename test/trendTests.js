@@ -20,6 +20,10 @@ import {
 } from '../lib/plugins/trend/trend.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
+// The tests run at the same time and share process.env, so set the fake
+// Python once. CI has no scipy.
+process.env.PYTHON = path.join(__dirname, 'data', 'compare', 'fakePython.mjs');
+
 const LCP = 'googleWebVitals.largestContentfulPaint';
 
 function historyOf(values) {
@@ -210,36 +214,21 @@ test('The plugin saves the history and sends the trend for each page', async t =
     filterRegistry: { registerFilterForType: () => {} }
   };
   const queue = { postMessage: async message => messages.push(message) };
-  const previousPython = process.env.PYTHON;
-  process.env.PYTHON = path.join(
-    __dirname,
-    'data',
-    'compare',
-    'fakePython.mjs'
-  );
-  try {
-    for (let index = 0; index < BASELINE_TESTS + CURRENT_TESTS; index++) {
-      const plugin = new TrendPlugin(options, context, queue);
-      await plugin.open(context, options);
-      await plugin.processMessage({
-        type: 'browsertime.pageSummary',
-        url: 'https://www.sitespeed.io/',
-        group: 'www.sitespeed.io',
-        data: {
-          info: { timestamp: index },
-          statistics: {
-            googleWebVitals: { largestContentfulPaint: { median: 1000 } }
-          }
+  for (let index = 0; index < BASELINE_TESTS + CURRENT_TESTS; index++) {
+    const plugin = new TrendPlugin(options, context, queue);
+    await plugin.open(context, options);
+    await plugin.processMessage({
+      type: 'browsertime.pageSummary',
+      url: 'https://www.sitespeed.io/',
+      group: 'www.sitespeed.io',
+      data: {
+        info: { timestamp: index },
+        statistics: {
+          googleWebVitals: { largestContentfulPaint: { median: 1000 } }
         }
-      });
-      await plugin.processMessage({ type: 'sitespeedio.summarize' });
-    }
-  } finally {
-    if (previousPython === undefined) {
-      delete process.env.PYTHON;
-    } else {
-      process.env.PYTHON = previousPython;
-    }
+      }
+    });
+    await plugin.processMessage({ type: 'sitespeedio.summarize' });
   }
 
   const history = JSON.parse(
@@ -281,46 +270,31 @@ async function runTests(browser, metrics, count, pagexray, resultUrls) {
     resultUrls
   };
   const queue = { postMessage: async message => messages.push(message) };
-  const previousPython = process.env.PYTHON;
-  process.env.PYTHON = path.join(
-    __dirname,
-    'data',
-    'compare',
-    'fakePython.mjs'
-  );
-  try {
-    for (let index = 0; index < count; index++) {
-      const plugin = new TrendPlugin(options, context, queue);
-      await plugin.open(context, options);
-      await plugin.processMessage({
-        type: 'browsertime.pageSummary',
-        url: 'https://www.sitespeed.io/',
-        group: 'www.sitespeed.io',
-        data: {
-          info: { timestamp: index },
-          statistics: {
-            googleWebVitals: {
-              largestContentfulPaint: { median: 1000 },
-              cumulativeLayoutShift: { median: 0.05 }
-            }
+  for (let index = 0; index < count; index++) {
+    const plugin = new TrendPlugin(options, context, queue);
+    await plugin.open(context, options);
+    await plugin.processMessage({
+      type: 'browsertime.pageSummary',
+      url: 'https://www.sitespeed.io/',
+      group: 'www.sitespeed.io',
+      data: {
+        info: { timestamp: index },
+        statistics: {
+          googleWebVitals: {
+            largestContentfulPaint: { median: 1000 },
+            cumulativeLayoutShift: { median: 0.05 }
           }
         }
-      });
-      if (pagexray) {
-        await plugin.processMessage({
-          type: 'pagexray.pageSummary',
-          url: 'https://www.sitespeed.io/',
-          data: { statistics: pagexray }
-        });
       }
-      await plugin.processMessage({ type: 'sitespeedio.summarize' });
+    });
+    if (pagexray) {
+      await plugin.processMessage({
+        type: 'pagexray.pageSummary',
+        url: 'https://www.sitespeed.io/',
+        data: { statistics: pagexray }
+      });
     }
-  } finally {
-    if (previousPython === undefined) {
-      delete process.env.PYTHON;
-    } else {
-      process.env.PYTHON = previousPython;
-    }
+    await plugin.processMessage({ type: 'sitespeedio.summarize' });
   }
   return messages;
 }
