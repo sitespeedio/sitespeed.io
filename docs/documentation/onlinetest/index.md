@@ -329,6 +329,43 @@ If you want to have multiple phones of the same model work on the same queue (to
   queue: "motog5"
 ```
 
+#### Android with WebPageReplay
+You can run tests on your Android phones against [WebPageReplay]({{site.baseurl}}/documentation/sitespeed.io/webpagereplay/). The testrunner first records the page with WebPageReplay on the testrunner machine and then runs the test against the recording. The phone reaches WebPageReplay through `adb reverse`, so you do not need to change the network on the phone.
+
+The testrunner machine needs:
+* sitespeed.io installed globally (`npm install sitespeed.io -g`), so that both `sitespeed.io` and `sitespeed.io-wpr` are in the path.
+* The `wpr` binary in the path. You can copy it from the sitespeed.io repository: [docker/webpagereplay/linux/](https://github.com/sitespeedio/sitespeed.io/tree/main/docker/webpagereplay/linux) has one for amd64 and one for arm64.
+* ADB, like for all Android tests.
+
+Chrome must trust the certificate that WebPageReplay uses. Add the Chrome arguments to the [sitespeed.io configuration file of the testrunner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml) (`sitespeedioConfigFile`). You cannot add them from the web GUI, because the testrunner removes `--browsertime.chrome.args` from the command line options in the GUI.
+
+```json
+{
+  "browsertime": {
+    "chrome": {
+      "args": [
+        "ignore-certificate-errors-spki-list=PhrPvGIaAMmd29hj8BCZOq096yj7uMpRNHpn5PDxI6I=",
+        "user-data-dir=/data/tmp/chrome"
+      ]
+    }
+  }
+}
+```
+
+To run a test against WebPageReplay from the web GUI, choose the Android test type and the phone, and add `--webpagereplay` in the command line tab. The command line tab is off by default: turn it on with `allowCommandLine: true` in the server configuration (or `ALLOWCOMMANDLINE=true` in `.env`).
+
+To run a test from the API, add `--webpagereplay` to your sitespeed.io command:
+
+```bash
+sitespeed.io --api.hostname my.server.com --api.key MY_KEY --api.location default --api.testType android --android --browsertime.chrome.android.deviceSerial ZY322MMFZ2 --webpagereplay https://www.sitespeed.io
+```
+
+Some things to know:
+* WebPageReplay uses the ports 8085 and 8086 and one recording file on the testrunner machine. Run only one WebPageReplay test at the same time on one machine. If you have many phones on one machine, do not let them run WebPageReplay tests in parallel.
+* WebPageReplay sends the traffic through `adb reverse`. Do not turn on gnirehtet for the phone when you run WebPageReplay tests.
+* The testrunner does not add latency when it replays on Android. Use the same network setup for the tests that you want to compare.
+* Look at the HAR files of the first tests to verify that WebPageReplay replays your page correctly.
+
 ### Using sitespeed.io Docker containers
 
 If you choose to use Docker, set `useDocker` to true in the configuration. Then all you need to do is make sure Docker is installed on the server.
