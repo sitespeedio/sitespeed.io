@@ -382,6 +382,7 @@ $vm--tip-text: #ffffff;
   position: absolute;
   top: 18px;
   text-align: center;
+  white-space: nowrap;
   font-size: 0.76rem;
   color: $color--text-muted;
 
@@ -391,6 +392,11 @@ $vm--tip-text: #ffffff;
     font-weight: $font--weight--semibold;
     margin: 0 4px;
   }
+}
+
+.vm-bracket-label--end {
+  right: 0;
+  text-align: right;
 }
 
 .vm-axis {

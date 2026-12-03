@@ -63,7 +63,9 @@
 
 //- Completeness ticks below the track, merged the same way when they
 //- coincide (a page that hits 85% on its first paint is common).
-- const vmTicks = vmMerge(vmProgress.filter(d => d.value).sort((a, b) => a.value - b.value), 0.01)
+//- 95% and 99% get no tick: they made the lane hard to read, and the
+//- track segments and the list below still show them.
+- const vmTicks = vmMerge(vmProgress.filter(d => d.value && d.key !== 'VisualComplete95' && d.key !== 'VisualComplete99').sort((a, b) => a.value - b.value), 0.01)
 //- A merged tick has a long label, so rows by turn let labels overlap.
 //- Use the same width estimate as the flags and put each tick in the
 //- first row where its label fits. Add a row when no row is free.
@@ -170,9 +172,12 @@
                   span.vm-tick-name #{tick.label}
 
         if visualMetrics.VisualReadiness && vmBlankWidth < 90
+          //- A short bracket is always at the end of the track. Its label
+          //- does not fit under it, so it ends at the track end instead.
+          - const vmBracketShort = 100 - vmBlankWidth < 40
           .vm-bracket-row
             .vm-bracket(style='left: ' + vmBlankWidth.toFixed(2) + '%; width: ' + (100 - vmBlankWidth).toFixed(2) + '%;')
-            .vm-bracket-label(style='left: ' + vmBlankWidth.toFixed(2) + '%; width: ' + (100 - vmBlankWidth).toFixed(2) + '%;')
+            .vm-bracket-label(class=(vmBracketShort ? 'vm-bracket-label--end' : ''), style=(vmBracketShort ? undefined : 'left: ' + vmBlankWidth.toFixed(2) + '%; width: ' + (100 - vmBlankWidth).toFixed(2) + '%;'))
               a(href=baseHelpURL + 'VisualReadiness') Visual Readiness
               b #{vmFmt(visualMetrics.VisualReadiness)}
               | · first to last change

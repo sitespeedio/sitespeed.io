@@ -209,6 +209,10 @@
 .rendering-flag {
   position: absolute;
   top: 0;
+  // A labelled flag is above the playhead and above the flags without a
+  // label. Each flag has its own stacking context (translate), so the
+  // z-index must be on the flag, not on its label.
+  z-index: 2;
   translate: -50%;
   text-align: center;
   padding: 0;
@@ -264,13 +268,16 @@
 .rendering-flag--bare {
   top: 32px;
   padding: 0 4px;
+  z-index: 1;
 
   .rendering-flag-label {
     display: none;
   }
 
+  // Lighter, so that it does not look like the stem of a label.
   .rendering-flag-stem {
     height: 14px;
+    opacity: 0.5;
   }
 }
 
