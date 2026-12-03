@@ -53,13 +53,15 @@
 //- clamp to the track edge and lie about its position. It stays in the
 //- grouped list below.
 - const vmFlags = vmMerge(vmContent.filter(m => m.value <= vmMax), 0.02)
-//- Two elevations keep neighbouring flag labels apart. A label extends
+//- Elevations keep neighbouring flag labels apart. A label extends
 //- right from its stem (or left, when the stem sits past 55% of the
 //- track); estimate its horizontal extent from the label text (~0.75%
-//- of the track per character) and drop a flag to the low band when
-//- its label would run into the previous flag's.
-- let vmPrevFlag = null
-- for (const f of vmFlags) { f.end = f.pos > 55; f.width = Math.max(7, f.label.length) * 0.75; const start = f.end ? f.pos - f.width : f.pos; const prevEnd = vmPrevFlag ? (vmPrevFlag.end ? vmPrevFlag.pos : vmPrevFlag.pos + vmPrevFlag.width) : -100; f.low = vmPrevFlag !== null && start < prevEnd + 2 ? !vmPrevFlag.low : false; vmPrevFlag = f }
+//- of the track per character) and put each flag in the highest row
+//- where its label fits. Add a lower row when no row is free. A check
+//- against the previous flag only let a third flag land on the first.
+- const vmFlagRowEnds = []
+- for (const f of vmFlags) { f.end = f.pos > 55; const width = Math.max(7, f.label.length) * 0.75; const from = f.end ? f.pos - width : f.pos; let row = vmFlagRowEnds.findIndex(e => from > e + 2); if (row === -1) { row = vmFlagRowEnds.length; vmFlagRowEnds.push(0) } vmFlagRowEnds[row] = f.end ? f.pos : f.pos + width; f.row = row }
+- const vmFlagRows = Math.max(2, vmFlagRowEnds.length)
 
 //- Completeness ticks below the track, merged the same way when they
 //- coincide (a page that hits 85% on its first paint is common).
@@ -123,9 +125,9 @@
   if vmMax > 0
     .vm-timeline
       .vm-canvas
-        .vm-upper
+        .vm-upper(style='--vm-flag-rows: ' + vmFlagRows + ';')
           each flag in vmFlags
-            .vm-flag(class=(flag.low ? 'vm-flag--low' : ''), class=(flag.end ? 'vm-flag--end' : ''), style='left: ' + flag.pos.toFixed(2) + '%;')
+            .vm-flag(class=(flag.end ? 'vm-flag--end' : ''), style='left: ' + flag.pos.toFixed(2) + '%; --vm-flag-level: ' + (vmFlagRows - 1 - flag.row) + ';')
               span.vm-flag-stem
               span.vm-flag-label
                 span.vm-flag-time #{vmFmt(flag.value)}

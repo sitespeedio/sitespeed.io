@@ -116,7 +116,7 @@ $vm--tip-text: #0b1220;
 // Upper lane: Speed Index and the content-milestone flags.
 .vm-upper {
   position: relative;
-  height: 74px;
+  height: calc(2px + 36px * var(--vm-flag-rows, 2));
 }
 
 .vm-flag {
@@ -129,17 +129,17 @@ $vm--tip-text: #0b1220;
   bottom: 0;
   left: 0;
   width: 2px;
-  height: 62px;
+  height: calc(30px + 32px * var(--vm-flag-level, 0));
   border-radius: 1px;
   background: $vm--orange;
 }
 
-// The two elevations occupy disjoint vertical bands (high labels at
-// 40-70px, low at 4-34px above the track) so overlapping flags never
-// print on top of each other.
+// The elevations occupy disjoint vertical bands (36px apart, the
+// lowest at 4-34px above the track) so overlapping flags never print
+// on top of each other. The template sets the level of each flag.
 .vm-flag-label {
   position: absolute;
-  bottom: 40px;
+  bottom: calc(4px + 36px * var(--vm-flag-level, 0));
   left: 8px;
   white-space: nowrap;
   font-size: 0.78rem;
@@ -157,14 +157,6 @@ $vm--tip-text: #0b1220;
   color: $color--text-secondary;
   font-size: 0.76rem;
   line-height: 1.35;
-}
-
-.vm-flag--low .vm-flag-stem {
-  height: 30px;
-}
-
-.vm-flag--low .vm-flag-label {
-  bottom: 4px;
 }
 
 // Flags on the right half anchor their label to the left of the stem so
