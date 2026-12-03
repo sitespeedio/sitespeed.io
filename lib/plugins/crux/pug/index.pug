@@ -93,8 +93,12 @@ if experiences && (crux.loadingExperience || crux.originLoadingExperience)
 
   //- Actionable verdict on top: prefer this page's own field data, fall
   //- back to the origin when the exact URL has no sample.
-  - const primaryExp = crux.loadingExperience || crux.originLoadingExperience
-  - const primaryScope = crux.loadingExperience ? 'This page' : 'This origin'
+  //- A page without CrUx data still has loadingExperience (with an
+  //- error per form factor), so look for data, not for the key.
+  - const hasData = (exp) => exp && Object.values(exp).some(ff => ff && ff.data)
+  - const pageHasData = hasData(crux.loadingExperience)
+  - const primaryExp = pageHasData ? crux.loadingExperience : crux.originLoadingExperience
+  - const primaryScope = pageHasData ? 'This page' : 'This origin'
   - const pffKey = primaryExp ? (primaryExp.ALL ? 'ALL' : Object.keys(primaryExp)[0]) : undefined
   - const pff = pffKey && primaryExp[pffKey] ? primaryExp[pffKey] : undefined
   - const primaryMetrics = pff && pff.data ? pff.data.record.metrics : undefined
@@ -275,6 +279,12 @@ if experiences && (crux.loadingExperience || crux.originLoadingExperience)
                     strong #{lcpDominant.label} (#{lcpShare(lcpDominant.pct)}%).
                     |  Improve it by #{lcpDominant.fix}.
                   p.crux-lcp-note Each phase is its own 75th percentile from real users, so the parts are independent and may not add up to the LCP above.
+        else if ff && ff.error
+          //- 404 means too few Chrome users: say so, it is not an error.
+          if ff.error.code === 404
+            p.small No CrUx data for #{experience === 'loadingExperience' ? 'this page' : 'this origin'} (form factor #{formFactor}): too few Chrome users visited it for Google to publish data.
+          else
+            p.small Could not get CrUx data (form factor #{formFactor}): #{ff.error.message}
 
 else
   p No data available in the Chrome User Experience report.

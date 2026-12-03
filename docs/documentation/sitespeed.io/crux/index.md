@@ -35,6 +35,9 @@ sitespeed.io --crux.key $CRUX_API_KEY --plugins.remove browsertime --graphite.na
 
 You will get a new tab in your result HTML with the CrUx data.
 
+### When CrUx has no data
+Google only publishes CrUx data for a page or an origin that enough Chrome users visit. For a page with less traffic, the API answers *chrome ux report data not found*. That is not an error: the test does not fail, the log says it at info level, and the CrUx tab shows that there is no data for the page and uses the origin data instead. Other answers from the API, for example an API key that is not valid, are still errors.
+
 ## Compare your lab data with the field
 When you collect CrUx data, the **Google Web Vitals** card on each URL's metrics tab also shows the CrUx field p75 underneath your own lab median for TTFB, FCP, LCP, CLS and INP. Both lines are graded against the same Good / Needs improvement / Poor thresholds, so you can see at a glance whether your test setup matches what real users experience. When the lab grade is better than the field grade, the card flags the metric as *"Lab is more optimistic than real users"* — a hint that your test conditions (network, device, location, cached state) are rosier than the field, and the lab number is hiding a regression real users already feel.
 
