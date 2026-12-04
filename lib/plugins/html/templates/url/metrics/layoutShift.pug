@@ -30,6 +30,10 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
       span.cls-headline-sub cumulative layout shift score
     if clsValue === 0
       p.cls-no-shifts No layout shifts were detected on this page.
+    //- A score that shows as 0.000 got a "100% of your 0.000 CLS" verdict.
+    else if clsValue.toFixed(3) === '0.000'
+      - const tinyShifts = shifts.length === 1 ? 'one tiny shift' : (shifts.length > 1 ? `${shifts.length} tiny shifts` : 'tiny shifts')
+      p.cls-no-shifts Chrome recorded #{tinyShifts}, together below 0.001. That is too small to see or to fix.
     else
       //- Verdict up front: name the dominant shift, its cut of CLS and when
       //- it happened, then the one fix that always applies (reserve space).
