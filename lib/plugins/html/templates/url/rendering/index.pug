@@ -260,6 +260,11 @@ if hasVideo || hasFilmstrip
   //- --filmstrip.showAll the same file repeats across slots).
   - const frameDiffsByMs = {}
   - for (const d of ((visualMetrics && visualMetrics.FrameDiffs) || [])) frameDiffsByMs[d.time] = d
+  //- A small Last Visual Change is hard to find in a thumbnail, so ring
+  //- it. Only a compact box: changes spread over the frame give a box
+  //- that points nowhere.
+  - const smallLast = h.smallLastVisualChange(visualMetrics)
+  - const smallLastRing = smallLast && smallLast.box && smallLast.box.width <= 20 && smallLast.box.height <= 20 ? { left: smallLast.box.x + smallLast.box.width / 2, top: smallLast.box.y + smallLast.box.height / 2, width: smallLast.box.width, height: smallLast.box.height } : undefined
   - if (hasFilmstrip && typeof filmstrip !== 'undefined' && filmstrip) {
   -   let vpIndex = -1
   -   let previousFile = ''
@@ -269,7 +274,7 @@ if hasVideo || hasFilmstrip
   -     const pct = vpIndex >= 0 ? vpSamples[vpIndex].percent : (vpSamples.length > 0 ? 0 : undefined)
   -     const fileStem = frame.file.slice(3, frame.file.lastIndexOf('.'))
   -     const diff = frameDiffsByMs[Number.parseInt(fileStem, 10)]
-  -     frames.push({ t, file: frame.file, pct, changed: previousFile !== '' && frame.file !== previousFile, timings: frame.timings, diff: diff ? { file: 'diff_' + fileStem + '.png', changedPixels: diff.changedPixels, changedShare: diff.changedShare } : undefined })
+  -     frames.push({ t, file: frame.file, pct, changed: previousFile !== '' && frame.file !== previousFile, timings: frame.timings, diff: diff ? { file: 'diff_' + fileStem + '.png', changedPixels: diff.changedPixels, changedShare: diff.changedShare } : undefined, ring: smallLastRing && frame.file !== previousFile && Number.parseInt(fileStem, 10) === smallLast.time ? smallLastRing : undefined })
   -     previousFile = frame.file
   -   }
   - }
@@ -385,8 +390,13 @@ if hasVideo || hasFilmstrip
             .rendering-strip#rendering-strip
               each frame, index in frames
                 - const frameTitle = frame.timings && frame.timings.length > 0 ? frame.timings.map(timing => String(timing.name || timing.metric).replace(/<[^>]*>/g, '') + ' ' + h.time.ms(timing.duration || timing.value)).join(', ') : undefined
-                .rendering-frame(class=frame.changed ? 'rendering-frame--changed' : null, data-t=frame.t, data-index=index, title=frameTitle, data-diff=frame.diff ? filmstripPath + frame.diff.file : undefined, data-diff-changed=frame.diff ? frame.diff.changedPixels : undefined, data-diff-share=frame.diff ? frame.diff.changedShare : undefined)
-                  img(src=filmstripPath + frame.file, alt='Frame at ' + h.time.ms(frame.t), loading='lazy')
+                //- The ring has no pointer events, so the frame title explains it.
+                - const ringedTitle = frame.ring ? (frameTitle ? frameTitle + ', ' : '') + 'only the ringed spot changed' : frameTitle
+                .rendering-frame(class=frame.changed ? 'rendering-frame--changed' : null, data-t=frame.t, data-index=index, title=ringedTitle, data-diff=frame.diff ? filmstripPath + frame.diff.file : undefined, data-diff-changed=frame.diff ? frame.diff.changedPixels : undefined, data-diff-share=frame.diff ? frame.diff.changedShare : undefined)
+                  span.rendering-frame-shot
+                    img(src=filmstripPath + frame.file, alt='Frame at ' + h.time.ms(frame.t), loading='lazy')
+                    if frame.ring
+                      span.rendering-frame-ring(style=`left: ${frame.ring.left}%; top: ${frame.ring.top}%; width: max(${frame.ring.width}%, 14px); height: max(${frame.ring.height}%, 14px)`)
                   button.rendering-frame-zoom(type='button', aria-label='Enlarge frame') ⤢
                   .rendering-frame-time #{h.time.ms(frame.t)}
                   if frame.pct !== undefined

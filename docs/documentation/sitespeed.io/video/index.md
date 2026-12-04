@@ -83,6 +83,8 @@ The same flag produces one visual instability heatmap per run: every pixel tinte
 
 The heatmap above is a Wikipedia article: almost everything is flat amber, so each pixel changed only once as the page painted and then stayed put. Speckled or solid red would mark the areas that kept repainting.
 
+The frame diffs also tell how large the Last Visual Change was. When it changed less than 1% of the screen, the Visual milestones card on the Metrics tab says so, together with the time of the last large change (1% or more). A small change can come seconds after the page looked done: on a Wikipedia article, a pulsing dot under the watchlist icon is animated until the recording stops, so Last Visual Change is the end of the recording (10.6 s), while the page stopped changing in a visible way at 5.4 s. With browsertime 29.6+ the filmstrip on the Rendering tab also rings the spot that changed in the Last Visual Change frame.
+
 The flag is off by default since it stores one extra image per filmstrip frame per run.
 
 ### Reduce invisible rendering noise
