@@ -740,7 +740,10 @@
 // the text readable if it ever has to sit on top of a bar.
 .rb-span-ms {
   position: absolute;
-  top: -2px;
+  // Centred on the track, so the chip cuts a clean gap in it.
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1.4;
   font-size: 0.7rem;
   color: $color--text-muted;
   font-variant-numeric: tabular-nums;
