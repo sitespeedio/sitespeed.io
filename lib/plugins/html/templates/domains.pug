@@ -85,16 +85,30 @@ block content
       // when it equals a tested hostname (minus a leading www.) or is a
       // subdomain of it. If neither source is usable we skip the marking
       // rather than guess.
+      // Without --firstParty, use the regex PageXray made for each page
+      // first, so this page and the Third party tab agree. The hostname
+      // rule alone marked auth.wikimedia.org as third party on Wikipedia.
       let isThirdParty;
       try {
+        const testedPages =
+          headers && headers.pages && headers.pages.pages
+            ? headers.pages.pages
+            : {};
+        const pageXrayRegExes = [
+          ...new Set(
+            Object.values(testedPages)
+              .map(page => h.get(page, 'data.pagexray.pageSummary.firstPartyRegEx'))
+              .filter(Boolean)
+          )
+        ].map(regEx => new RegExp(regEx));
         if (options.firstParty) {
           const firstPartyRegEx = new RegExp(options.firstParty);
           isThirdParty = domainName => !firstPartyRegEx.test(domainName);
+        } else if (pageXrayRegExes.length > 0) {
+          isThirdParty = domainName =>
+            !pageXrayRegExes.some(regEx => regEx.test(domainName));
         } else {
-          const testedUrls =
-            headers && headers.pages && headers.pages.pages
-              ? Object.keys(headers.pages.pages)
-              : [];
+          const testedUrls = Object.keys(testedPages);
           const firstPartyBases = new Set();
           for (const testedUrl of testedUrls) {
             firstPartyBases.add(
