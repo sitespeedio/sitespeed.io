@@ -41,6 +41,7 @@ When the page is visually complete to 99% (or more).
 
 ### Last Visual Change
 The time when something last changes within the viewport.
+A very small change counts too, for example an icon that changes a few pixels long after the page looked done. Use [frame diffs](../video/#frame-diffs-and-the-visual-instability-heatmap) to see how large the last change was.
 
 ### Largest Image
 The time when the largest image within the viewport has finished painting at its final position on the screen.

@@ -388,6 +388,23 @@
   }
 }
 
+// The frame image is the box the ring is positioned in.
+.rendering-frame-shot {
+  position: relative;
+  display: block;
+}
+
+// Rings the spot of a small Last Visual Change. The white outline keeps
+// the ring visible on dark parts of the page.
+.rendering-frame-ring {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid $color--error;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px $color--white;
+  pointer-events: none;
+}
+
 .rendering-frame--current {
   border-color: $color--blue;
   background: $color--blue-tint;
