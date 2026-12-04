@@ -129,7 +129,7 @@
       if vmSmallLast.changedPixels > 0
         | Last Visual Change changed only #{vmSmallShare} of the screen (#{h.plural(vmSmallLast.changedPixels, 'pixel')}).
       else
-        | Last Visual Change is a change too faint to see: no pixel changed enough to count in the frame diff.
+        | Last Visual Change is a very faint change: no pixel in the filmstrip frame changed enough to count in the frame diff.
       if vmSmallLast.lastLargeChange
         |  The last large change was at #{vmFmt(vmSmallLast.lastLargeChange)}, #{vmFmt(vmSmallLast.time - vmSmallLast.lastLargeChange)} earlier.
       if vmSmallLast.box
