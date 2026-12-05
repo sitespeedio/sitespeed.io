@@ -50,7 +50,13 @@ async function api(options) {
     apiOptions.multi = true;
   }
 
-  if (apiOptions.mobile) {
+  if (apiOptions.api.testType) {
+    // The server labels the test with the type, but --mobile makes it
+    // emulated mobile.
+    if (apiOptions.api.testType === 'emulatedMobile') {
+      apiOptions.mobile = true;
+    }
+  } else if (apiOptions.mobile) {
     apiOptions.api.testType = 'emulatedMobile';
   } else if (
     apiOptions.android === true ||
