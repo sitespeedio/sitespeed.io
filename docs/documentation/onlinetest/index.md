@@ -15,285 +15,292 @@ twitterdescription:
 {:toc}
 
 ## Introduction
-The online test is the simplest way to deploy your own version of sitespeed.io. You can add tests through a web GUI or by using the sitespeed.io command line, which pass the tests to your test server. This means that you can use your dedicated test machines both for monitoring and one off performance tests.
+Onlinetest is the simplest way to deploy your own version of sitespeed.io. You add tests in a web GUI, or from the sitespeed.io command line that sends the tests to your server. The tests run on your own test machines, so you can use the same machines for monitoring and for one-off performance tests.
 
 ![Add your tests]({{site.baseurl}}/img/onlinestartscreen.png)
 {: .img-thumbnail}
 
+While the test runs, you can follow the log from sitespeed.io. When the test is done, you get the sitespeed.io result page.
+
+![A running test]({{site.baseurl}}/img/onlinerunning.png)
+{: .img-thumbnail}
+
+You can search all tests and compare two of them.
+
 ![Search]({{site.baseurl}}/img/onlinesearch.png)
 {: .img-thumbnail}
 
-This method is ideal for small, medium, and large companies and organizations that also wants a GUI for running performance tests.
-
-To get started, you will need the sitespeed.io server, at least one sitespeed.io test runner, and the necessary dependencies (a message broker like Redis, PostgreSQL, and a place to store the result pages).
+Onlinetest has these parts: the server (the web GUI and the API), one or more testrunners that run the tests, Redis that sends the tests from the server to the testrunners, PostgreSQL that keeps the test history, and a storage for the result pages.
 
 ![The setup]({{site.baseurl}}/img/onlinetestsetup.png)
 {: .img-thumbnail}
 
-## Installation
+## Try it on online.sitespeed.io
 
-For small businesses needing to test one or a few websites, you can deploy everything on a single dedicated server. For large companies planning to run many many tests, you can distribute the components across multiple servers. If you plan to run tests from various locations worldwide, ensure the web GUI, database, and Redis are located together in the same region since the web GUI is the one that do the most communication with Redis and the database.
+You can try onlinetest on [online.sitespeed.io](https://online.sitespeed.io). It is our own server, and it runs the newest, not yet released version of sitespeed.io (the `main` branch, updated every night).
 
-### Using Docker
-It's easy to get the Docker version running on your local Linux or Mac OS machine. Make sure you have [Docker](https://www.docker.com) and [docker compose](https://docs.docker.com/compose/) installed.
+The server has limits, because anyone can use it:
 
-1. **Clone the repository:**
+* You can only test pages on wikipedia.org and sitespeed.io.
+* A test has at most 3 runs.
+* Scripting tests and command line options are turned off.
+* The API needs an API key.
+* Results are kept for 7 days.
 
-    ```bash
-    git clone https://github.com/sitespeedio/onlinetest.git
-    ```
+To test your own web site, set up your own server. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio). If more people support sitespeed.io, we can add more servers and let you test more web sites.
 
-2. **Navigate to the project directory:**
+## Try it on your own machine
 
-    ```bash
-    cd onlinetest
-    ```
-3. **Copy the example environment file:**
-    ```bash
-    cp .env.example .env
-    ```
-
-4. **Start the Docker containers (Redis/PostgreSQL/Minio/sitespeed.io server and testrunner):**
-
-    ```bash
-    docker compose -f docker-compose.dependencies.yml -f docker-compose.server.yml -f docker-compose.testrunner.yml up
-    ```
-
-Now you can open your web browser and navigate to [http://127.0.0.1:3000](http://127.0.0.1:3000) to run your first test.
-
-If you are on Linux you need to run `sudo modprobe ifb numifbs=1` to be able to set different connectivities inside of Docker. On Mac you can only run native connectivity when you run inside of Docker.
-
-### Using NodeJS
-
-To get the server and test runner running, you need to install [NodeJS](https://nodejs.org/). Please follow the instructions on [NodeJS](https://nodejs.org/) for your operating system. Install the LTS version (currently, that is NodeJS 20).
-
-#### Install the server
-
-Get the latest release from npm:
-
-```bash
-npm install @sitespeed.io/server -g
-```
-
-#### Install the test runner
-
-Get the latest release from npm:
-
-```bash
-npm install @sitespeed.io/testrunner -g
-```
-
-The test runner can either use our [pre-made sitespeed.io Docker container](https://hub.docker.com/r/sitespeedio/sitespeed.io) (in which case you need to install Docker) or use the npm-installed sitespeed.io. If you choose not to use Docker, follow [these instructions](https://www.sitespeed.io/documentation/sitespeed.io/installation/#using-node-js) to get sitespeed.io up and running.
-
-
-#### Install the dependencies
-You need to have Redis (or a similar message broker that follow the Redis APIs), PostgreSQL and somewhere to store the HTML result. If you don't want to handle the dependencies yourself you can use [our docker compose file](https://github.com/sitespeedio/onlinetest/blob/main/docker-compose.yml). You need to have Docker and Docker compose installed to run it.
-
-To get the Docker Compose file, the easiest way for testing is to clone the repository:
+You need [Docker](https://www.docker.com) and [Docker Compose](https://docs.docker.com/compose/) on Linux or macOS.
 
 ```bash
 git clone https://github.com/sitespeedio/onlinetest.git
 cd onlinetest
-docker compose -f docker-compose.dependencies.yml -f standalone/docker-compose.dependencies.standalone.yml  -f  -d
+./deploy/update.sh --mode local
 ```
 
-In the repository you also have a *.env.example* file that sets up username/passwords for the different services. For Redis there's also a *redis.conf* file that also holds the password.
+The first time, the script creates `.env` with generated passwords and an API key. It pulls all images, including the sitespeed.io image that runs the tests, and starts Redis, PostgreSQL, SeaweedFS, the server and one testrunner. When it is done, it shows the command that adds a test with your API key.
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and run your first test.
+
+On Linux, run `sudo modprobe ifb numifbs=1` so that the tests can change the connectivity (3g, 4g, cable). On macOS, Docker can only use native connectivity.
+
+## Deploy on a server
+
+There are two ways to deploy onlinetest. Both use Docker Compose, `./deploy/update.sh` and a `.env` file. The [production guide](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md) has all the details, for example reverse proxy examples for Caddy and nginx, backups and log rotation.
+
+### One server
+
+Everything runs on one machine, and [Caddy](https://caddyserver.com) gets an HTTPS certificate from Let's Encrypt. This is good for a small team that tests a few web sites.
+
+```bash
+git clone https://github.com/sitespeedio/onlinetest.git
+cd onlinetest
+git checkout <release-tag>
+./deploy/update.sh --domain yourdomain.com
+```
+
+On the first run, the script creates `.env`, generates all passwords and secrets, and sets the URLs from your domain. Make sure that your DNS points the domain to the server. Only port 80 and 443 are open.
+
+Then limit which web sites can be tested (see [Limit what users can test](#limit-what-users-can-test)), and run `./deploy/update.sh` again.
+
+### Many servers
+
+The server and its dependencies run on one machine, and each testrunner runs on its own machine. A test then does not share the CPU with the server or with other tests, so the metrics are more stable. Testrunners can also run in other places in the world, or have Android phones connected.
+
+On the server machine:
+
+1. Clone the repository, check out a release tag and copy `.env.example` to `.env`.
+2. Change every `CHANGE_ME` value in `.env`, for example with `openssl rand -hex 24`. Set `RESULT_BASE_URL` and `SITESPEED.IO_HTML_HOMEURL` to the URLs that you use.
+3. Start the server and the dependencies with `./deploy/update.sh --mode server`.
+4. Block Redis (6379) and SeaweedFS (9000) for everyone except your testrunners. Anyone who can use Redis can add tests that skip the checks in the server.
+
+On each testrunner machine:
+
+1. Clone the repository and check out the same release tag.
+2. Copy `.env.example` to `.env`. Set `REDIS_HOST` and `SITESPEED_IO_S3_ENDPOINT` to the server machine, use the same `REDIS_PASSWORD`, `MINIO_PASSWORD` and `QUEUE_SECRET` as the server, and give the testrunner a `LOCATION_NAME`.
+3. Start the testrunner with `./deploy/update.sh --mode testrunner`.
+4. On Linux, run `sudo modprobe ifb numifbs=1`.
+
+A new `LOCATION_NAME` adds a location that users can choose. The same `LOCATION_NAME` on two machines adds capacity to that location: the machines share the queue. Give them the same setup, so a test gives the same result on each of them.
+
+Always run `update.sh` with the `--mode` of that machine. Without `--mode`, the script uses `all-in-one`, and on a testrunner machine it then starts a second server, Redis and PostgreSQL.
+
+### Sign the tests
+
+A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner runs what it finds there. When the server and the testrunners have the same `QUEUE_SECRET` in `.env`, the server signs each test and the testrunners run only signed tests. Then someone who gets into Redis cannot make your testrunners run their own code.
+
+On one server, `update.sh` makes the secret for you. With many servers, make one with `openssl rand -hex 24` and add it to the `.env` of the server and of every testrunner. Add it to the server first: a testrunner with the secret does not run tests from a server without it.
+
+## Update to a newer version
+
+Read the [changelog](https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md) before you update. It tells you when you need to change something.
+
+### Update onlinetest
+
+Get the new release and run `update.sh` again, with the same mode as before:
+
+```bash
+git fetch --tags
+git checkout <new-release-tag>
+./deploy/update.sh --mode server   # or all-in-one, testrunner or local
+```
+
+The script pulls the new images, restarts the containers, shows their status and the log for 10 seconds. It also warns when the new `.env.example` has settings that your `.env` does not have. You can add them to get the new features; without them, the defaults are used.
+
+`.env` has the major version of the server and the testrunner (`SITESPEED_IO_SERVER_VERSION=7` and `SITESPEED_IO_TESTRUNNER_VERSION=7`), so every update gets the newest 7.x release. To use one exact version, give it with `--version`, for example `./deploy/update.sh --mode server --version 7.5.0`.
+
+With many servers, update the server first and then each testrunner. Run the same major version on the server and on all testrunners.
+
+### Update to a new major version
+
+A major version can need changes in `.env` before you update:
+
+1. [Back up PostgreSQL](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md#back-up-postgresql).
+2. Read the [upgrade notes](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md#upgrading-to-a-new-major-version) for each major version between your version and the new one.
+3. Change `.env` as the notes tell you.
+4. Update with `./deploy/update.sh --mode <mode> --version <major>`, the server first.
+5. Look for warnings in the server log, run a test and check that `/admin` asks for a password.
+
+### Update sitespeed.io
+
+The testrunner runs the tests with the sitespeed.io Docker image in `SITESPEED_IO_CONTAINER`:
+
+```
+# The newest release of the major version. update.sh pulls it.
+SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:44
+
+# One exact version, so that a new release does not change your metrics.
+SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}
+```
+
+Change the value and run `./deploy/update.sh --mode testrunner` (or the mode that you use). Update onlinetest before you change to a new major version of sitespeed.io: the testrunner removes the command line options that are not safe in the web GUI, and an old testrunner does not know the new options.
+
+With a major tag, you get a new sitespeed.io release only when you run `update.sh`. To get it every day, pull the image from cron, for example `docker pull sitespeedio/sitespeed.io:44`.
 
 ## Configuration
-The [.env](https://github.com/sitespeedio/onlinetest/blob/main/.env) is the key for the setup if you use Docker/Docker compose. Most things for your everyday tests can be setup there.
 
-You also have specific [configuration files for the server](https://github.com/sitespeedio/onlinetest/blob/main/server/config/default.yaml) and for the [test runner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/default.yaml).
+### Where you configure
 
-You can override that configuration with command line parameters, or you can replace the configuration by using your own configuration file. Take a copy of the default ones and reconfigure them the way you need. When you start the server and the testrunnner you add `--config /path/to/file` to your new files and these will be used.
+You configure most things in `.env`. The [`.env.example`](https://github.com/sitespeedio/onlinetest/blob/main/.env.example) file documents each setting. After a change, run `./deploy/update.sh` with your mode, so that the containers start again with the new values.
 
-### YAML / JSON
-The configuration files can be YAML or JSON. Using a configuration file should be your first choice because then you are in full control.
+The settings in `.env` change the default configuration of the [server](https://github.com/sitespeedio/onlinetest/blob/main/server/config/server.yaml) and of the [testrunner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). Those files list all settings. Some settings, for example `html.useLighthouse`, have no `.env` name. To use them, start the server or the testrunner with your own copy of the file:
 
-You can provide a configuration file using the command line: `--config`.
-
-When configuring the test runner, the configuration will be validated. If the configuration is broken, the test runner will not start. Check the log for a helpful message to fix what's broken.
-
-### Command line override
-
-If you just need to change one or two configurations, you can use the command line override. If your configuration looks like this:
-
-```json
-    redis: {
-        host: "127.0.0.1"
-    }
-```
-
-You can override that with `--redis.host MY_HOST`.
-
-### sitespeed.io configuration
-
-You can also pre-configure how you will use sitespeed.io on each testrunner.
-
-The configuration for sitespeed.io uses inheritance. On the server, you can configure a sitespeed.io configuration in the Docker compose file. That configuration will be passed on to the test runner and merged with the sitespeed.io configuration on the test runner. Finally, this configuration will be merged with the configuration from the CLI API or the GUI. It looks like this:
-
-**server -> test runner -> CLI/GUI configurations**
-
-This way, you can configure some parts globally (in the server config), some things locally (per test runner), and some parts individually per test.
-
-## The server
-
-The server will host the HTML GUI and the API. There's a lot of things you can configure on the server.
-
-### Start the server
-
-If your server is installed globally, you start it by running `sitespeed.io-server`.
-
-When you have your own configuration, you provide it like this:
 ```bash
-sitespeed.io-server --config path/to/file
+sitespeed.io-server --config /path/to/server.yaml
+sitespeed.io-testrunner --config /path/to/testrunner.yaml
 ```
 
-Or if you use Docker:
-```bash
-docker run --rm -v "$(pwd)":/config sitespeedio/server:{% include version/onlinetest.txt %} --config /config/config.yml
+The file can be YAML or JSON, and it replaces the default file. You can also change one setting on the command line, for example `--redis.host 192.168.1.10`. The testrunner checks its configuration when it starts. When something is wrong, it does not start, and the log tells you what to fix.
+
+### Enable and disable features
+
+These are the settings that you most likely want to change. The first column is the name in `.env`, the second the name in the server configuration file.
+
+| `.env` | Configuration file | Default | What it does |
+|---|---|---|---|
+| `VALID_TEST_DOMAINS` | `validTestDomains` | `.*` in `.env.example` | A regular expression for the host names that users can test in the web GUI. |
+| `MAXITERATIONS` | `maxIterations` | `21` | The highest number of runs for a test from the web GUI. |
+| `MAXQUEUESIZE` | `maxQueueSize` | `0` (no limit) | The highest number of tests that can wait in a queue when a test is added in the web GUI. |
+| `DISABLESCRIPTING` | `disableScripting` | `gui` | `gui`: only the API can add scripting tests. `false`: the web GUI can add them too. `true`: no scripting tests. |
+| `ALLOWCOMMANDLINE` | `allowCommandLine` | `false` | Turns on the *Command line args* tab, where users can add any sitespeed.io option. |
+| `DISABLEGUI` | `disableGUI` | `false` | Turns off the web GUI, so that only the API can add tests. |
+| `DISABLESEARCHGUI` | `disableSearchGUI` | `false` | Turns off the search page. |
+| `API_KEY` | `api.key` | none | The key for the API. Without a key, the API does not accept tests. |
+| `API_KEYS_<NAME>` | `api.keys.<name>` | none | A key for each user. |
+| `API_PROTECTREADS` | `api.protectReads` | `false` | The HAR and the browsertime result from the API also need the key. |
+| `BASICAUTH_LOGIN`, `BASICAUTH_PASSWORD` | `basicAuth` | none | A login for the web GUI. |
+| `ADMIN_BASICAUTH_LOGIN`, `ADMIN_BASICAUTH_PASSWORD` | `admin.basicAuth` | `admin` and a generated password | The login for `/admin`. |
+| `RETENTION_DAYS` | `retention.days` | `30` | How many days the server keeps tests in PostgreSQL. `0` keeps everything. |
+| `RETENTION_REMOVE` | `retention.remove` | `test` | `test` removes the whole test. `data` keeps the test in search and removes the HAR and the browsertime result. |
+| `HTML_INTRO` | `html.intro` | none | A text under the logo on the start page. HTML is allowed, for example a link. |
+| `HTML_THEME` | `html.theme` | `console` | The design of the web GUI: `console` or `memphis`. |
+| `LOCALIZATION_LOCALE` | `localization.locale` | `en` | The language of the web GUI. |
+| `QUEUE_SECRET` | `queue.secret` | generated on one server | Signs the tests, see [Sign the tests](#sign-the-tests). |
+
+These settings are for the testrunner:
+
+| `.env` | Configuration file | Default | What it does |
+|---|---|---|---|
+| `LOCATION_NAME` | `location.name` | `default` | The name of the location, and of its queue. |
+| `LOCATION_API_ONLY` | `location.apiOnly` | `false` | Hides the location in the web GUI, so only the API can use it. |
+| `TEST_TIMEOUT` | `test.timeout` | `60` | Stops a test that runs longer than this number of minutes. `0` turns it off. |
+| `SITESPEED_IO_CONTAINER` | `docker.container` | the newest major | The sitespeed.io Docker image that runs the tests. |
+| `DOCKER_EXTRAPARAMETERS` | `docker.extraparameters` | `--cap-add=NET_ADMIN` | Extra parameters for `docker run`, for example a volume or `--shm-size`. |
+| `DOCKER_BASELINEDIR` | `docker.baselinedir` | none | The folder on the testrunner machine where tests with `--compare` keep their baseline. |
+| `SITESPEEDIO_CONFIG_FILE` | `sitespeedioConfigFile` | none | A sitespeed.io configuration file that every test extends. |
+| `SITESPEEDIO_API_CONFIG_FILE` | `sitespeedioApiConfigFile` | none | The file that tests from the API extend instead. |
+
+### Limit what users can test
+
+If other people can open your server, limit what they can do:
+
+* Set `VALID_TEST_DOMAINS` to your own web sites, for example `^(.*\.)?(example\.com|mysite\.org)$`. The expression is matched against the host name, without `https://`. Only tests from the web GUI are checked: anyone with the API key can test any web site, so keep the key secret.
+* Keep scripting tests out of the web GUI (`DISABLESCRIPTING=gui`, the default). A scripting test runs Node.js code on the testrunner.
+* Keep the *Command line args* tab off (`ALLOWCOMMANDLINE=false`, the default). The options can make the testrunner open URLs that do not match `VALID_TEST_DOMAINS`. Even when it is on, the testrunner removes options that can run code or change the browser, for example `--preScript` and `--chrome.args`.
+* Set `MAXITERATIONS` and `MAXQUEUESIZE`, so that one user cannot use your testrunners for a long time.
+* Add a login with `BASICAUTH_LOGIN` and `BASICAUTH_PASSWORD`. It applies to all pages except `/api/` and `/admin/`.
+
+### Give users access to the API
+
+The API accepts tests only when the server has a key. Set `API_KEY` in `.env`, or give each user a key:
+
+```
+API_KEYS_ALICE=ALICES_SECRET_KEY
+API_KEYS_BOB=BOBS_SECRET_KEY
 ```
 
-### Database and message broker
+Then you can stop one user without changing the key for everyone. The name cannot have an underscore. The server logs which key added each test.
 
-The first thing you need to do is configure the PostgreSQL and Redis connections to match your setup. The default setup uses localhost and default passwords. Make sure to change these settings to match your specific configuration.
+### Configure sitespeed.io
+
+A test gets its sitespeed.io configuration from several places. When two places set the same option, the later one wins:
+
+1. The sitespeed.io configuration file on the testrunner (`SITESPEEDIO_CONFIG_FILE`, or `SITESPEEDIO_API_CONFIG_FILE` for tests from the API).
+2. The `sitespeed.io` block in the testrunner configuration file. The S3 upload settings from `.env` are here.
+3. The `sitespeed.io` block (or `defaultSitespeedioConfigFile`) in the server configuration file.
+4. What the user chose for the test in the web GUI or sent with the API.
+
+Put settings that belong to a machine, for example where it uploads the result, in the file on the testrunner. The secrets in that file stay on the testrunner and are not sent through Redis. The path is inside the sitespeed.io container, so mount the folder with `DOCKER_EXTRAPARAMETERS`:
+
+```
+SITESPEEDIO_CONFIG_FILE=/config/gui.json
+SITESPEEDIO_API_CONFIG_FILE=/config/api.json
+DOCKER_EXTRAPARAMETERS=--cap-add=NET_ADMIN --shm-size=2g -v /path/on/the/machine:/config:ro
+```
+
+With `SITESPEEDIO_API_CONFIG_FILE` you can, for example, send the metrics of your own scheduled tests to Graphite, and keep the tests from the web GUI out of Graphite. A re-run from the web GUI is a web GUI test, also when the first test came from the API.
+
+### Style the web GUI
+
+* `HTML_THEME` chooses between the two designs: `console` and `memphis`.
+* `HTML_INTRO` adds a text under the logo on the start page, for example which web sites users can test. Only the person who sets up the server writes the text, so HTML is allowed.
+* `html.logo`, `html.logoHeader` and the favicons in the server configuration file change the images.
+* `html.css.override` adds your own CSS file. Put the file in a folder, set the folder in `html.extras.path`, and the server serves it under `/extras/`.
+* `html.showRandomAIImage: true` shows a random AI-generated image instead of the log while the test runs.
+
+### Change the language
+
+The web GUI is available in Arabic (`ar`), Bengali (`bn`), Chinese (`zh-CN`), English (`en`), French (`fr`), German (`de`), Hindi (`hi`), Portuguese (`pt`), Russian (`ru`), Spanish (`es`) and Urdu (`ur`). Set the language with `LOCALIZATION_LOCALE`. To add your own language, copy the [English file](https://github.com/sitespeedio/onlinetest/blob/main/server/locales/en.json) and set the folder with your files in `localization.directory` in the server configuration file.
 
 ### HTTPS
 
-If you want your server behind HTTPS, you can set up a reverse proxy or configure the path to keys and certificates.
+On one server, Caddy gives you HTTPS. With many servers, put a reverse proxy in front of the server machine; the [production guide](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md#reverse-proxy-examples) has examples for Caddy and nginx. The server can also use a certificate itself:
 
 ```yaml
 server:
-  # Configure SSL. Add the path to the key and certificate file
   ssl:
-    key:
-    cert:
-```
-
-### Limit who can run tests
-
-You probably want to make sure that your instance isn't open for everyone to add tests. There are a couple of ways to limit who can use your instance by just using configuration.
-
-#### Adding Basic Auth
-
-The server can be secured with basic authentication. You can configure it with the following settings:
-
-```yaml
-basicAuth:
-  login:
-  password:
-```
-
-The basic auth will be applied to all URLs except calls to the API and the admin pages (the admin page has a separate basic auth configuration).
-
-#### Key for running tests through the API
-
-You can set up a secret key that needs to be used when you send tests to the API. You configure that under *api.key* or in YAML:
-
-```yaml
-api:
-  key: MY_KEY
-```
-
-Then when you use sitespeed.io and the API make sure to use`--api.key MY_KEY` to your configuration.
-
-#### Validate test domains
-
-You probably want to limit which domains can be tested through the GUI on the server. You can do this with the *validTestDomains* configuration. This needs to be a regular expression that will be matched against the hostname of the URL that you want to test.
-
-Here are a couple of examples:
-
-* To test all URLs on https://www.sitespeed.io: `validTestDomains: "^www\.sitespeed\.io$"`
-* To allow testing of any URLs: `validTestDomains: ".*"`
-
-#### Disable the GUI
-You can fully disable the GUI so that tests can only be added through the API. You do this by setting: `disableGUI: true`.
-
-#### Disable the search
-You can choose to only disable the search functionality. You do this by setting: `disableSearchGUI: true`.
-
-### Style the pages
-If you want to style the server's pages, you can do so by adding extra CSS and your own images. In the [default configuration](https://github.com/sitespeedio/onlinetest/blob/main/server/config/default.yaml), look for the *html* key.
-
-To get this to work, you should also configure where you locally host your CSS/images. You do that with the following configuration:
-
-```yaml
-html:
- extras:
-    path:
-```
-
-Set the path to where you host the files on the server. They will then be accessible through */extras/*.
-
-### Waiting on tests to finish
-You can choose what the user will see while waiting for the test to finish. By default, the log from sitespeed.io will be streamed on the wait screen so users can follow the progress of the test.
-
-If you are not interested in that, you can choose to show random AI-generated images. You do that with:
-
-```yaml
-html
-    showRandomAIImage: true
-```
-
-More well-curated images will come later. :)
-
-### Change the locale
-
-Do your users not have English as their first language? You can change the language! Use the [default locale file](https://github.com/sitespeedio/onlinetest/blob/main/server/locales/en.json) and create a new file for your language.
-
-```yaml
-localization:
-  defaultLocale: en
-   directory: /path/to/your/directory
+    key: /path/to/key.pem
+    cert: /path/to/cert.pem
 ```
 
 ## The testrunner
-If your testrunner is installed globally, you start it by running `sitespeed.io-testrunner`.
 
-When you have your own configuration, you provide it like this:
+### Test types
 
-```bash
-sitespeed.io-testrunner --config path/to/file
-```
-
-If you use Docker, you can start it like this:
-
-```bash
-docker run -v "$(pwd)":/config --cap-add=NET_ADMIN -v /var/run/docker.sock:/var/run/docker.sock -v /tmp:/tmp sitespeedio/testrunner:{% include version/onlinetest.txt %} --config /config/config.json
-```
-
-
-### Message broker
-Your testrunner needs to be able to connect to your Redis-like broker, so make sure to configure it accordingly in your configuration file.
-
-### Configuring test environments
-You need to configure what kind of tests you want to run.
-
-#### Desktop/emulated mobile
-In most cases, the default configuration will be sufficient. It looks like this:
+The testrunner configuration file lists the tests that a location can run. The default looks like this:
 
 ```yaml
-- name: "Desktop Browsers"
-  type: "desktop"
-  browsers: ["chrome", "firefox", "edge"]
-  connectivity: ["native", "3g", "4g", "cable"]
-  useDocker: false
+location:
+  name: "default"
+  setup:
+    - name: "Desktop Browsers"
+      type: "desktop"
+      browsers: ["chrome", "firefox", "edge"]
+      connectivity: ["native", "3g", "4g", "cable"]
+      useDocker: false
+    - name: "Emulated Mobile"
+      type: "emulatedMobile"
+      browsers: ["chrome"]
+      connectivity: ["native", "3g", "4g", "cable"]
+      useDocker: false
 ```
 
-The browsers field lists the browsers you can use. The default sitespeed.io container includes the latest versions of all three browsers. If you set *useDocker* to true, all three will be available. If you install the browsers yourself on the server, you can edit the list accordingly.
+The browsers and the connectivity are the choices that users get in the web GUI. With `useDocker: true` the tests run in the sitespeed.io Docker image, which has all three browsers; the testrunner Docker image uses it by default. Without Docker, the testrunner runs the sitespeed.io that is installed on the machine, so you install the browsers yourself.
 
-When you set useDocker to true, the Docker container configured in:
-```yaml
-docker:
-  container: "sitespeedio/sitespeed.io:latest"
-```
-is used. If you try the Docker container on your local machine, remember to change the settings for [how you upload the result](https://github.com/sitespeedio/onlinetest/blob/main/server/config/sitespeed.json) since localhost/127.0.0.1 do not work automatically inside the Docker container. Use your host IP or *host.docker.internal* if you are on a Mac.
+### Android
 
-The connectivity array lists the different connectivity options you will see in the drop-down menu in the GUI.
-
-#### Android
-To run tests on an Android phone, you should follow the [sitespeed.io instructions on how to set up the phone and server](https://www.sitespeed.io/documentation/sitespeed.io/mobile-phones/#test-on-android). The server that runs your test runner needs to have ADB tools and sitespeed.io dependencies (so it can analyze the video, etc.).
-
-Each phone needs to be configured on the test runner with the device ID.
+To run tests on Android phones, set up the phone and the machine as in the [sitespeed.io instructions](/documentation/sitespeed.io/mobile-phones/#test-on-android). The testrunner machine needs ADB and the sitespeed.io dependencies (for example to analyse the video). Add each phone with its device ID:
 
 ```yaml
 - name: "Android"
@@ -305,9 +312,7 @@ Each phone needs to be configured on the test runner with the device ID.
   connectivity: ["native"]
 ```
 
-By default, each phone will have its own queue of work, meaning you need to specify a specific device to pick up a job.
-
-If you want to have multiple phones of the same model work on the same queue (to run multiple tests simultaneously), you can define your own queue name. Here's an example where two phones will take on jobs for all "motog5" tests.
+Each phone gets its own queue, so a user chooses a phone. To let several phones of the same model share the work, give them the same `queue`:
 
 ```yaml
 - name: "Android"
@@ -329,7 +334,9 @@ If you want to have multiple phones of the same model work on the same queue (to
   queue: "motog5"
 ```
 
-#### Android with WebPageReplay
+The `deviceId` of each phone must be unique.
+
+### Android with WebPageReplay
 You can run tests on your Android phones against [WebPageReplay]({{site.baseurl}}/documentation/sitespeed.io/webpagereplay/). The testrunner first records the page with WebPageReplay on the testrunner machine and then runs the test against the recording. The phone reaches WebPageReplay through `adb reverse`, so you do not need to change the network on the phone.
 
 The testrunner machine needs:
@@ -337,7 +344,7 @@ The testrunner machine needs:
 * The `wpr` binary in the path. You can copy it from the sitespeed.io repository: [docker/webpagereplay/linux/](https://github.com/sitespeedio/sitespeed.io/tree/main/docker/webpagereplay/linux) has one for amd64 and one for arm64.
 * ADB, like for all Android tests.
 
-Chrome must trust the certificate that WebPageReplay uses. Add the Chrome arguments to the [sitespeed.io configuration file of the testrunner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml) (`sitespeedioConfigFile`). You cannot add them from the web GUI, because the testrunner removes `--browsertime.chrome.args` from the command line options in the GUI.
+Chrome must trust the certificate that WebPageReplay uses. Add the Chrome arguments to the sitespeed.io configuration file of the testrunner (`sitespeedioConfigFile`). You cannot add them from the web GUI, because the testrunner removes `--browsertime.chrome.args` from the command line options in the GUI.
 
 ```json
 {
@@ -352,7 +359,7 @@ Chrome must trust the certificate that WebPageReplay uses. Add the Chrome argume
 }
 ```
 
-To run a test against WebPageReplay from the web GUI, choose the Android test type and the phone, and add `--webpagereplay` in the command line tab. The command line tab is off by default: turn it on with `allowCommandLine: true` in the server configuration (or `ALLOWCOMMANDLINE=true` in `.env`).
+To run a test against WebPageReplay from the web GUI, choose the Android test type and the phone, and add `--webpagereplay` in the command line tab. The command line tab is off by default: turn it on with `ALLOWCOMMANDLINE=true` in `.env`.
 
 To run a test from the API, add `--webpagereplay` to your sitespeed.io command:
 
@@ -366,227 +373,105 @@ Some things to know:
 * The testrunner does not add latency when it replays on Android. Use the same network setup for the tests that you want to compare.
 * Look at the HAR files of the first tests to verify that WebPageReplay replays your page correctly.
 
-### Using sitespeed.io Docker containers
+### A location only for API tests
 
-If you choose to use Docker, set `useDocker` to true in the configuration. Then all you need to do is make sure Docker is installed on the server.
+Set `LOCATION_API_ONLY=true` in the `.env` of a testrunner to keep it for your own tests, for example monitoring tests that send metrics to Graphite. The web GUI does not show the location, and tests from the API use it with `--api.location <its LOCATION_NAME>`. The tests from the web GUI then do not wait for your monitoring tests or change their measurements.
 
-You can configure which Docker container to use. Normally, when you run sitespeed.io, you should specify the exact sitespeed.io version, like `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}`, to know exactly which version you are using. However, if you want to deploy your test runner and let it auto-update, you can use the current major version as the tag and pull the latest image once per day:
+### Lighthouse
 
-```yaml
-docker:
-  container: "sitespeedio/sitespeed.io:latest"
-```
+To let users run Lighthouse, set `html.useLighthouse: true` in the server configuration file. The *Extras* tab then has a Lighthouse choice. The testrunner needs the Lighthouse plugin: use the `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}-plus1` image, or install `@sitespeed.io/plugin-lighthouse` globally when you run without Docker.
 
-If you try out the Docker containers locally on your machine, you need to remember remember that localhost inside the container isn't automatically the same as localhost on the server. You can read about it [here](https://www.sitespeed.io/documentation/sitespeed.io/docker/#access-localhost).
+## The dependencies
 
-That means if you run everything locally and want to use sitespeed.io docker containers, you need to set `--s3.endpoint` to something else than 127.0.0.1. By default that is set [here](https://github.com/sitespeedio/onlinetest/blob/main/server/config/sitespeed.json).
+### Redis
 
-On Mac you can use `--s3.endpoint http://host.docker.internal:9000` and on Linux you can use your actual IP. You can see how that is used in [one of our GitHUb Actions](https://github.com/sitespeedio/onlinetest/blob/main/.github/workflows/docker.yml#L45).
+Redis sends the tests from the server to the testrunners and the results back. The default setup uses [Redis](https://redis.io) and has also been tested with [Valkey](https://github.com/valkey-io/valkey). The password comes from `REDIS_PASSWORD` in `.env`. Change `maxmemory` in [redis-conf/redis.conf](https://github.com/sitespeedio/onlinetest/blob/main/redis-conf/redis.conf) to fit your server. `queue.removeOnComplete` and `queue.removeOnFail` in the server configuration set how many finished tests Redis keeps.
 
-## Dependencies
+### PostgreSQL
 
-To ensure the smooth operation of your sitespeed.io server and test runners, there are several dependencies you need to configure. These dependencies facilitate communication between components, data storage, and result processing. Here’s a brief overview of why these dependencies are necessary:
-
-1. **Message broker**: Facilitates communication between the server and test runners.
-2. **Database**: Stores configuration, test results, and other data.
-3. **Result storage**: Manages the storage of HTML results and other test artifacts.
-
-
-### Message broker
-
-The communication between the server and test runners uses a Redis-like system. The default setting uses [Redis](https://redis.io), but you can probably use anything that follows the Redis "standard". When the server and a test runner are started, they need access to the message broker.
-
-You should make sure to configure your message broker to remove old data. If you use Redis you can set the max memory limit (adjust it to the RAM - OS of your server) and a remove strategy.
-
-Checkout the *redis.conf* file. It looks something like this:
-
-```bash
-# The default port
-port 6379
-# Your password, make sure to change this
-requirepass CHANGE_ME_REDIS_PASSWORD
-
-# Choose max memory, adjust this to the server where you run Redis
-# You can also choose how many objects that should stay in Redis
-# by changing removeOnComplete in the server configuration
-maxmemory 6GB
-maxmemory-policy allkeys-lru
-
-# You can configure to store the the data so that queued tests will survive
-# a restart
-appendonly yes
-appendfilename appendonly.aof
-appendfsync everysec
-
-dir /data
-bind 0.0.0.0
-protected-mode no
-```
-
-### Database
-
-PostgreSQL needs to have a database and table. This setup is handled in the Docker Compose file. If you want to set up the database manually, the table structure exists [here](https://github.com/sitespeedio/onlinetest/tree/main/server/database/setup).
+PostgreSQL keeps the test history: every test, its configuration and script, and its HAR and browsertime result. Docker Compose creates the database. To set it up by hand, use the [setup script](https://github.com/sitespeedio/onlinetest/tree/main/server/database/setup). Once a day the server removes tests older than `RETENTION_DAYS`. Only the server uses PostgreSQL, so its port is not published.
 
 ### Result storage
 
-The default setup uses [MinIO](https://min.io), which is an open-source version of S3, but you can use any sitespeed.io-compatible result storage. You configure this in the sitespeed.io JSON, preferably on the server. You can use S3, Google Cloud Storage, SCP to your own server, or create your own plugin to store the data wherever you want.
+The testrunners upload the result pages to [SeaweedFS](https://github.com/seaweedfs/seaweedfs), an S3-compatible storage that keeps them for 30 days. `RESULT_BASE_URL` is the URL where users open the results.
 
-If you also use MinIO, make sure to configure how long the data will be stored. You can see how this is done in [the Docker Compose file](https://github.com/sitespeedio/onlinetest/blob/main/docker-compose.yml), and it looks something like this:
+You can use any storage that sitespeed.io can upload to: S3, Google Cloud Storage or your own server with scp. Set `SITESPEED_IO_S3_ENDPOINT=` (empty) in `.env` and add the upload settings to the sitespeed.io configuration file on the testrunner. Set it empty in the `.env` of the server machine too, so that SeaweedFS does not run there.
 
-```bash
-/usr/bin/mc ilm rule add --expire-days 30 sitespeedio/sitespeedio
-```
+Serve the result pages with the header `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads`. A scripting test can put its own HTML and JavaScript in the result, and the sandbox stops it from acting on your onlinetest site.
 
-## Add Lighthouse to your test
-You can enable the possibility to run Lighthouse tests by setting a configuration in the server configuration. Set useLighthouse to true.
+## The admin page
 
-```yaml
-html:
-  # Show the Lighthouse box
-  useLighthouse: true
-```
+`/admin/` shows the activity of the last 24 hours, the connected testrunners, the tests that run now, the latest failed tests and the size of each queue. You can also empty a queue there. The page has its own login: `ADMIN_BASICAUTH_LOGIN` and `ADMIN_BASICAUTH_PASSWORD` in `.env`.
 
-You will then have a checkbox in the extras section.
+![The admin page]({{site.baseurl}}/img/onlineadmin.png)
+{: .img-thumbnail}
 
-If your test runner uses NodeJS, then you need to manually install the Lighthouse plugin:
-`npm install @sitespeed.io/plugin-lighthouse -g`
+## Using the API
 
-If you use Docker, then you need to update which container to use. In your configuration for your test runner change the container to use the +1 container:
-
-```yaml
-docker:
-  container: "sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}-plus1"
-```
-
-
-## Configuration for production
-
-Here's a checklist of things to consider when pushing to production:
-
-1. **Change all the default passwords**:
-   - Do this for Redis, PostgreSQL, Admin, Minio (or what you use) and Basic Auth.
-2. **Change settings for where you upload your result**
-   - Remember to change the [default settings](https://github.com/sitespeedio/onlinetest/blob/main/server/config/sitespeed.json) on where you upload the data and how you access it.
-3. **Limit your instance**:
-   - Use Basic Auth for adding tests through the web GUI.
-   - Set a secret key for adding tests through the API.
-   - Use a regular expression that needs to match the domain you want to test.
-   - Disable search.
-   - Disable adding tests through the web GUI.
-4. **Data retention**:
-   - If you use S3 (or Minio), make sure to configure how long the data will be kept.
-   - Add a job to your PostgreSQL database to remove data older than X days. You can find an example script [here](https://github.com/sitespeedio/onlinetest/blob/main/server/database/delete/delete.sql).
-
-# Using the API
-
-You can use your normal sitespeed.io installation to pass tests to the server/test runner.
-
-If you run `sitespeed.io --help`, you will see a section about the API. These configurations will be passed on to the test server. Your other configurations will be passed on to the test runner. This means you can configure your tests exactly as before and pass them on to the test server.
-
-There are two parameters that you need to use:
-* `--api.hostname` - The hostname of your server that hosts the sitespeed.io server.
-* `--api.location` - The name of the location where you host your test runner (the `location.name` part in your test runner configuration).
-
-You also have the following options:
-
-- `--api.key`  - The API key to use. You configure the key in the server configuration.
-
-- `--api.action` - The type of API call you want to make:
-  - `add`: Add a test.
-  - `addAndGetResult`: Add a test and wait for the result.
-  - `get`: Get the result of a test.
-  - To get the result, make sure you add the ID using `--api.id`.
-  - [choices: "add", "addAndGetResult", "get"] [default: "addAndGetResult"]
-
-- `--api.silent` - Set to `true` if you do not want to log anything from the communication between the API and the server.
-
-- `--api.port` - The port for the API.
-
-- `--api.id` - The ID of the test. Use it when you want to get the test result.
-
-- `--api.label` - Add a label to your test.
-
-- `--api.priority` - The priority of the test. Highest priority is 1. The default is 10.
-
-- `--api.json` - Output the result as JSON.
-
-You can then pass on the testing so it don't happen locally and instead is done on your onlinetest servers.
+You add tests from the sitespeed.io command line. sitespeed.io then sends the test to your server instead of running it, and the testrunner runs it with the same options:
 
 ```bash
-sitespeed.io -b chrome https://www.sitespeed.io --api.hostname YOUR_HOST --api.location THE_LOCATION --api.key YOUR_KEY
+sitespeed.io https://www.sitespeed.io --api.hostname YOUR_HOST --api.location default --api.key YOUR_KEY
 ```
 
-# Deployment
-Depending on your needs you can deploy the online test on one server or use multiple servers. One dedicated server is easier and probably works fine for some testing.
+You need these options:
 
-## One dedicated server
+* `--api.hostname` - the host name of your server, without `https://`.
+* `--api.location` - the `LOCATION_NAME` of the testrunner.
+* `--api.key` - the API key.
 
- If you want to keep everything on a single server, you can run all services together.
+You can also use:
 
-1. **Clone the repository and checkout a tag:**
+* `--api.port` - the port of the server. The default is 3000. If the server uses HTTPS, use `--api.port 443`.
+* `--api.testType` - `desktop`, `emulatedMobile` or `android`. Without it, the type comes from `--mobile` and `--android`.
+* `--api.action` - `add` adds the test, `addAndGetResult` (the default) adds the test and waits for the result, and `get` gets the result of the test in `--api.id`.
+* `--api.label` - a label for the test, which you see in search.
+* `--api.priority` - the priority of the test. 1 is the highest, the default is 10.
+* `--api.json` - print the result as JSON.
+* `--api.silent` - log nothing from the API.
 
-    ```bash
-    git clone https://github.com/sitespeedio/onlinetest.git
-    cd onlinetest
-    git fetch --tags
-    git checkout <tag>
-    ```
+All other sitespeed.io options, like `-b firefox` or `-n 5`, go to the testrunner. Only the options that you type are sent, so the testrunner's own configuration is used for everything else. Tests from the API are not checked against `VALID_TEST_DOMAINS` or `MAXITERATIONS`.
 
-2. **Configure environment variables:**
+The server also has a REST API:
 
-    Copy `.env.example` to `.env` and adjust values for your environment (database credentials, S3/MinIO, public URLs, and version pins). At minimum:
-    - Replace all `CHANGE_ME_*` passwords (`REDIS_PASSWORD`, `POSTGRESQL_PASSWORD`, `MINIO_PASSWORD`) with your own passwords.
-    - Change `RESULT_BASE_URL` `SITESPEED.IO_HTML_HOMEURL` and `SITESPEED_IO_S3_ENDPOINT`. They need to point to that domain (or IP) that you will use.
-    - Verify `SITESPEED_IO_SERVER_VERSION`, and `SITESPEED_IO_TESTRUNNER_VERSION`.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/` | The version of the server. |
+| GET | `/api/testRunners` | The testrunners and their setup. |
+| GET | `/api/status/:testId` | The status of a test: `waiting`, `active`, `completed` or `failed`. |
+| GET | `/api/har/:testId` | The HAR file of a test. |
+| GET | `/api/result/:testId` | The browsertime result of a test. |
+| POST | `/api/add` | Add a test. The sitespeed.io command line uses it. |
 
-3. **Start the server, dependencies and one testrunner:**
+With `API_PROTECTREADS=true`, the HAR and the result need the key too, in the `X-API-Key` header or the `api.key` query parameter.
 
-    ```bash
-    sudo modprobe ifb numifbs=1
-    docker compose -f docker-compose.dependencies.yml -f docker-compose.server.yml -f docker-compose.testrunner.yml up -d
-    ```
+## Run without Docker
 
-## Multiple servers
+You can run the server and the testrunner with [Node.js](https://nodejs.org/) 24 or later, and the dependencies in Docker. This is useful when you develop onlinetest, or when the testrunner runs on a machine with phones.
 
-This is a minimal production oriented flow that starts from a tagged release. It assumes you will run the server, dependencies and one or more testrunners in Docker.
+```bash
+npm install @sitespeed.io/server -g
+npm install @sitespeed.io/testrunner -g
+```
 
-We use a couple of standalone compose files that will override some settings in the default compose like open ports and changing some dependencies.
+Start them with `sitespeed.io-server` and `sitespeed.io-testrunner`, with `--config` for your own configuration file. Without Docker, the testrunner uses the `sitespeed.io` that is installed on the machine; follow the [sitespeed.io installation]({{site.baseurl}}/documentation/sitespeed.io/installation/#using-node-js).
 
-1. **Clone the repository and checkout a tag:**
+To work on onlinetest itself, use the repository:
 
-    ```bash
-    git clone https://github.com/sitespeedio/onlinetest.git
-    cd onlinetest
-    git fetch --tags
-    git checkout <tag>
-    ```
+```bash
+cp .env.example.local .env
+docker compose -f docker-compose.dependencies.yml -f standalone/docker-compose.dependencies.standalone.yml up -d
+npm install --prefix server && npm start --prefix server
+npm install --prefix testrunner && npm start --prefix testrunner
+```
 
-2. **Configure environment variables:**
+## Checklist for production
 
-    Copy `.env.example` to `.env` and adjust values for your environment (database credentials, S3/MinIO, public URLs, and version pins). At minimum:
-    - Replace all `CHANGE_ME_*` passwords (`REDIS_PASSWORD`, `POSTGRESQL_PASSWORD`, `MINIO_PASSWORD`) with your own passwords.
-    - Change `RESULT_BASE_URL` `SITESPEED.IO_HTML_HOMEURL` and `SITESPEED_IO_S3_ENDPOINT`. They need to point to that domain (or IP) that you will use.
-    - Verify `SITESPEED_IO_SERVER_VERSION`, and `SITESPEED_IO_TESTRUNNER_VERSION`.
-
-3. **Deploy the core services (server + dependencies):**
-
-    On your primary host, start the dependencies and the server:
-
-    ```bash
-    docker compose -f docker-compose.dependencies.yml -f standalone/docker-compose.dependencies.standalone.yml  docker-compose.server.yml -f standalone/docker-compose.server.standalone.yml up -f  -d
-    ```
-
-4. **Deploy the testrunner(s):**
-
-    Run one or more testrunners on separate machines for isolation and scale. On each testrunner host you need to give Docker the right to change connectivity by running `sudo modprobe ifb numifbs=1` and then start the testrunner:
-
-    ```bash
-    docker compose -f docker-compose.testrunner.yml -f standalone/docker-compose.testrunner.standalone.yml up -d
-    ```
-
-5. **Setup a firewall**
-    If you deploy on multiple servers you need to setup a firewall so only the servers has access to Redis, Minio and Postgres Do that with *iptables* since UFW (Uncomplicated Firewall) do not work with Docker.
-
-6. **Verify connectivity:**
-
-    Confirm the server can reach the testrunner(s) and that results are written to your configured storage. Use the UI or API to submit a test and ensure it completes end to end.
+1. Use the passwords and secrets that `update.sh` generated, or change every `CHANGE_ME` value in `.env`.
+2. Set `QUEUE_SECRET` on the server and on all testrunners.
+3. Block Redis and SeaweedFS for everyone except your testrunners.
+4. Set `VALID_TEST_DOMAINS` to the web sites that users may test.
+5. Keep scripting tests and the command line tab out of the web GUI, unless you trust everyone who can open it.
+6. Set `MAXITERATIONS` and `MAXQUEUESIZE`.
+7. Choose how long you keep the tests with `RETENTION_DAYS`.
+8. Back up PostgreSQL.
