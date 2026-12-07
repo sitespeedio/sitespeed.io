@@ -1,12 +1,12 @@
 ---
 layout: default
 title: Online test
-description: Deploy your own version of sitespeed.io online.
+description: "Run sitespeed.io as your own web service: a web GUI and an API that send tests to your own test machines."
 keywords: test, documentation, web performance
 author: Peter Hedenskog
 nav: documentation
 image: https://www.sitespeed.io/img/sitespeed-2.0-twitter.png
-twitterdescription:
+twitterdescription: "Run sitespeed.io as your own web service: a web GUI and an API that send tests to your own test machines."
 ---
 
 # Online test
@@ -164,7 +164,11 @@ With a major tag, you get a new sitespeed.io release only when you run `update.s
 
 You configure most things in `.env`. The [`.env.example`](https://github.com/sitespeedio/onlinetest/blob/main/.env.example) file documents each setting. After a change, run `./deploy/update.sh` with your mode, so that the containers start again with the new values.
 
-The settings in `.env` change the default configuration of the [server](https://github.com/sitespeedio/onlinetest/blob/main/server/config/server.yaml) and of the [testrunner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). Those files list all settings. Some settings, for example `html.useLighthouse`, have no `.env` name. To use them, start the server or the testrunner with your own copy of the file:
+The settings in `.env` change the default configuration of the [server](https://github.com/sitespeedio/onlinetest/blob/main/server/config/server.yaml) and of the [testrunner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). Those files list all settings.
+
+From onlinetest 7.6.0, you can set each setting in the server configuration file in `.env`. Write the path of the key in upper case, with `_` between the parts: `html.useLighthouse: true` is `HTML_USELIGHTHOUSE=true`, and `search.resultPerPage: 50` is `SEARCH_RESULTPERPAGE=50`.
+
+You can also start the server or the testrunner with your own copy of the file:
 
 ```bash
 sitespeed.io-server --config /path/to/server.yaml
@@ -379,7 +383,7 @@ Set `LOCATION_API_ONLY=true` in the `.env` of a testrunner to keep it for your o
 
 ### Lighthouse
 
-To let users run Lighthouse, set `html.useLighthouse: true` in the server configuration file. The *Extras* tab then has a Lighthouse choice. The testrunner needs the Lighthouse plugin: use the `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}-plus1` image, or install `@sitespeed.io/plugin-lighthouse` globally when you run without Docker.
+To let users run Lighthouse, set `HTML_USELIGHTHOUSE=true` in `.env` (onlinetest 7.6.0 and later) or `html.useLighthouse: true` in the server configuration file. The *Extras* tab then has a Lighthouse choice. The testrunner needs the Lighthouse plugin: use the `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}-plus1` image, or install `@sitespeed.io/plugin-lighthouse` globally when you run without Docker.
 
 ## The dependencies
 
