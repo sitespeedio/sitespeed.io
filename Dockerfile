@@ -1,4 +1,4 @@
-FROM sitespeedio/webbrowsers:chrome-158.0-firefox-161.0-edge-158.0-20261203
+FROM sitespeedio/webbrowsers:chrome-158.0-firefox-162.0-edge-158.0-20261208
 
 ARG TARGETPLATFORM
 
