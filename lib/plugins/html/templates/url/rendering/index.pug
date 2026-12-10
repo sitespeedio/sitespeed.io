@@ -160,7 +160,11 @@ include ../../_tableMixins
   //- parser blocking before potentially blocking, longest download first.
   const RB_ORDER = { blocking: 0, inbodyparserblocking: 1, potentiallyblocking: 2 }
   rbRows.sort((a, b) => ((a.status in RB_ORDER ? RB_ORDER[a.status] : 3) - (b.status in RB_ORDER ? RB_ORDER[b.status] : 3)) || (b.duration || 0) - (a.duration || 0))
-  const rbBlockingRows = rbRows.filter(r => r.status === 'blocking')
+  //- A parser-blocking script in the body holds up the paint as much as a
+  //- render-blocking one when the parser reaches it before the first
+  //- frame: on www.wikipedia.org, FCP was 236 ms or 348 ms depending on
+  //- whether Chrome painted before the two scripts at the end of the body.
+  const rbBlockingRows = rbRows.filter(r => r.status === 'blocking' || r.status === 'inbodyparserblocking')
   //- Only blocking requests that finished before first paint can have
   //- held it up — Chrome marks late-injected resources (a reCAPTCHA
   //- bundle loading seconds after onload) as blocking too, and claiming
@@ -537,6 +541,13 @@ if ttfbSlow || hasRecalculateStyle || hasRenderBlockingCard || showRecalculateHi
 - const rbResidualFonts = rbResidualStart === undefined ? [] : rbFontRows.filter(f => f.end > rbResidualStart && f.end <= whyFcp)
 - const rbResidualReflowMs = preFcpReflows.reduce((total, r) => total + r.duration, 0)
 - const rbResidualMeasuredMs = Math.round(((recalculateStyle && recalculateStyle.beforeFCP && recalculateStyle.beforeFCP.durationInMillis) || 0) + rbResidualReflowMs)
+//- The paint waited for blocking requests when they ended before it and
+//- kept the page waiting at least 100 ms after the document had arrived,
+//- the same limit as the residual clause. With 50 ms, runs with the same
+//- timing got different headlines. Network time, not CPU, so no
+//- throttling correction.
+- const rbBlockingWait = rbBlockingDone !== undefined ? rbBlockingDone - Math.max(rbDocRow ? Math.round(rbDocRow.end) : 0, whyTtfb || 0) : 0
+- const rbPaintWaited = rbBlockingWait >= 100
 - const rbLateBlocking = whyFcp && whyLcp && whyLcp - whyFcp > 100 ? rbRows.filter(r => r.status === 'blocking' && r.end !== undefined && r.end > whyFcp && r.end <= whyLcp) : []
 if whyFcp || ttfbSlow
   a#slow-ttfb
@@ -556,6 +567,8 @@ if whyFcp || ttfbSlow
           | .
       else if fcpSlow
         b First paint took #{h.time.ms(whyFcp)}.
+      else if rbPaintWaited
+        b The paint waited for #{rbBlockingBeforeFcp.length} blocking #{rbBlockingBeforeFcp.length === 1 ? 'request' : 'requests'}.
       else
         b Rendering was not meaningfully delayed.
       if whyFcp
@@ -570,13 +583,13 @@ if whyFcp || ttfbSlow
             if rbResidualMeasuredMs >= 5 && rbResidualMeasuredMs <= rbResidual
               |  (#{h.time.ms(rbResidualMeasuredMs)} of it measured style recalculation#{rbResidualReflowMs >= 1 ? ' and forced reflows' : ''})
         else if rbBlockingDone
-          | ; the #{rbBlockingBeforeFcp.length} render-blocking #{rbBlockingBeforeFcp.length === 1 ? 'request was' : 'requests were'} done by #{h.time.ms(rbBlockingDone)}
+          | ; the #{rbBlockingBeforeFcp.length} blocking #{rbBlockingBeforeFcp.length === 1 ? 'request was' : 'requests were'} done by #{h.time.ms(rbBlockingDone)}
           if rbResidual !== undefined && rbResidual > 100
             |  and the remaining ~#{h.time.ms(rbResidual)} is style#{rbResidualFonts.length > 0 ? ', layout and web-font loading' : ' and layout work'}
             if rbResidualMeasuredMs >= 5 && rbResidualMeasuredMs <= rbResidual
               |  (#{h.time.ms(rbResidualMeasuredMs)} of it measured style recalculation#{rbResidualReflowMs >= 1 ? ' and forced reflows' : ''})
         else if rbHarAware && rbBlockingRows.length > 0 && rbBlockingRows.every(r => r.end !== undefined)
-          | ; none of the #{rbBlockingRows.length} render-blocking #{rbBlockingRows.length === 1 ? 'request' : 'requests'} held it up: #{rbBlockingRows.length === 1 ? 'it' : 'they'} loaded after the paint
+          | ; none of the #{rbBlockingRows.length} blocking #{rbBlockingRows.length === 1 ? 'request' : 'requests'} held it up: #{rbBlockingRows.length === 1 ? 'it' : 'they'} loaded after the paint
         | .
       if whyFcp && whyLcp && whyLcp - whyFcp > 100
         |  The largest paint followed at&nbsp;
