@@ -49,7 +49,7 @@ If you use our pre-made Docker container, it comes with WebPageReplay so it's re
 
 ### Using WebPageReplay on desktop
 
-You need to give Docker access to the network with `--cap-add=NET_ADMIN` so that you can set the latency on the replay server. You need to add `-e REPLAY=true` so that the Docker container knows to start WebPageReplay. Then you set the latency: `-e LATENCY=100`. In this example we set the latency to 100 ms.
+You need to give Docker access to the network with `--cap-add=NET_ADMIN` so that you can set the latency on the replay server. You need to add `-e REPLAY=true` so that the Docker container knows to start WebPageReplay. Then you set the latency: `-e LATENCY=100`. In this example we set the latency to 100 ms. You can also limit the download speed between the browser and the replay server with `-e DOWNLOAD=` in kbit/s, for example `-e DOWNLOAD=9000`. That only works on Linux: Throttle cannot limit the download on localhost on macOS, and it cannot limit the upload on localhost at all.
 
 To run a simple test:
 
