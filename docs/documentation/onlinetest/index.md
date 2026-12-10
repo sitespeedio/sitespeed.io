@@ -20,7 +20,7 @@ Onlinetest is the simplest way to deploy your own version of sitespeed.io. You a
 ![Add your tests]({{site.baseurl}}/img/onlinestartscreen.png)
 {: .img-thumbnail}
 
-While the test runs, you can follow the log from sitespeed.io. When the test is done, you get the sitespeed.io result page.
+While the test runs, you see its steps, the time since it started and the first metrics of each run, and you can open the log from sitespeed.io. When the test is done, you get the sitespeed.io result page.
 
 ![A running test]({{site.baseurl}}/img/onlinerunning.png)
 {: .img-thumbnail}
@@ -47,7 +47,9 @@ The server has limits, because anyone can use it:
 * The API needs an API key.
 * Results are kept for 7 days.
 
-To test your own web site, set up your own server. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio). If more people support sitespeed.io, we can add more servers and let you test more web sites.
+You can also run a test against a [WebPageReplay](#test-against-a-recording-webpagereplay) recording of the page on the *Replay* tab.
+
+To test your own web site, set up your own server. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio). A company can also [support a test location](/sponsor/#support-a-test-location): more locations, and locations that can test more web sites.
 
 ## Try it on your own machine
 
@@ -93,7 +95,7 @@ On the server machine:
 1. Clone the repository, check out a release tag and copy `.env.example` to `.env`.
 2. Change every `CHANGE_ME` value in `.env`, for example with `openssl rand -hex 24`. Set `RESULT_BASE_URL` and `SITESPEED.IO_HTML_HOMEURL` to the URLs that you use.
 3. Start the server and the dependencies with `./deploy/update.sh --mode server`.
-4. Block Redis (6379) and SeaweedFS (9000) for everyone except your testrunners. Anyone who can use Redis can add tests that skip the checks in the server.
+4. Block Redis (6379) and SeaweedFS (9000) for everyone except your testrunners. Anyone who can use Redis can add tests that skip the checks in the server. When all testrunners run on the server machine, publish Redis only on that machine with `REDIS_PUBLISH=127.0.0.1:6379`. With a reverse proxy on the same machine, `SERVER_PUBLISH=127.0.0.1:3001` keeps the server off the public network.
 
 On each testrunner machine:
 
@@ -162,7 +164,18 @@ With a major tag, you get a new sitespeed.io release only when you run `update.s
 
 ### Where you configure
 
-You configure most things in `.env`. The [`.env.example`](https://github.com/sitespeedio/onlinetest/blob/main/.env.example) file documents each setting. After a change, run `./deploy/update.sh` with your mode, so that the containers start again with the new values.
+You configure onlinetest in two files in the root of the project. Updates do not change them:
+
+* `.env` has the passwords and keys, and what differs per machine: host names, ports, the domain, the image versions and the location name. The [`.env.example`](https://github.com/sitespeedio/onlinetest/blob/main/.env.example) file documents each setting.
+* `server.local.yaml` (onlinetest 7.10.0 and later) has your other server settings, for example the texts on the start page, the limits, the theme and the [settings per location](#settings-per-location-and-supporters). It uses the same format as the [server configuration file](https://github.com/sitespeedio/onlinetest/blob/main/server/config/server.yaml), with comments and without the quoting that HTML needs in `.env`. `update.sh` makes the file the first time it runs.
+
+```yaml
+html:
+  intro: 'Test pages on example.com. <a href="https://example.com/">Read more</a>.'
+maxQueueSize: 30
+```
+
+A setting in `.env` wins over `server.local.yaml`, so remove it from `.env` when you move it. Keep `VALID_TEST_DOMAINS` in `.env`: the Docker setup gives it to the server. After a change in either file, run `./deploy/update.sh` with your mode, so that the containers start again with the new values.
 
 The settings in `.env` change the default configuration of the [server](https://github.com/sitespeedio/onlinetest/blob/main/server/config/server.yaml) and of the [testrunner](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). Those files list all settings.
 
@@ -188,6 +201,8 @@ These are the settings that you most likely want to change. The first column is 
 | `MAXQUEUESIZE` | `maxQueueSize` | `0` (no limit) | The highest number of tests that can wait in a queue when a test is added in the web GUI. |
 | `DISABLESCRIPTING` | `disableScripting` | `gui` | `gui`: only the API can add scripting tests. `false`: the web GUI can add them too. `true`: no scripting tests. |
 | `ALLOWCOMMANDLINE` | `allowCommandLine` | `false` | Turns on the *Command line args* tab, where users can add any sitespeed.io option. |
+| `ALLOWLABELEDIT` | `allowLabelEdit` | `true` | Everyone can change the label of a test on the search page. Turn it off on a public server. |
+| `HTML_USEWEBPAGEREPLAY` | `html.useWebPageReplay` | `true` | Shows the *Replay* tab, see [Test against a recording](#test-against-a-recording-webpagereplay). |
 | `DISABLEGUI` | `disableGUI` | `false` | Turns off the web GUI, so that only the API can add tests. |
 | `DISABLESEARCHGUI` | `disableSearchGUI` | `false` | Turns off the search page. |
 | `API_KEY` | `api.key` | none | The key for the API. Without a key, the API does not accept tests. |
@@ -198,6 +213,8 @@ These are the settings that you most likely want to change. The first column is 
 | `RETENTION_DAYS` | `retention.days` | `30` | How many days the server keeps tests in PostgreSQL. `0` keeps everything. |
 | `RETENTION_REMOVE` | `retention.remove` | `test` | `test` removes the whole test. `data` keeps the test in search and removes the HAR and the browsertime result. |
 | `HTML_INTRO` | `html.intro` | none | A text under the logo on the start page. HTML is allowed, for example a link. |
+| `HTML_URLPLACEHOLDER` | `html.urlPlaceholder` | an example URL | The placeholder of the URL field on the start page, for example a URL that the server can test. |
+| `HTML_OGIMAGE` | `html.ogImage` | none | The image that chat and social media show in a link preview, as an absolute URL. |
 | `HTML_THEME` | `html.theme` | `console` | The design of the web GUI: `console` or `memphis`. |
 | `LOCALIZATION_LOCALE` | `localization.locale` | `en` | The language of the web GUI. |
 | `QUEUE_SECRET` | `queue.secret` | generated on one server | Signs the tests, see [Sign the tests](#sign-the-tests). |
@@ -207,6 +224,7 @@ These settings are for the testrunner:
 | `.env` | Configuration file | Default | What it does |
 |---|---|---|---|
 | `LOCATION_NAME` | `location.name` | `default` | The name of the location, and of its queue. |
+| `LOCATION_HOSTNAME` | `location.hostname` | the host name | The name of the testrunner in the admin page and the metrics, for example `helsinki-1`. In Docker, set it: the container ID changes on each update. |
 | `LOCATION_API_ONLY` | `location.apiOnly` | `false` | Hides the location in the web GUI, so only the API can use it. |
 | `TEST_TIMEOUT` | `test.timeout` | `60` | Stops a test that runs longer than this number of minutes. `0` turns it off. |
 | `SITESPEED_IO_CONTAINER` | `docker.container` | the newest major | The sitespeed.io Docker image that runs the tests. |
@@ -224,6 +242,30 @@ If other people can open your server, limit what they can do:
 * Keep the *Command line args* tab off (`ALLOWCOMMANDLINE=false`, the default). The options can make the testrunner open URLs that do not match `VALID_TEST_DOMAINS`. Even when it is on, the testrunner removes options that can run code or change the browser, for example `--preScript` and `--chrome.args`.
 * Set `MAXITERATIONS` and `MAXQUEUESIZE`, so that one user cannot use your testrunners for a long time.
 * Add a login with `BASICAUTH_LOGIN` and `BASICAUTH_PASSWORD`. It applies to all pages except `/api/` and `/admin/`.
+
+### Settings per location and supporters
+
+A location can have its own settings in `locations` in `server.local.yaml`:
+
+```yaml
+locations:
+  Frankfurt:
+    validTestDomains: ".*"
+    maxQueueSize: 20
+    supporter:
+      name: Acme
+      url: https://acme.example.com/
+      logo: /extras/acme.svg
+      text: 'Acme pays for this server, so you can test <a href="https://acme.example.com/">any site</a> here.'
+```
+
+* `validTestDomains`: the web sites that the web GUI can test in this location.
+* `maxQueueSize`: how many tests can wait in its queue.
+* `supporter`: a name, a link, a logo and a text. The start page shows them when a user chooses the location, and so does the page of a running test. HTML is allowed in the text.
+
+Use it for example when a company pays for a server: its location can test more web sites, and users see who pays for it. A location without settings uses the settings of the server. The name is the `LOCATION_NAME` of the testrunner, with the same upper and lower case. Serve the logo from your own server, for example from `html.extras`, so that the browsers of your users do not ask the supporter for it.
+
+In `.env`, write the path of each key, for example `LOCATIONS_FRANKFURT_MAXQUEUESIZE=20`. Set one location either in `server.local.yaml` or in `.env`.
 
 ### Give users access to the API
 
@@ -257,8 +299,9 @@ With `SITESPEEDIO_API_CONFIG_FILE` you can, for example, send the metrics of you
 
 ### Style the web GUI
 
-* `HTML_THEME` chooses between the two designs: `console` and `memphis`.
+* `HTML_THEME` chooses between the two designs: `console` and `memphis`. The console design has a light and a dark mode that follow the settings of the user.
 * `HTML_INTRO` adds a text under the logo on the start page, for example which web sites users can test. Only the person who sets up the server writes the text, so HTML is allowed.
+* `HTML_URLPLACEHOLDER` changes the example in the URL field, and `HTML_OGIMAGE` sets the image of a link preview in chat and social media.
 * `html.logo`, `html.logoHeader` and the favicons in the server configuration file change the images.
 * `html.css.override` adds your own CSS file. Put the file in a folder, set the folder in `html.extras.path`, and the server serves it under `/extras/`.
 * `html.showRandomAIImage: true` shows a random AI-generated image instead of the log while the test runs.
@@ -340,12 +383,24 @@ Each phone gets its own queue, so a user chooses a phone. To let several phones 
 
 The `deviceId` of each phone must be unique.
 
+### Test against a recording (WebPageReplay)
+
+A test against a live web site also measures the network and the servers of the site, so the metrics change from run to run. With [WebPageReplay]({{site.baseurl}}/documentation/sitespeed.io/webpagereplay/), the testrunner first records the page and then runs every iteration against the recording on the testrunner machine. The runs usually differ less from each other, and a change to the page itself is easier to see.
+
+On the *Replay* tab, users turn on the replay (onlinetest 7.11.0 and later). The replay uses the connectivity from the *Settings* tab (native, cable, 4g or 3g) for the latency, and on Linux the download speed, between the browser and the recording. Native adds no latency. Only testrunners that run tests in Docker, and Android phones, can replay; for other testrunners the tab says so. Search shows a *replay* tag on these tests, and `replay:` in search finds them (`replay:3g` finds the replays with 3g). Set `HTML_USEWEBPAGEREPLAY=false` to hide the tab.
+
+From the API, add `--webpagereplay` to your sitespeed.io command. On a testrunner with Docker, the replay uses the connectivity of the test in the same way: `-c 3g`, or `-c custom --latency 120` (and `--downstreamKbps 2000` for the download speed on Linux) for your own values. Without a connectivity, the replay adds 100 ms latency.
+
+```bash
+sitespeed.io --api.hostname my.server.com --api.key MY_KEY --api.location default --webpagereplay -c custom --latency 120 https://www.sitespeed.io
+```
+
 ### Android with WebPageReplay
-You can run tests on your Android phones against [WebPageReplay]({{site.baseurl}}/documentation/sitespeed.io/webpagereplay/). The testrunner first records the page with WebPageReplay on the testrunner machine and then runs the test against the recording. The phone reaches WebPageReplay through `adb reverse`, so you do not need to change the network on the phone.
+You can run tests on your Android phones against WebPageReplay. The testrunner first records the page with WebPageReplay on the testrunner machine and then runs the test against the recording. The phone reaches WebPageReplay through `adb reverse`, so you do not need to change the network on the phone.
 
 The testrunner machine needs:
 * sitespeed.io installed globally (`npm install sitespeed.io -g`), so that both `sitespeed.io` and `sitespeed.io-wpr` are in the path.
-* The `wpr` binary in the path. You can copy it from the sitespeed.io repository: [docker/webpagereplay/linux/](https://github.com/sitespeedio/sitespeed.io/tree/main/docker/webpagereplay/linux) has one for amd64 and one for arm64.
+* The `wpr` binary in the path. On Linux, copy it from the sitespeed.io repository: [docker/webpagereplay/linux/](https://github.com/sitespeedio/sitespeed.io/tree/main/docker/webpagereplay/linux) has one for amd64 and one for arm64. On a Mac, build it with [webpagereplay-builder](https://github.com/soulgalore/webpagereplay-builder), which also builds the macOS arm64 binary. The testrunner injects its own `testrunner/wpr/deterministic.js`, which comes from the same WebPageReplay version as the binaries in the sitespeed.io repository, so update `wpr` when you update the testrunner.
 * ADB, like for all Android tests.
 
 Chrome must trust the certificate that WebPageReplay uses. Add the Chrome arguments to the sitespeed.io configuration file of the testrunner (`sitespeedioConfigFile`). You cannot add them from the web GUI, because the testrunner removes `--browsertime.chrome.args` from the command line options in the GUI.
@@ -409,6 +464,33 @@ Serve the result pages with the header `Content-Security-Policy: sandbox allow-s
 
 ![The admin page]({{site.baseurl}}/img/onlineadmin.png)
 {: .img-thumbnail}
+
+## Monitor the server
+
+The server has [Prometheus](https://prometheus.io) metrics at `/metrics` (onlinetest 7.8.0 and later):
+
+* the connected testrunners per location, and the waiting and running tests
+* the added, completed and failed tests, how long tests wait in the queue and how long they run
+* the CPU, memory, disk and CPU steal of each testrunner machine, which the testrunners send with their heartbeat, so you need no agent on those machines
+* the versions of the server, the testrunners and their sitespeed.io image
+* the HTTP and database response times, and the memory and CPU of the server
+
+Let Prometheus read them, for example in the Docker network of the server:
+
+```yaml
+scrape_configs:
+  - job_name: onlinetest
+    static_configs:
+      - targets: ['sitespeed.io-server:3000']
+```
+
+[grafana/onlinetest.json](https://github.com/sitespeedio/onlinetest/blob/main/grafana/onlinetest.json) is a Grafana dashboard for the metrics. Import it and choose your Prometheus data source. The dashboard draws a line on every graph when the server restarts and when a testrunner gets a new sitespeed.io image, so you can see if a change in the numbers came with a new version. Set `LOCATION_HOSTNAME` on each testrunner, so that its numbers keep their name after an update.
+
+Alert at least when `test_runners_connected` is 0 for a location (no testrunner can run its tests) and when `tests_failed_total` grows fast (for example a broken sitespeed.io image).
+
+The metrics of the server cannot show if visitors reach it: the proxy, DNS and the HTTPS certificate are outside the server. Let the [Prometheus blackbox exporter](https://github.com/prometheus/blackbox_exporter) load your site in a job whose name starts with `blackbox`, and the *From the outside* section of the dashboard shows if the site answers, how fast, and when the certificate expires.
+
+Everyone who can open the server can read `/metrics`. On a public server, block `/metrics` in your proxy.
 
 ## Using the API
 
@@ -479,3 +561,5 @@ npm install --prefix testrunner && npm start --prefix testrunner
 6. Set `MAXITERATIONS` and `MAXQUEUESIZE`.
 7. Choose how long you keep the tests with `RETENTION_DAYS`.
 8. Back up PostgreSQL.
+9. Block `/metrics` in your proxy, and let Prometheus or another monitoring tell you when no testrunner is connected.
+10. On a public server, turn off `ALLOWLABELEDIT`.
