@@ -42,7 +42,7 @@ You can try onlinetest on [online.sitespeed.io](https://online.sitespeed.io). It
 The server has limits, because anyone can use it:
 
 * You can only test pages on wikipedia.org and sitespeed.io.
-* A test has at most 3 runs.
+* A test has at most 5 runs.
 * Scripting tests and command line options are turned off.
 * The API needs an API key.
 * Results are kept for 7 days.
@@ -65,7 +65,7 @@ The first time, the script creates `.env` with generated passwords and an API ke
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and run your first test.
 
-On Linux, run `sudo modprobe ifb numifbs=1` so that the tests can change the connectivity (3g, 4g, cable). On macOS, Docker can only use native connectivity.
+On Linux, run `sudo modprobe ifb numifbs=1` so that the tests can change the connectivity (3g, 4g, cable). On macOS, Docker can only use native connectivity, so `update.sh` sets `LOCATION_CONNECTIVITY=native` and the web GUI offers only native.
 
 ## Deploy on a server
 
@@ -82,7 +82,7 @@ git checkout <release-tag>
 ./deploy/update.sh --domain yourdomain.com
 ```
 
-On the first run, the script creates `.env`, generates all passwords and secrets, and sets the URLs from your domain. Make sure that your DNS points the domain to the server. Only port 80 and 443 are open.
+On the first run, the script creates `.env`, generates all passwords and secrets, sets the URLs from your domain and turns off label editing for visitors (`ALLOWLABELEDIT=false`). Make sure that your DNS points the domain to the server. Only port 80 and 443 are open, and Caddy does not publish the Prometheus metrics at `/metrics`.
 
 Then limit which web sites can be tested (see [Limit what users can test](#limit-what-users-can-test)), and run `./deploy/update.sh` again.
 
@@ -100,7 +100,7 @@ On the server machine:
 On each testrunner machine:
 
 1. Clone the repository and check out the same release tag.
-2. Copy `.env.example` to `.env`. Set `REDIS_HOST` and `SITESPEED_IO_S3_ENDPOINT` to the server machine, use the same `REDIS_PASSWORD`, `MINIO_PASSWORD` and `QUEUE_SECRET` as the server, and give the testrunner a `LOCATION_NAME`.
+2. Copy `.env.example` to `.env`. Set `REDIS_HOST` and `SITESPEED_IO_S3_ENDPOINT` to the server machine, use the same `REDIS_PASSWORD`, `MINIO_PASSWORD` and `QUEUE_SECRET` as the server, and give the testrunner a `LOCATION_NAME`. On the server machine, `./deploy/update.sh --mode server --testrunner-env` prints these lines with the values from its `.env` (onlinetest 7.12.0 and later).
 3. Start the testrunner with `./deploy/update.sh --mode testrunner`.
 4. On Linux, run `sudo modprobe ifb numifbs=1`.
 
@@ -224,7 +224,8 @@ These settings are for the testrunner:
 | `.env` | Configuration file | Default | What it does |
 |---|---|---|---|
 | `LOCATION_NAME` | `location.name` | `default` | The name of the location, and of its queue. |
-| `LOCATION_HOSTNAME` | `location.hostname` | the host name | The name of the testrunner in the admin page and the metrics, for example `helsinki-1`. In Docker, set it: the container ID changes on each update. |
+| `LOCATION_HOSTNAME` | `location.hostname` | the host name | The name of the testrunner in the admin page and the metrics, for example `helsinki-1`. In Docker the host name is the container ID, which changes on each update, so `update.sh` sets it to the name of the machine. |
+| `LOCATION_CONNECTIVITY` | `location.connectivity` | none | The connectivity profiles for every test type of the testrunner, separated by commas, for example `native`. It replaces the lists in the testrunner configuration file. |
 | `LOCATION_API_ONLY` | `location.apiOnly` | `false` | Hides the location in the web GUI, so only the API can use it. |
 | `TEST_TIMEOUT` | `test.timeout` | `60` | Stops a test that runs longer than this number of minutes. `0` turns it off. |
 | `SITESPEED_IO_CONTAINER` | `docker.container` | the newest major | The sitespeed.io Docker image that runs the tests. |
@@ -561,5 +562,5 @@ npm install --prefix testrunner && npm start --prefix testrunner
 6. Set `MAXITERATIONS` and `MAXQUEUESIZE`.
 7. Choose how long you keep the tests with `RETENTION_DAYS`.
 8. Back up PostgreSQL.
-9. Block `/metrics` in your proxy, and let Prometheus or another monitoring tell you when no testrunner is connected.
+9. Block `/metrics` in your proxy (Caddy on one server does it for you), and let Prometheus or another monitoring tell you when no testrunner is connected.
 10. On a public server, turn off `ALLOWLABELEDIT`.
