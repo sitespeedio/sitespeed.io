@@ -92,17 +92,17 @@ The server and its dependencies run on one machine, and each testrunner runs on 
 
 On the server machine:
 
-1. Clone the repository, check out a release tag and copy `.env.example` to `.env`.
-2. Change every `CHANGE_ME` value in `.env`, for example with `openssl rand -hex 24`. Set `RESULT_BASE_URL` and `SITESPEED.IO_HTML_HOMEURL` to the URLs that you use.
-3. Start the server and the dependencies with `./deploy/update.sh --mode server`.
+1. Clone the repository and check out a release tag.
+2. Run `./deploy/update.sh --mode server --domain yourdomain.com`. The first time, it creates `.env`, generates the passwords and secrets, sets the URLs from your domain, and starts the server and the dependencies. Before onlinetest 7.12.0, you made `.env` by hand from `.env.example`.
+3. Let your reverse proxy send your domain to port 3000 and `/sitespeedio/` to port 9000. The [production guide](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md#reverse-proxy-examples) has examples.
 4. Block Redis (6379) and SeaweedFS (9000) for everyone except your testrunners. Anyone who can use Redis can add tests that skip the checks in the server. When all testrunners run on the server machine, publish Redis only on that machine with `REDIS_PUBLISH=127.0.0.1:6379`. With a reverse proxy on the same machine, `SERVER_PUBLISH=127.0.0.1:3001` keeps the server off the public network.
 
 On each testrunner machine:
 
 1. Clone the repository and check out the same release tag.
-2. Copy `.env.example` to `.env`. Set `REDIS_HOST` and `SITESPEED_IO_S3_ENDPOINT` to the server machine, use the same `REDIS_PASSWORD`, `MINIO_PASSWORD` and `QUEUE_SECRET` as the server, and give the testrunner a `LOCATION_NAME`. On the server machine, `./deploy/update.sh --mode server --testrunner-env` prints these lines with the values from its `.env` (onlinetest 7.12.0 and later).
+2. On the server machine, run `./deploy/update.sh --mode server --testrunner-env`. Put the lines that it prints in `.env` on the testrunner machine, replace `SERVER_ADDRESS` with the address of the server machine, and choose a `LOCATION_NAME`. That is all that a testrunner needs (onlinetest 7.12.0 and later).
 3. Start the testrunner with `./deploy/update.sh --mode testrunner`.
-4. On Linux, run `sudo modprobe ifb numifbs=1`.
+4. On Linux, load the `ifb` kernel module with `sudo modprobe ifb numifbs=1`, and add it to `/etc/modules-load.d/` so that it loads at every boot. `update.sh` warns when it is missing.
 
 A new `LOCATION_NAME` adds a location that users can choose. The same `LOCATION_NAME` on two machines adds capacity to that location: the machines share the queue. Give them the same setup, so a test gives the same result on each of them.
 
@@ -146,19 +146,15 @@ A major version can need changes in `.env` before you update:
 
 ### Update sitespeed.io
 
-The testrunner runs the tests with the sitespeed.io Docker image in `SITESPEED_IO_CONTAINER`:
+From onlinetest 7.12.0, each release sets the versions that it was tested with: the sitespeed.io Docker image that runs the tests, and Redis, PostgreSQL and SeaweedFS. When you update onlinetest, you get them too, and `update.sh` pulls the newest sitespeed.io release of that major version. To keep one exact version, so that a new sitespeed.io release does not change your metrics, pin it in `.env`:
 
 ```
-# The newest release of the major version. update.sh pulls it.
-SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:44
-
-# One exact version, so that a new release does not change your metrics.
 SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}
 ```
 
-Change the value and run `./deploy/update.sh --mode testrunner` (or the mode that you use). Update onlinetest before you change to a new major version of sitespeed.io: the testrunner removes the command line options that are not safe in the web GUI, and an old testrunner does not know the new options.
+Before 7.12.0, `.env` had all versions, so an older install keeps the versions that it was installed with. `update.sh` warns for each version in `.env` that is not the version of the release: remove the line to follow the release. Keep `POSTGRESQL_DOCKER_VERSION` when the warning says that the major version differs, because a new PostgreSQL major version cannot read the old data without a dump and a restore.
 
-With a major tag, you get a new sitespeed.io release only when you run `update.sh`. To get it every day, pull the image from cron, for example `docker pull sitespeedio/sitespeed.io:44`.
+You get a new sitespeed.io release only when you run `update.sh`. To get it every day, pull the image from cron, for example `docker pull sitespeedio/sitespeed.io:44`.
 
 ## Configuration
 
