@@ -1069,3 +1069,70 @@ $lcp--render-delay: #a78bfa;
   font-size: 0.85rem;
   color: $color--text-secondary;
 }
+
+.cls-shift-more {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: $color--text-muted;
+}
+
+// The video frames before and after the worst burst. The boxes are placed
+// in percent of the frame, so the frame must keep its aspect ratio.
+.cls-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cls-frame {
+  margin: 0;
+  min-width: 0;
+
+  figcaption {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: $color--text-secondary;
+  }
+}
+
+.cls-frame-image {
+  position: relative;
+  line-height: 0;
+  border: 1px solid $color--border;
+  border-radius: $radius--sm;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.cls-frame-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid $color--error;
+  pointer-events: none;
+}
+
+.cls-frame-box--before {
+  border-style: dashed;
+}
+
+// In the top right corner, where it covers less of the text
+.cls-frame-box-label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: 100%;
+  padding: 1px 4px;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  background: $color--error;
+}

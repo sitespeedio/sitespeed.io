@@ -44,7 +44,11 @@ In the [waterfall](/documentation/sitespeed.io/waterfall/), the dashed green lin
 
 The [layout shift API](https://wicg.github.io/layout-instability/) helps you find the DOM elements that shift on the screen and degrade the user experience.
 
-If those elements are still in the viewport after the page has finished loading, we try to highlight them in a screenshot. By default all elements that have a shift value of 0.01 or higher are highlighted. You can change that with `--browsertime.screenshotLSLimit`. That can help you if you have a lot of elements that shift. Say that you want to highlight only elements with a value higher than 0.1, then add `--browsertime.screenshotLSLimit 0.1` to your run settings.
+The *Cumulative Layout Shift* section on the *Metrics* tab groups the shifts in bursts: shifts less than 250 ms apart come from the same change on the page, for example a banner that animates in over many frames. Each burst shows when it happened, how many shifts it had, its share of the CLS and the elements that moved. The verdict at the top names the burst that gives most of the CLS. When an element in it changed size, the report names it as the likely cause. When no element changed size, it tells you how far the content moved, because something above or before it took that room.
+
+When you record a video (the default in Docker), the section also shows the video frames just before and just after the worst burst. Dashed boxes show where the elements were before the burst and solid boxes where they were after it, so you see the page at the moment it moved, also the element that pushed the others.
+
+If the elements are still in the viewport after the page has finished loading, we also highlight them in a screenshot: a dashed box where each element was before it moved and a solid box where it was after. By default all elements that moved by 0.01 or more in total are highlighted. You can change that with `--browsertime.screenshotLSLimit`. That can help you if you have a lot of elements that shift. Say that you want to highlight only elements with a value higher than 0.1, then add `--browsertime.screenshotLSLimit 0.1` to your run settings.
 
 ![Layout Shift]({{site.baseurl}}/img/ls-result.png){:loading="lazy"}
 {: .img-thumbnail}

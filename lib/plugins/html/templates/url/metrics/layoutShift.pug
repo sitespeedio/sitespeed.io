@@ -9,7 +9,7 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
   //- node it could resolve); normalise so older string-shaped data still
   //- renders, keep just the opening tag, and drop sources with neither so
   //- a detached-node shift shows the honest "no element" note instead.
-  - function shiftSources(info) { const tagsArr = Array.isArray(info.tags) ? info.tags : (info.tags ? [info.tags] : []); const pathsArr = Array.isArray(info.domPath) ? info.domPath : (info.domPath ? [info.domPath] : []); const out = []; for (let si = 0; si < Math.max(tagsArr.length, pathsArr.length); si++) { const rawTag = tagsArr[si]; const gt = rawTag ? rawTag.indexOf('>') : -1; const openTag = rawTag ? (gt >= 0 ? rawTag.slice(0, gt + 1) : rawTag) : undefined; const path = pathsArr[si] || undefined; if (openTag || path) out.push({ tag: openTag, path: path }) } return out }
+  - function shiftSources(info) { const tagsArr = Array.isArray(info.tags) ? info.tags : (info.tags ? [info.tags] : []); const pathsArr = Array.isArray(info.domPath) ? info.domPath : (info.domPath ? [info.domPath] : []); const rectsArr = Array.isArray(info.rects) ? info.rects : []; const out = []; for (let si = 0; si < Math.max(tagsArr.length, pathsArr.length); si++) { const rawTag = tagsArr[si]; const gt = rawTag ? rawTag.indexOf('>') : -1; const openTag = rawTag ? (gt >= 0 ? rawTag.slice(0, gt + 1) : rawTag) : undefined; const path = pathsArr[si] || undefined; if (openTag || path) out.push({ tag: openTag, path: path, rect: rectsArr[si] }) } return out }
   //- A cause read off the opening tag, only where the markup actually
   //- tells us something — never a guess. Images and embeds are CHECKED
   //- for missing width/height attributes (the box the browser could not
@@ -35,69 +35,199 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
       - const tinyShifts = shifts.length === 1 ? 'one tiny shift' : (shifts.length > 1 ? `${shifts.length} tiny shifts` : 'tiny shifts')
       p.cls-no-shifts Chrome recorded #{tinyShifts}, together below 0.001. That is too small to see or to fix.
     else
-      //- Verdict up front: name the dominant shift, its cut of CLS and when
-      //- it happened, then the one fix that always applies (reserve space).
-      - const top = shifts[0]
-      - const topSources = top ? shiftSources(top) : []
+      //- Shifts close in time come from one change on the page, for
+      //- example a banner that animates in over 30 frames. Group them in
+      //- bursts (a new burst after 250 ms without a shift), so the list
+      //- has one row for each change and not one for each frame.
+      -
+        function clsBursts(infos) {
+          const timed = infos.filter(info => info.startTime !== undefined).sort((a, b) => a.startTime - b.startTime);
+          const bursts = [];
+          for (const info of timed) {
+            const last = bursts.at(-1);
+            if (last && info.startTime - last.end <= 250) {
+              last.shifts.push(info);
+              last.end = info.startTime;
+              last.score += info.score;
+            } else {
+              bursts.push({ start: info.startTime, end: info.startTime, score: info.score, shifts: [info] });
+            }
+          }
+          // Older data can be without a time, then each shift is a burst
+          for (const info of infos.filter(info => info.startTime === undefined)) {
+            bursts.push({ score: info.score, shifts: [info] });
+          }
+          return bursts.sort((a, b) => b.score - a.score);
+        }
+        // Each element one time in a burst, with the sum of the shifts it
+        // moved in, where it was before the first shift and where it was
+        // after the last shift
+        function burstElements(burst) {
+          const elements = new Map();
+          for (const info of burst.shifts) {
+            for (const source of shiftSources(info)) {
+              const key = source.path || source.tag;
+              const element = elements.get(key);
+              if (element) {
+                element.score += info.score;
+                if (source.rect) {
+                  element.previous = element.previous || source.rect.previous;
+                  element.current = source.rect.current;
+                }
+              } else {
+                elements.set(key, { tag: source.tag, path: source.path, score: info.score, previous: source.rect ? source.rect.previous : undefined, current: source.rect ? source.rect.current : undefined });
+              }
+            }
+          }
+          return [...elements.values()].sort((a, b) => b.score - a.score);
+        }
+        // Chrome reports the elements that moved, not what moved them. An
+        // element that also changed size most likely made room for itself
+        // and pushed the others.
+        function burstCause(elements) {
+          let cause;
+          for (const element of elements) {
+            if (!element.previous || !element.current) continue;
+            const height = element.current.height - element.previous.height;
+            const width = element.current.width - element.previous.width;
+            const change = Math.max(Math.abs(height), Math.abs(width));
+            if (change >= 10 && (!cause || change > cause.change)) {
+              cause = { element, change, isHeight: Math.abs(height) >= Math.abs(width) };
+            }
+          }
+          return cause;
+        }
+        // How far the highest element moved: that is the room that the
+        // cause took
+        function burstMove(elements) {
+          const placed = elements.filter(element => element.previous && element.current);
+          if (placed.length === 0) return undefined;
+          const top = placed.reduce((a, b) => (b.previous.y < a.previous.y ? b : a));
+          return { element: top, x: top.current.x - top.previous.x, y: top.current.y - top.previous.y };
+        }
+        // Name the element with the LAST segment of its selector
+        // (div#toppanorama, main#content) — the full opening tag of an ad
+        // slot runs to hundreds of chars and reads badly inline. Fall back
+        // to the clipped tag when there is no selector.
+        function elementLabel(element) {
+          return element.path ? element.path.split('>').pop().trim() : clip(element.tag);
+        }
+        function moveText(move) {
+          const parts = [];
+          if (move.y !== 0) parts.push(`${Math.abs(move.y)} px ${move.y > 0 ? 'down' : 'up'}`);
+          if (move.x !== 0) parts.push(`${Math.abs(move.x)} px ${move.x > 0 ? 'right' : 'left'}`);
+          return parts.join(' and ');
+        }
+        function burstWhen(burst) {
+          if (burst.start === undefined) return undefined;
+          if (burst.shifts.length === 1) return `at ${h.time.ms(Math.round(burst.start))}`;
+          return `${burst.shifts.length} shifts from ${h.time.ms(Math.round(burst.start))} to ${h.time.ms(Math.round(burst.end))}`;
+        }
+      - const bursts = clsBursts(browsertime.pageinfo.cumulativeLayoutShiftInfo || [])
+      //- Verdict up front: name the burst that gives most of the CLS, what
+      //- likely caused it, and the fix for that cause.
+      - const top = bursts[0]
+      - const topElements = top ? burstElements(top) : []
       - const topShare = top && clsValue > 0 ? Math.round(top.score / clsValue * 100) : undefined
-      //- Name the element with the LAST segment of its selector
-      //- (div#toppanorama, main#content) — the full opening tag of an ad
-      //- slot runs to hundreds of chars and reads badly inline. Fall back
-      //- to the clipped tag when there is no selector.
-      - const topLabel = topSources.length > 0 ? (topSources[0].path ? topSources[0].path.split('>').pop().trim() : clip(topSources[0].tag)) : undefined
+      - const topCause = burstCause(topElements)
+      - const topMove = topCause ? undefined : burstMove(topElements)
+      - const topWhat = top ? (top.shifts.length === 1 ? 'One shift' : (top.start === undefined ? `${top.shifts.length} shifts` : `${top.shifts.length} shifts in ${h.time.ms(Math.round(top.end - top.start))}`)) : ''
+      - const topVerb = top && top.shifts.length === 1 ? 'gives' : 'give'
+      - const topAt = top && top.start !== undefined ? ` at ${h.time.ms(Math.round(top.start))}` : ''
       if top
         .cls-verdict(class=clsLabel === 'ok' ? 'cls-verdict--ok' : 'cls-verdict--warning')
           span.cls-verdict-dot
           p.cls-verdict-text
-            if topShare !== undefined && topShare >= 50
-              b One shift is #{topShare}% of your #{clsValue.toFixed(3)} CLS.
+            if bursts.length === 1 || (topShare !== undefined && topShare >= 50)
+              b #{topWhat}#{topAt} #{topVerb} #{topShare}% of your #{clsValue.toFixed(3)} CLS.
             else
-              b #{shifts.length} #{shifts.length === 1 ? 'shift' : 'shifts'} add up to a #{clsValue.toFixed(3)} CLS.
-            if topLabel
-              |  #{topLabel} moved#{top.startTime !== undefined ? ' at ' + h.time.ms(Math.round(top.startTime)) : ''}. Reserve space for whatever renders into that spot, a fixed height or an aspect-ratio box, so later content stops pushing the page around.
+              b #{bursts.length} bursts of shifts add up to a #{clsValue.toFixed(3)} CLS.
+              |  The worst, #{topWhat.toLowerCase()}#{topAt}, gives #{topShare}%.
+            if topCause
+              - const causeSize = topCause.isHeight ? `${topCause.element.previous.height} to ${topCause.element.current.height} px high` : `${topCause.element.previous.width} to ${topCause.element.current.width} px wide`
+              |  #{elementLabel(topCause.element)} likely caused it: it changed from #{causeSize}. Reserve its space before it shows, or animate it with transform, so the content around it does not move.
+            else if topMove && moveText(topMove)
+              - const others = topElements.length - 1
+              |  #{elementLabel(topMove.element)}#{others > 0 ? ` and ${others} more ${others === 1 ? 'element' : 'elements'}` : ''} moved #{moveText(topMove)}. Chrome does not report what pushed them: something above or before them took that room. Reserve the space for it before it shows.
+            else if topElements.length > 0
+              |  #{elementLabel(topElements[0])} moved. Reserve space for whatever renders into that spot, a fixed height or an aspect-ratio box, so later content stops pushing the page around.
             else
               |  Reserve space for anything that loads in late (banners, images, embeds, web fonts) so it drops into a box that already exists.
-      //- Only list shifts of 0.01 and up: that is the threshold the
+      //- Show the worst burst on the video frames just before and just after
+      //- it. The screenshot is taken at the end of the test, these frames
+      //- show the page when it moved. The filmstrip frames have the size of
+      //- the viewport, so the boxes are placed in percent of the frame.
+      - const viewport = browsertime.browser && browsertime.browser.windowSize ? browsertime.browser.windowSize.split('x').map(Number) : undefined
+      - const frames = Array.isArray(filmstrip) ? filmstrip : []
+      - const frameRun = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
+      - const frameBefore = top && top.start !== undefined ? frames.filter(frame => frame.time * 1000 < top.start).at(-1) : undefined
+      - const frameAfter = top && top.end !== undefined ? frames.find(frame => frame.time * 1000 > top.end + 50) : undefined
+      - const boxed = topElements.filter(element => element.previous && element.current && element.score >= 0.01).slice(0, 5)
+      - const percent = (value, total) => Math.max(0, Math.min(100, value / total * 100)).toFixed(2)
+      - const boxStyle = rect => `left: ${percent(rect.x, viewport[0])}%; top: ${percent(rect.y, viewport[1])}%; width: ${percent(Math.min(rect.x + rect.width, viewport[0]) - Math.max(rect.x, 0), viewport[0])}%; height: ${percent(Math.min(rect.y + rect.height, viewport[1]) - Math.max(rect.y, 0), viewport[1])}%`
+      if viewport && viewport[0] > 0 && viewport[1] > 0 && frameBefore && frameAfter && boxed.length > 0
+        h4.cls-section-heading Where the worst burst happened
+        p.cls-section-help Frames from the video. The dashed boxes show where the elements were before the burst, the solid boxes where they were after it.
+        .cls-frames
+          each frame, frameIndex in [frameBefore, frameAfter]
+            - const isBefore = frameIndex === 0
+            - const frameSrc = `data/filmstrip/${frameRun}/${frame.file}`
+            figure.cls-frame
+              .cls-frame-image
+                img(src=frameSrc, alt=isBefore ? 'The page before the burst' : 'The page after the burst', loading='lazy')
+                each element in boxed
+                  span.cls-frame-box(class=isBefore ? 'cls-frame-box--before' : 'cls-frame-box--after', style=boxStyle(isBefore ? element.previous : element.current))
+                    span.cls-frame-box-label= elementLabel(element)
+              //- The frame before can be from long before the burst, when
+              //- nothing changed in between, so name the burst time
+              if isBefore
+                figcaption Just before the burst, at #{h.time.ms(Math.round(top.start))}
+              else
+                figcaption After the burst, at #{h.time.ms(Math.round(frame.time * 1000))}
+      //- Only list bursts of 0.01 and up: that is the threshold the
       //- screenshot uses to highlight a moved element (the note below the
       //- image), so the list and the highlighted screenshot show the same
       //- set. Smaller shifts stay counted in the CLS total but are too
       //- small to single out or act on.
-      - const visibleShifts = shifts.filter(s => s.score >= 0.01)
+      - const visibleBursts = bursts.filter(burst => burst.score >= 0.01)
       .row
         .one-half.column
-          h4.cls-section-heading Elements that shifted
-          p.cls-section-help Worst first, showing shifts of 0.01 and up. Each percentage is that shift's exact share of the score.
-          if visibleShifts.length > 0
+          h4.cls-section-heading Bursts of shifts
+          p.cls-section-help Worst first, showing bursts of 0.01 and up. Shifts less than 250 ms apart are one burst. Each percentage is that burst's exact share of the score.
+          if visibleBursts.length > 0
             ul.cls-shifts
-              each info, idx in visibleShifts
+              each burst in visibleBursts
                 //- Shares are exact: the shifts in the CLS session window
-                //- sum to the metric, so score / CLS is each shift's cut.
-                - const share = clsValue > 0 ? Math.round(info.score / clsValue * 100) : undefined
-                - const sources = shiftSources(info)
+                //- sum to the metric, so score / CLS is each burst's cut.
+                - const share = clsValue > 0 ? Math.round(burst.score / clsValue * 100) : undefined
+                - const elements = burstElements(burst)
+                - const when = burstWhen(burst)
                 - const scoreTone = share !== undefined && share >= 50 ? 'cls-shift-score--major' : (share !== undefined && share >= 20 ? 'cls-shift-score--mid' : '')
-                - const cause = sources.length > 0 ? shiftCause(sources[0].tag) : undefined
                 li.cls-shift
                   .cls-shift-head
-                    span.cls-shift-score(class=scoreTone) #{info.score.toFixed(3)}
+                    span.cls-shift-score(class=scoreTone) #{burst.score.toFixed(3)}
                     .cls-shift-headmeta
                       if share !== undefined
                         span.cls-shift-share #{share}% of CLS
-                      if info.startTime !== undefined
-                        span.cls-shift-when shifted at #{h.time.ms(Math.round(info.startTime))}
+                      if when
+                        span.cls-shift-when= when
                   if share !== undefined
                     .cls-shift-bar
                       span.cls-shift-bar-fill(class=scoreTone, style='width: ' + Math.max(share, 2) + '%')
-                  if sources.length > 0
-                    each src in sources
+                  if elements.length > 0
+                    each element in elements.slice(0, 5)
+                      - const cause = shiftCause(element.tag)
                       .cls-shift-el
-                        if src.tag
+                        if element.tag
                           span.cls-shift-tags
-                            code= clip(src.tag)
-                        if src.path
+                            code= clip(element.tag)
+                        if element.path
                           pre.cls-shift-dompath
-                            code= clip(src.path)
-                    if cause
-                      p.cls-shift-cause= cause
+                            code= clip(element.path)
+                        if cause
+                          p.cls-shift-cause= cause
+                    if elements.length > 5
+                      p.cls-shift-more #{elements.length - 5} more elements moved in this burst.
                   else
                     p.cls-shift-unattributed Chrome could not tie this shift to an element. The node left the page before the shift was recorded, so only its position and score are known. Check the screenshot or filmstrip to see what moved.
           else
