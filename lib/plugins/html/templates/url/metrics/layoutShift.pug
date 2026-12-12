@@ -84,12 +84,18 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
         // Chrome reports the elements that moved, not what moved them. An
         // element that also changed size most likely made room for itself
         // and pushed the others.
+        // Chrome clips the rectangles to the viewport. An element that moves
+        // past the edge of the viewport gets smaller but keeps that edge, so
+        // a size change with an edge in the same place is not a real change.
+        // The values are rounded one by one, so allow 1 px.
         function burstCause(elements) {
           let cause;
+          const sameEdge = (previousStart, previousSize, currentStart, currentSize) => currentStart !== previousStart && Math.abs(currentStart + currentSize - (previousStart + previousSize)) <= 1;
           for (const element of elements) {
             if (!element.previous || !element.current) continue;
-            const height = element.current.height - element.previous.height;
-            const width = element.current.width - element.previous.width;
+            const { previous, current } = element;
+            const height = sameEdge(previous.y, previous.height, current.y, current.height) ? 0 : current.height - previous.height;
+            const width = sameEdge(previous.x, previous.width, current.x, current.width) ? 0 : current.width - previous.width;
             const change = Math.max(Math.abs(height), Math.abs(width));
             if (change >= 10 && (!cause || change > cause.change)) {
               cause = { element, change, isHeight: Math.abs(height) >= Math.abs(width) };
