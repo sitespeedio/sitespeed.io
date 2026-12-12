@@ -328,6 +328,7 @@ API
       --api.silent    Set to true if you do not want to log anything from the communication  [boolean] [default: false]
       --api.port      The port for the API  [default: 3000]
       --api.id        The id of the test. Use it when you want to get the test result.  [string]
+      --api.testType  The type of test on the onlinetest server: desktop, emulatedMobile, android or ios. Without it, the type comes from --mobile, --android and --safari.ios. emulatedMobile also turns on --mobile.  [string]
       --api.label     Add a label to your test.  [string]
       --api.priority  The priority of the test. Highest priority is 1.
       --api.json      Output the result as JSON.

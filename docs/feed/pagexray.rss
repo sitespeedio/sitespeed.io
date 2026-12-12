@@ -4,7 +4,7 @@
         <title>pagexray release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of pagexray</description>
-        <lastBuildDate>Mon, 30 Nov 2026 21:37:54 GMT</lastBuildDate>
+        <lastBuildDate>Sat, 12 Dec 2026 16:26:11 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -16,6 +16,30 @@
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/pagexray.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[pagexray 5.1.0]]></title>
+            <link>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.1.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.1.0</guid>
+            <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Fixed</strong><br>
+- Stop the next cookie&#39;s name leaking into a <code>Domain=</code> attribute when a HAR concatenates multiple <code>Set-Cookie</code> response headers into one value joined by <code>\n</code>. The captured domain now stops at the newline. <a href="https://github.com/sitespeedio/pagexray/pull/135">#135</a><br>
+- The default first party regex for Wikipedia had an empty alternative (<code>.*wikipedia.*||.*wikimedia.*</code>), so it matched every URL and every request on a Wikipedia page was first party. <code>page.cookies</code> also only counted the first cookie of a newline-joined <code>Set-Cookie</code> value <a href="https://github.com/sitespeedio/pagexray/pull/136">#136</a>.<br>
+- Each page in a HAR now gets its own default first party. The default was made from the first page only, so in a HAR with pages on different sites (a sitespeed.io user journey, or several URLs in one Browsertime run) every request on the other sites was counted as third party. <a href="https://github.com/sitespeedio/pagexray/pull/137">#137</a><br>
+- A page on an IP address now has only that address as first party. The default regex for <code>127.0.0.1</code> was <code>.*0.*</code>, which matched every host with a 0 in the name. <a href="https://github.com/sitespeedio/pagexray/pull/137">#137</a><br>
+- Every cookie in a newline-joined <code>Set-Cookie</code> value is now checked for a third party domain, not only the first one. <a href="https://github.com/sitespeedio/pagexray/pull/137">#137</a><br>
+- A size of -1 in the HAR (a size that the browser does not know, for example the header size for HTTP/2 and HTTP/3 in Chrome) is no longer subtracted from the totals. The first party, third party and domain header sizes were negative for Chrome. <a href="https://github.com/sitespeedio/pagexray/pull/138">#138</a><br>
+- The cache time from <code>Expires</code> is now counted from the <code>Date</code> header of the response, not from when PageXray runs, so an old HAR gives the same result. An <code>Expires</code> date in the past gives 0 (the response is stale) instead of a negative time, and <code>Expires</code> is also used when <code>Cache-Control</code> has no <code>max-age</code>. A response with more than one <code>Cache-Control</code> header is read in full. <a href="https://github.com/sitespeedio/pagexray/pull/138">#138</a><br>
+- A HAR without <code>pages</code> (the field is optional in the HAR format) or with an empty <code>pages</code> list crashed. All requests are now one page. <a href="https://github.com/sitespeedio/pagexray/pull/139">#139</a><br>
+- <code>HTTP/2</code>, the version string that Firefox and other tools write, is now <code>h2</code>. It was classified as <code>h1</code>. HTTP/3 is now called <code>HTTP/3</code> in <code>httpVersion</code>, like <code>HTTP/2.0</code>; before it was <code>H3</code>. <a href="https://github.com/sitespeedio/pagexray/pull/139">#139</a><br>
+- Fonts with a query string in the URL, like <code>font.woff2?v=4</code>, and <code>.otf</code> fonts are now found from the file name when the server sends them as <code>application/octet-stream</code>. They were counted as <code>other</code>. <a href="https://github.com/sitespeedio/pagexray/pull/139">#139</a><br>
+<br>
+<strong>Changed</strong><br>
+- PageXray has no dependencies any more: the command line uses <code>util.parseArgs</code> from Node.js instead of <code>minimist</code>. An unknown option now gives an error instead of being ignored. <a href="https://github.com/sitespeedio/pagexray/pull/140">#140</a><br>
+- The browser version (<code>npm run dist</code>, used by compare.sitespeed.io) is now built with esbuild instead of browserify, Babel and Terser. That removes about 330 development packages, and <em>pagexray.min.js</em> is 11 kB instead of 17 kB. It still works as a global <code>PageXray</code> and as a CommonJS module. <a href="https://github.com/sitespeedio/pagexray/pull/140">#140</a><br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/pagexray.png" length="0" type="image/png"/>
+        </item>
         <item>
             <title><![CDATA[pagexray 5.0.0]]></title>
             <link>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.0.0</link>

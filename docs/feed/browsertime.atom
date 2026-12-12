@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>browsertime-release-feed</id>
     <title>browsertime release feed</title>
-    <updated>2026-11-30T21:37:54.382Z</updated>
+    <updated>2026-12-12T16:26:11.050Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,46 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.7.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-12T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Each shift in <code>pageinfo.cumulativeLayoutShiftInfo</code> now has <code>rects</code>: where each element was and how big it was before and after the shift, in CSS pixels, in the same order as <code>domPath</code> and <code>tags</code>. Before, the list only told which elements moved, not where or how far. With the rectangles a report can show a shift on the video frames, and find an element that changed size and probably pushed the others down. sitespeed.io uses them to name the likely cause of the worst shift <a href="https://github.com/sitespeedio/browsertime/pull/2692">#2692</a>.<br>
+- Updated the Docker image to Firefox 162 and Edge 159 <a href="https://github.com/sitespeedio/browsertime/pull/2687">#2687</a> <a href="https://github.com/sitespeedio/browsertime/pull/2688">#2688</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The layout shift screenshot could be unreadable. Each rectangle was added to the same canvas path, so every fill painted all the earlier rectangles again, and a page with many shifts, for example an animated banner, became solid red with the labels on top of each other. Now each element gets one dashed box where it was before its first shift and one solid box where it was after its last shift, with one label in the top right corner. The limit for what to highlight is now for the sum of the shifts of an element, because an animation moves an element in many small shifts that are each below the limit <a href="https://github.com/sitespeedio/browsertime/pull/2689">#2689</a>.<br>
+- The layout shift screenshot and <code>cumulativeLayoutShiftInfo</code> could show other shifts than the ones that give the CLS score. When a session window ended, it was saved under the highest score so far, so a smaller later session could replace the worst one, and the report explained the score with the wrong shifts <a href="https://github.com/sitespeedio/browsertime/pull/2689">#2689</a> <a href="https://github.com/sitespeedio/browsertime/pull/2690">#2690</a>.<br>
+- The elements in <code>cumulativeLayoutShiftInfo</code> were named by their position, like <code>div:eq(3)</code>, which is hard to find in the page. They now use the id, then the first class, like <code>div.mw-page-container</code>, and the position only when the element has neither <a href="https://github.com/sitespeedio/browsertime/pull/2690">#2690</a>.<br>
+- The Firefox window recorder made no video when the result directory had an apostrophe in its path, for example <code>/Users/o&#39;brien/</code>, because the frame paths for ffmpeg were not quoted. And when the frame list file could not be opened, the error was not handled and the video step never finished. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2686">#2686</a>.<br>
+- Updated chrome-har to 2.0.1. A JSON request body is now kept as text in the HAR <code>postData</code>, like in a HAR saved from Chrome. Before, it was changed to name/value params and data was lost: an empty array disappeared and a nested object became a value that is not a string <a href="https://github.com/sitespeedio/browsertime/pull/2691">#2691</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.6.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.6.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.6.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-04T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- With <code>--videoParams.filmstripDiff</code>, each frame diff with changes now also has a <code>box</code>: where on the screen the changed pixels are, in percent of the frame. A change of a few pixels is almost impossible to find in the diff image, but it still sets Last Visual Change, sometimes seconds after the page looked done. On Wikipedia articles, a pulsing dot under the watchlist icon moves Last Visual Change to the end of the recording. Now a report can point at the spot that changed <a href="https://github.com/sitespeedio/browsertime/pull/2681">#2681</a>.<br>
+- Updated the Docker image to Ubuntu noble-20261120.1 and Node.js 26.14.0 <a href="https://github.com/sitespeedio/browsertime/pull/2679">#2679</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Clicking on a link or element by its text failed when the text had an apostrophe, for example <code>commands.click.byLinkText(&quot;Don&#39;t miss&quot;)</code>. The text was put in an XPath between single quotes, so the XPath was not valid. This applies to the <code>byLinkText</code>, <code>byPartialLinkText</code> and <code>byText</code> commands in <code>click</code> and <code>mouse.singleClick</code> (also the <code>AndWait</code> versions) and to the <code>link:</code> and <code>text:</code> selectors. Text without an apostrophe gives the same XPath as before. The iOS Simulator video recording also broke when the result directory had a space in its path, because <code>xcrun</code> was started through a shell. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2678">#2678</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[browsertime 29.5.1]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.1</id>
@@ -192,43 +232,6 @@
 - Loading a <code>.js</code> script as CommonJS overwrote and then deleted an existing <code>package.json</code> in the folder of the script. Browsertime now only creates and removes its own temporary file <a href="https://github.com/sitespeedio/browsertime/pull/2579">#2579</a>.<br>
 - The browser was not stopped after a failed iteration when Browsertime ran without connectivity settings, for example when used as a library <a href="https://github.com/sitespeedio/browsertime/pull/2580">#2580</a>.<br>
 - The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test <a href="https://github.com/sitespeedio/browsertime/pull/2581">#2581</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.4.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- On Linux, you can set a download limit with <code>--connectivity.throttle.localhost</code>, for example for WebPageReplay tests: <code>--connectivity.engine throttle --connectivity.throttle.localhost --connectivity.rtt 100 --connectivity.down 5000</code>. The limit is for all loopback traffic. A ready-made profile (like <code>--connectivity.profile 3g</code>) together with <code>--connectivity.throttle.localhost</code> now also uses the download limit of the profile <a href="https://github.com/sitespeedio/browsertime/pull/2577">#2577</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Updated to Throttle 6.2.0. On Linux, <code>--connectivity.throttle.localhost</code> now sets the loopback MTU to 1500, like a real network. With the old MTU (65536), WebPageReplay metrics were a full round trip apart from run to run. Localhost metrics can change (become lower and more stable) after you upgrade <a href="https://github.com/sitespeedio/browsertime/pull/2576">#2576</a> <a href="https://github.com/sitespeedio/browsertime/pull/2577">#2577</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.3.1]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.1</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.1"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-12T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- WebPageReplay runs sent plain HTTP requests to the real internet instead of the replay server. The <code>--host-resolver-rules</code> value carried literal quotes, and Chrome drops any rule it cannot parse, so the port 80 mapping was silently lost. Pages with <code>http://</code> resources measured with WebPageReplay can change now that those requests are replayed. The same quotes made Chrome skip the first and last host of the built-in phone-home block list on runs without WebPageReplay <a href="https://github.com/sitespeedio/browsertime/pull/2572">#2572</a>.<br>
-- The built-in phone-home hosts are blocked without opening a connection. They were mapped to 127.0.0.1, so Chrome still connected locally: a local server on that port received Chrome&#39;s background requests, and under WebPageReplay the recorder forwarded them to the real host. Now the name lookup fails inside Chrome (<code>^NOTFOUND</code>) <a href="https://github.com/sitespeedio/browsertime/pull/2573">#2573</a>.<br>
-- Chrome no longer keeps a push messaging connection to <code>mtalk.google.com</code> open during tests. It opened on every browser start, even with <code>--disable-background-networking</code>, and with WebPageReplay it went to the real internet on port 5228 while the page was measured <a href="https://github.com/sitespeedio/browsertime/pull/2574">#2574</a>.<br>
-- Chrome&#39;s network time check (<code>http://clients2.google.com/time/1/current</code>) is disabled. It ran on every browser start, outside the page under test <a href="https://github.com/sitespeedio/browsertime/pull/2575">#2575</a>.<br>
-- Updated the Docker image to Chrome 153 / Firefox 155 / Edge 153 <a href="https://github.com/sitespeedio/browsertime/pull/2569">#2569</a>.<br>
-- Bumped <code>chromedriver</code> and <code>edgedriver</code> to 153 and <code>geckodriver</code> to 0.37.1 <a href="https://github.com/sitespeedio/browsertime/pull/2567">#2567</a> <a href="https://github.com/sitespeedio/browsertime/pull/2568">#2568</a>. Chrome 153 removed the old iPhone 4 to iPhone X entries from its device list, so <code>--chrome.mobileEmulation.deviceName &#39;iPhone 6&#39;</code> now fails with &quot;must be a valid device&quot;. The help text now suggests <code>iPhone 12 Pro</code>.<br>
-- Dropped the <code>serve</code> dev dependency. The test suite already had a static file server, and <code>serve</code> added about 90 packages to every contributor and CI install <a href="https://github.com/sitespeedio/browsertime/pull/2564">#2564</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

@@ -4,7 +4,7 @@
         <title>onlinetest release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of onlinetest</description>
-        <lastBuildDate>Mon, 30 Nov 2026 21:37:54 GMT</lastBuildDate>
+        <lastBuildDate>Sat, 12 Dec 2026 16:26:11 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -12,159 +12,165 @@
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/onlinetest.rss" rel="self" type="application/rss+xml"/>
         <item>
-            <title><![CDATA[onlinetest 7.1.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.1.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.1.0</guid>
-            <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[onlinetest 7.13.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.13.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.13.0</guid>
+            <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- A testrunner can take tests only from the API. Set <code>LOCATION_API_ONLY=true</code> in its <code>.env</code> and the web GUI does not show that location and does not accept tests for it. Use it to keep your own monitoring tests, for example the ones that send metrics to Graphite, on another machine than the tests from the users of the web GUI <a href="https://github.com/sitespeedio/onlinetest/pull/316">#316</a>.<br>
-- <code>DOCKER_BASELINEDIR</code> sets the directory on the testrunner machine where tests with compare keep their baselines <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
-- More testrunners can share a location to get more capacity. The server no longer logs that as a queue collision, and the web GUI shows the location one time. The server warns if the testrunners on a location have a different setup <a href="https://github.com/sitespeedio/onlinetest/pull/316">#316</a>.<br>
+- The page of a running test has 71 tips instead of 16, so a user who waits for a few tests does not see the same tips again and again. The new tips are about how to choose what to test, how to see when the numbers come from the test setup and not from the page, and how to make the page faster. A new group, <em>Get more out of sitespeed.io</em>, names one sitespeed.io option at a time and what you get from it. The Coach shows a new tip every 15 seconds instead of every 30, because many tests finish in a minute or two <a href="https://github.com/sitespeedio/onlinetest/pull/373">#373</a> <a href="https://github.com/sitespeedio/onlinetest/pull/374">#374</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- The 7.0.0 testrunner did not start in the multi-server setup when <code>SITESPEEDIO_CONFIG_FILE</code> was not set <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
-- Tests with compare always failed in the Docker testrunner, because Docker got the text <code>&quot;$(pwd)&quot;</code> as the baseline directory. A test with compare now needs <code>DOCKER_BASELINEDIR</code>, and without it the test fails with a message that tells you to set it <a href="https://github.com/sitespeedio/onlinetest/pull/315">#315</a>.<br>
+- Script tests could not be added through the API. The sitespeed.io CLI sends the file name of the script where a URL test sends the URL, and the server checked that file name as a URL and answered that the URL is not valid. A script test from the API now skips the URL check and is stored without a URL, like a script test from the web GUI. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/375">#375</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
         <item>
-            <title><![CDATA[onlinetest 7.0.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.0.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.0.0</guid>
-            <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[onlinetest 7.12.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.12.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.12.0</guid>
+            <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- <code>./deploy/update.sh --domain example.com</code> installs onlinetest with one command: it creates <code>.env</code>, generates the passwords and sets the URLs that depend on the domain. On updates it pulls the sitespeed.io image and warns about settings in <code>.env.example</code> that are missing in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/296">#296</a>.<br>
-- <code>./deploy/update.sh --mode local</code> starts onlinetest on your own machine with generated secrets <a href="https://github.com/sitespeedio/onlinetest/pull/303">#303</a>.<br>
-- The running page shows the progress of the test: the step, the iteration, the LCP of each finished iteration and the median so far <a href="https://github.com/sitespeedio/onlinetest/pull/293">#293</a>.<br>
-- <code>MAXQUEUESIZE</code> limits how many tests from the web GUI can wait in a queue, so that one user cannot fill it. It is off by default and the API is not limited <a href="https://github.com/sitespeedio/onlinetest/pull/305">#305</a>.<br>
-- The testrunner can extend a different sitespeed.io configuration file for tests from the API (<code>sitespeedioApiConfigFile</code>), for example to send only your own tests to Graphite. The secrets stay on the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/309">#309</a>.<br>
-- In the multi-server setup, <code>SERVER_PUBLISH</code> sets the address and port of the server, for example <code>127.0.0.1:3001</code> behind a reverse proxy on the same machine <a href="https://github.com/sitespeedio/onlinetest/pull/311">#311</a>.<br>
-- A testrunner can store results without SeaweedFS, for example with scp: an empty <code>SITESPEED_IO_S3_ENDPOINT</code> turns off the upload to S3, and <code>DOCKER_EXTRAPARAMETERS</code>, <code>SITESPEEDIO_CONFIG_FILE</code> and <code>SITESPEEDIO_API_CONFIG_FILE</code> can be set in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/312">#312</a>.<br>
+- The page of a running test shows the URL that it tests. The log is folded away since 7.11.0, and the URL was only in the log, so the page did not show what it tested. The page also shows a tip from the Coach about how to make a page faster or how to run performance tests that you can trust, and another tip every 30 seconds. The tips are in <code>server/config/tips.yaml</code>; to add a tip, add a line <a href="https://github.com/sitespeedio/onlinetest/pull/372">#372</a>.<br>
+- <code>./deploy/update.sh --mode server --testrunner-env</code> prints the lines that the <code>.env</code> of a testrunner machine needs. Before, you copied six values from the <code>.env</code> of the server by hand, and a missing <code>QUEUE_SECRET</code> made the testrunner skip every test. A server machine of a multi-server setup now installs in one step like the single-server setup, with <code>--domain</code> <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a> <a href="https://github.com/sitespeedio/onlinetest/pull/370">#370</a>.<br>
+- <code>LOCATION_CONNECTIVITY</code> in the <code>.env</code> of a testrunner sets the connectivity profiles that users can choose, for example <code>native</code>. Docker on macOS cannot throttle, but the web GUI offered 3g, 4g and cable, so a user got native without knowing it. <code>./deploy/update.sh --mode local</code> sets it to native on a Mac. On Linux, <code>update.sh</code> warns when the <code>ifb</code> module that throttling needs is not loaded <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a> <a href="https://github.com/sitespeedio/onlinetest/pull/370">#370</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- The multi-server docs locked down Redis and SeaweedFS with iptables <code>INPUT</code> rules, but Docker sends traffic to published ports past <code>INPUT</code>, so the rules blocked nothing. The docs now use the provider firewall or <code>DOCKER-USER</code> rules. If you followed the old steps, check that your ports are closed <a href="https://github.com/sitespeedio/onlinetest/pull/306">#306</a>.<br>
-- A request from the web GUI could skip the domain check by adding an <code>api.scripting</code> field <a href="https://github.com/sitespeedio/onlinetest/pull/307">#307</a>.<br>
-- The edit dialog in search could change the label of any test <a href="https://github.com/sitespeedio/onlinetest/pull/310">#310</a>.<br>
-- When the server or a testrunner did not use UTC, new tests looked hours old or hours in the future in the admin statistics, the check for stuck tests and retention. The connectivity of a test was never saved <a href="https://github.com/sitespeedio/onlinetest/pull/310">#310</a>.<br>
-- The <code>VALID_TEST_DOMAINS</code> examples matched a full URL, but the server checks only the host name, so they refused every test <a href="https://github.com/sitespeedio/onlinetest/pull/296">#296</a>.<br>
-- The API examples in the README used a URL as the hostname, which sitespeed.io cannot resolve <a href="https://github.com/sitespeedio/onlinetest/pull/303">#303</a>.<br>
+- An update of onlinetest did not update the versions of what it runs. Each onlinetest release now sets the versions of Redis, PostgreSQL, SeaweedFS, the server, the testrunner and the sitespeed.io image that runs the tests. Before, they were in <code>.env</code>, and <code>update.sh</code> never changes an existing <code>.env</code>, so an install kept the versions of the day it was installed: an install from May still ran sitespeed.io 41. <code>.env.example</code> now has only the passwords and the real choices. A version in your <code>.env</code> still pins that version, and <code>update.sh</code> warns for each pinned version that is not the version of the release. Remove the lines from <code>.env</code> to follow the releases <a href="https://github.com/sitespeedio/onlinetest/pull/370">#370</a>.<br>
+- The server and the testrunner images could change without a test. They are now built on <a href="https://hub.docker.com/r/sitespeedio/node">sitespeedio/node</a>, pinned to a tag, instead of the floating <code>node:26-trixie-slim</code>, so every build could get another base image. Now a pull request updates the base image, in the same way as the browsers in sitespeed.io. It is the same Node build as in sitespeed.io and the image is about the same size <a href="https://github.com/sitespeedio/onlinetest/pull/371">#371</a>.<br>
+- The Android replay used a <code>deterministic.js</code> from 2017. It now uses the <code>deterministic.js</code> from the same WebPageReplay build as the sitespeed.io binaries. It makes <code>navigator.onLine</code> and <code>navigator.connection</code> the same in every run, so pages that adapt to the network behave the same, and works in workers. It needs a <code>wpr</code> from November 2026 or later on the testrunner machine, so update <code>wpr</code> at the same time <a href="https://github.com/sitespeedio/onlinetest/pull/367">#367</a>.<br>
+- A one-server install published the Prometheus metrics to everyone, although the documentation says to block them. The metrics show the versions and the load of the machines. Caddy now answers <code>/metrics</code> with 404; Prometheus still reads them inside the Docker network <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a>.<br>
+- A first install with a domain turns off label editing (<code>ALLOWLABELEDIT=false</code>). Before, every visitor of a public server could change the labels of the tests of other people <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a>.<br>
+- <code>update.sh</code> names a testrunner after the machine when <code>LOCATION_HOSTNAME</code> is not set. A testrunner in Docker used the container ID, which changes on each update <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a>.<br>
+- The Replay tab said that a replay makes the metrics much more stable. How much a replay helps depends on the page, so the text now says that the runs usually differ less from each other <a href="https://github.com/sitespeedio/onlinetest/pull/368">#368</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.11.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.11.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.11.0</guid>
+            <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- A <em>Replay</em> tab runs the test against a <a href="https://www.sitespeed.io/documentation/sitespeed.io/webpagereplay/">WebPageReplay</a> recording of the page. A test against a live site also measures the network and the servers of the site, so the metrics change from run to run and a change to the page itself is hard to see. The testrunner first records the page and then runs every iteration against the recording. The replay uses the connectivity from the Settings tab (native, cable, 4g or 3g) for the latency, and on Linux the download speed, between the browser and the recording. Before, the web GUI could only turn replay on through the command line tab. The tab is shown by default; only testrunners that run tests in Docker, and Android phones, can replay, and the tab says so for other testrunners. Set <code>html.useWebPageReplay: false</code> to hide it. Texts that a language does not have yet are now shown in English instead of as the name of the key <a href="https://github.com/sitespeedio/onlinetest/pull/360">#360</a> <a href="https://github.com/sitespeedio/onlinetest/pull/361">#361</a>.<br>
+- A replay from the API uses the connectivity of the test, in the same way as the Replay tab: a profile like <code>-c 3g</code>, or <code>-c custom --latency 120</code> (and <code>--downstreamKbps</code>) for your own values. Before, an API replay always had 100 ms latency, so you could not compare it with a replay from the web GUI or replay on a slow network. A test without a connectivity still gets 100 ms. Update the testrunners <a href="https://github.com/sitespeedio/onlinetest/pull/364">#364</a>.<br>
+- The search marks tests that ran against a recording with a <em>replay</em> tag that shows the connectivity, for example <em>replay 3g</em>. Click the tag, or use <code>replay:</code> in the search, to find the replays; <code>replay:3g</code> finds the replays with that connectivity <a href="https://github.com/sitespeedio/onlinetest/pull/365">#365</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The running page of a replay shows a <em>Recording</em> step before <em>Testing</em>. Before, the recording looked like a test with one iteration, and then the count jumped to the real iterations, so the test seemed to start over. The log is folded away by default, because the steps tell the progress <a href="https://github.com/sitespeedio/onlinetest/pull/365">#365</a>.<br>
+- The start page and search are calmer and more consistent. The device dropdown only shows for Android, the URL field shows an example URL instead of a regular expression when <code>html.urlPlaceholder</code> is not set, links in texts use the color of the theme, the Analyze button has the same place on every tab, the search filters are light chips, Previous and Next only show when there are more pages, and a search without results says what to try <a href="https://github.com/sitespeedio/onlinetest/pull/363">#363</a>.<br>
+- The web GUI did not fit a phone screen. The URL field grew to a box about 300 px tall, the tabs wrapped onto two rows, the search table was wider than the screen and broke URLs after every few characters, and in the memphis theme the logo was wider than the screen. On a phone, each test in the search is now a card with the URL, the date, the status and the compare box <a href="https://github.com/sitespeedio/onlinetest/pull/362">#362</a>.<br>
+- The running page counted the time from when you opened the page, so a test that had run for a minute could say 0:02. The time now comes from the server: the time in the queue while the test waits, then the time since it started <a href="https://github.com/sitespeedio/onlinetest/pull/365">#365</a>.<br>
+- Links in the start page text (<code>html.intro</code>) and in the supporter text had the default blue and purple of the browser in the console theme. They now have the color of the theme, in light and dark.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.10.1]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.10.1</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.10.1</guid>
+            <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Fixed</strong><br>
+- The server did not start with 7.10.0 when <code>server.local.yaml</code> had no settings, which is how <code>./deploy/update.sh</code> makes the file: js-yaml cannot read a file with only comments, so the server stopped with &quot;expected a document, but the input is empty&quot; and Docker restarted it again and again. A file with only comments, or an empty file, now means no settings. If you updated to 7.10.0 and the server does not start, add a line with <code>{}</code> to <code>server.local.yaml</code>, or update to 7.10.1 <a href="https://github.com/sitespeedio/onlinetest/pull/359">#359</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.10.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.10.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.10.0</guid>
+            <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Your own server settings can be in <code>server.local.yaml</code> in the root of the project, in the same format as <code>server/config/server.yaml</code>. Before, everything that had to change on a Docker install went into <code>.env</code>: texts with HTML needed careful quoting and passwords sat next to start page texts. The file overrides the defaults, updates do not change it, and <code>./deploy/update.sh</code> makes it on the first run (Docker makes a folder when a file to mount does not exist). <code>.env</code> still overrides it, so existing installs work as before; when you move a setting to the file, remove it from <code>.env</code>. Keep passwords, keys, what differs per machine and <code>VALID_TEST_DOMAINS</code> in <code>.env</code> <a href="https://github.com/sitespeedio/onlinetest/pull/357">#357</a>.<br>
+- A location can have its own settings in <code>locations</code>: the domains that the web GUI can test there, the size of its queue, and a supporter with a name, a link, a logo and a text. The start page shows the supporter when a user chooses the location, and so does the page of a running test. Use it for example when a company pays for a server, so that its location can test more sites. A location without settings uses the settings of the server <a href="https://github.com/sitespeedio/onlinetest/pull/356">#356</a>.<br>
+- Each testrunner sends its version, its sitespeed.io image and when the image was built, and the server publishes them with its own version (<code>onlinetest_info</code>, <code>testrunner_info</code>, <code>testrunner_sitespeedio_image_created_seconds</code>). A tag like <code>main</code> gets a new image each night under the same name, so before nothing showed whether a new image came when failures or test times changed. The dashboard draws a line on every graph when the server restarts and when a testrunner gets a new image, and shows the current versions <a href="https://github.com/sitespeedio/onlinetest/pull/354">#354</a>.<br>
+- The dashboard starts with a <em>From the outside</em> section: if each site answers over HTTPS, how fast, and how many days are left on its certificate. The metrics of the server cannot show problems with nginx, DNS or the certificate. It needs the Prometheus blackbox exporter, see the README <a href="https://github.com/sitespeedio/onlinetest/pull/355">#355</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The testrunner measured the free space of the temporary folder, which is in memory on Ubuntu 26.04 (tmpfs), so the dashboard showed 100 % free and the low-disk alert could never fire. It now measures the disk of the machine, in Docker the disk with the images and containers. Update the testrunners <a href="https://github.com/sitespeedio/onlinetest/pull/350">#350</a>.<br>
+- The event loop lag was measured with 10 ms precision, so it never showed less than about 10 ms. It now has 1 ms precision <a href="https://github.com/sitespeedio/onlinetest/pull/351">#351</a>.<br>
+- The <em>Failed tests</em> panel in the dashboard could show up to 100000 %; it now goes from 0 to 100 % <a href="https://github.com/sitespeedio/onlinetest/pull/352">#352</a>.<br>
+- The error page told screen readers &quot;Test failed&quot; also when no test ran, for example for a domain the server cannot test <a href="https://github.com/sitespeedio/onlinetest/pull/358">#358</a>.<br>
 <br>
 <strong>Changed</strong><br>
-- Use sitespeed.io 43 <a href="https://github.com/sitespeedio/onlinetest/pull/302">#302</a>.<br>
-- The Scripting tab shows also when scripting is off, and explains how to turn it on <a href="https://github.com/sitespeedio/onlinetest/pull/308">#308</a>.<br>
-- Every container keeps at most three log files of 10 MB, so the logs no longer fill the disk <a href="https://github.com/sitespeedio/onlinetest/pull/297">#297</a>.<br>
-- The lockfiles are <code>package-lock.json</code>, so the Docker builds also work with npm 12 <a href="https://github.com/sitespeedio/onlinetest/pull/299">#299</a>.<br>
+- The dashboard shows the median and the 90th percentile of the time in the queue, the test duration, the HTTP response time and the database query time, instead of averages. <code>test_queue_wait_seconds</code> and <code>test_duration_seconds</code> are now summaries with the exact median, 90th and 99th percentile of the tests in the last hour, because a percentile from histogram buckets is only a guess with few tests. <code>test_queue_wait_seconds</code> only has the <code>location</code> label now. The HTTP and database histograms have more buckets <a href="https://github.com/sitespeedio/onlinetest/pull/353">#353</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
         <item>
-            <title><![CDATA[onlinetest 6.2.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.2.0</guid>
-            <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Changed</strong><br>
-- The server and testrunner Docker images now use Node.js 26 <a href="https://github.com/sitespeedio/onlinetest/pull/295">#295</a>.<br>
+            <title><![CDATA[onlinetest 7.9.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.9.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.9.0</guid>
+            <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Each testrunner sends the CPU use, disk wait, CPU steal, load, memory and free disk space of its machine with its heartbeat, and the server publishes them in <code>/metrics</code> per testrunner. The tests run on the testrunner machines, and a busy machine makes tests slower and their metrics less stable, but before you could only see the server. You need no agent and no open port on the testrunner machines. The Grafana dashboard has a section for the machines. Update the server and the testrunners; an older testrunner sends no machine numbers <a href="https://github.com/sitespeedio/onlinetest/pull/349">#349</a>.<br>
+- <code>LOCATION_HOSTNAME</code> in the <code>.env</code> of a testrunner sets its name in the admin page and the metrics, for example <code>helsinki-1</code>. A testrunner in Docker used the container ID, which changes on each update. Setting <code>location.hostname</code> in the testrunner configuration file did not work before, because the configuration check did not allow it <a href="https://github.com/sitespeedio/onlinetest/pull/349">#349</a>.<br>
+- The server measures how long each test waits in the queue and how long it runs, per location and browser (<code>test_queue_wait_seconds</code>, <code>test_duration_seconds</code>). The time in the queue is what a visitor feels and shows when a location needs another testrunner; the duration shows when a testrunner or its machine gets slower. The dashboard shows both <a href="https://github.com/sitespeedio/onlinetest/pull/348">#348</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
         <item>
-            <title><![CDATA[onlinetest 6.1.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.1.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.1.0</guid>
-            <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[onlinetest 7.8.1]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.8.1</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.8.1</guid>
+            <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Fixed</strong><br>
-- The compare page no longer allows inline scripts. It now uses the same Content Security Policy as the rest of the web GUI, which closes the exception from <a href="https://github.com/sitespeedio/onlinetest/pull/284">#284</a> <a href="https://github.com/sitespeedio/onlinetest/pull/294">#294</a>.<br>
-- In compare, every run after the first lost its connect and SSL bars in the waterfall, and some filmstrip frames showed as broken images <a href="https://github.com/sitespeedio/onlinetest/pull/294">#294</a>.<br>
-- Opening compare with one test now compares its runs, instead of showing the start page with the URL filled in <a href="https://github.com/sitespeedio/onlinetest/pull/294">#294</a>.<br>
-- Browsers got new JavaScript and CSS only when the server version changed. A build with changed files and the same version, like a branch under test or a patched install, kept serving cached old files, and the new pages ran against old JavaScript. The cache buster is now a hash of the JavaScript and CSS content <a href="https://github.com/sitespeedio/onlinetest/pull/292">#292</a>.<br>
+- The HTTP metrics labelled a route without the path of its router, so the start page, the search page and the admin page were all <code>/</code>, and a result was <code>/:id</code>. Routes now have their full path, for example <code>/search/</code> and <code>/result/:id</code>. The Docker healthcheck loads the start page every 5 seconds and was counted as traffic, so on a server with few visitors the HTTP graphs showed almost only the healthcheck. The healthcheck now sends a header, and the server does not count those requests <a href="https://github.com/sitespeedio/onlinetest/pull/346">#346</a>.<br>
+- The database metrics named each query by the first three words of the SQL, so every SELECT was <code>SELECT * FROM</code>. Each query now has the name of the function that runs it, for example <code>getTest</code> or <code>saveTest</code>. The dashboard shows the average time of each query, which is exact also with few queries, and how many times each query ran in the last hour <a href="https://github.com/sitespeedio/onlinetest/pull/347">#347</a>.<br>
+- The tests per hour panels in the dashboard scaled the rate over a minute or two up to an hour, so a server with 4 tests in an hour showed peaks of 80. The panels now count the tests in the last hour <a href="https://github.com/sitespeedio/onlinetest/pull/345">#345</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.8.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.8.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.8.0</guid>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- A Grafana dashboard for the Prometheus metrics of the server, in <code>grafana/onlinetest.json</code>: the testrunners per location, the waiting and running tests, the added, completed and failed tests, and the health of the server. The README tells how to let Prometheus read <code>/metrics</code> and what to alert on. Everyone who can open the server can read <code>/metrics</code>, so block it in your proxy on a public server <a href="https://github.com/sitespeedio/onlinetest/pull/344">#344</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The server stopped 10 seconds late on each update, so the site was down that much longer. Node.js ran as PID 1 in the container, which ignores SIGTERM, and Docker waited before it killed it. The server container now has an init process, and the server stops at once <a href="https://github.com/sitespeedio/onlinetest/pull/342">#342</a>.<br>
+- A test that was running when the testrunner restarted failed instead of running again. Bull gave the test to the new testrunner, but the container of the first try still had the same name, so Docker did not start the test (exit code 125). The testrunner now removes a leftover container with the same name first. The failure reason also showed Docker&#39;s &quot;Run &#39;docker run --help&#39;&quot; line instead of the error; it now shows the error <a href="https://github.com/sitespeedio/onlinetest/pull/343">#343</a>.<br>
+- <code>test_runners_connected</code> was 1 for a location with any number of testrunners, and disappeared when the last one stopped. It now counts the testrunners per location and shows 0 when none is left, so you can alert on it. The test counters start at 0 when a testrunner registers, so that Prometheus also counts the first test after a restart <a href="https://github.com/sitespeedio/onlinetest/pull/344">#344</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.7.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.7.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.7.0</guid>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- <code>allowLabelEdit: false</code> (<code>ALLOWLABELEDIT=false</code>) stops users from changing the label of a test on the search page. Everyone could change the label of every test that was added in the web GUI, and everyone sees the labels, so on a public server a stranger could write anything over other people&#39;s tests. Users can still give a label to a new test and to a rerun. The default is unchanged <a href="https://github.com/sitespeedio/onlinetest/pull/337">#337</a>.<br>
+- <code>html.urlPlaceholder</code> (<code>HTML_URLPLACEHOLDER</code>) sets the placeholder of the URL field on the start page, for example a URL that the server can test. Without it, the field shows the regex in <code>validTestDomains</code> as before <a href="https://github.com/sitespeedio/onlinetest/pull/336">#336</a>.<br>
+- <code>html.ogImage</code> (<code>HTML_OGIMAGE</code>) adds an image to the link preview in chat and on social media. Use an absolute URL: the server does not know its public address behind a proxy <a href="https://github.com/sitespeedio/onlinetest/pull/341">#341</a>.<br>
+- The server answers <code>/robots.txt</code> and keeps search engines away from the search page, the results, the admin page and the API. Before, they could index tests that the server removes after some days <a href="https://github.com/sitespeedio/onlinetest/pull/339">#339</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The running page linked to five icons that do not exist, so the tab of a running test had no icon. It now uses the same icons as the other pages, also when you set your own. <code>/favicon.ico</code> was a 404 and now redirects to the icon <a href="https://github.com/sitespeedio/onlinetest/pull/340">#340</a>.<br>
 <br>
 <strong>Changed</strong><br>
-- Updated the vendored compare app. When both tests have several runs of the same URL, compare uses all runs and marks a change only when a Mann-Whitney U test says it is significant and it is 2% or more. Video, filmstrip, visual progress and waterfall follow one timeline, unchanged metrics are folded, and you can draw on the waterfall and save it as an image <a href="https://github.com/sitespeedio/onlinetest/pull/294">#294</a>.<br>
+- When a user tries a URL that the server cannot test, the error now says &quot;This server can&#39;t test example.com.&quot; and shows the start page intro under it, so the user sees why and what to do instead. Before, it showed the regex in <code>validTestDomains</code>, also in the page title. The new text is in all languages <a href="https://github.com/sitespeedio/onlinetest/pull/336">#336</a>.<br>
+- The Command line and Scripting tabs, when they are turned off, now tell the user what the feature does and that it works when you run your own server, with a link to the documentation. Before, they told every visitor which setting in <code>server.yaml</code> turns them on. The CrUX choice no longer says that it needs a key in the sitespeed.io configuration. Only the English texts changed <a href="https://github.com/sitespeedio/onlinetest/pull/338">#338</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
         <item>
-            <title><![CDATA[onlinetest 6.0.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.0.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#6.0.0</guid>
-            <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[onlinetest 7.6.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.6.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.6.0</guid>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- The server removes old test data from PostgreSQL once a day. Every test stored its HAR and browsertime result in the database forever, so the database grew without limit, while the result files in SeaweedFS already expire after 30 days. <code>retention.days</code> sets how many days to keep (0 keeps everything) and <code>retention.remove</code> is <code>test</code> (the default) to remove the whole test or <code>data</code> to keep the test in search and clear only the HAR and the browsertime result. The server removes data in small batches and never removes a test that waits or runs <a href="https://github.com/sitespeedio/onlinetest/pull/289">#289</a>.<br>
-- <code>disableScripting</code> has a new value <code>gui</code>, which is the default: scripting tests are off in the web GUI and on through the API. <code>true</code> turns them off everywhere and <code>false</code> turns them on everywhere. The server checks the setting for every test that it gets, so a request sent outside the web form cannot get around it. A value of <code>false</code> in <code>.env</code> now overrides the default in <code>server.yaml</code> <a href="https://github.com/sitespeedio/onlinetest/pull/286">#286</a>.<br>
-- The production docs show how to back up and restore PostgreSQL, and how to upgrade to a new major version, with the steps for 6.0.<br>
+- You can set each setting in <code>server.yaml</code> in <code>.env</code>. Write the path of the key in upper case, with <code>_</code> between the parts, for example <code>HTML_USELIGHTHOUSE=true</code> for <code>html.useLighthouse: true</code>. Before, a setting with an upper case letter in its name could not come from <code>.env</code>, so a Docker install had to mount its own copy of <code>server.yaml</code> to turn on, for example, Lighthouse <a href="https://github.com/sitespeedio/onlinetest/pull/332">#332</a>.<br>
+- The title of the page you see while a test runs now shows the host and the step: <code>Queued #4</code>, <code>Starting</code>, <code>3/5</code> for the iterations and <code>Report</code>. People keep that page open in a background tab, and before, the tab showed only the URL. <code>/api/status</code> now also returns <code>placeInQueue</code> as a number when the test waits in the queue <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- New installs got version 3.8.0 of the server and testrunner, from May 2026, without the security fixes in 4.x and 5.0, because <code>.env.example</code> and the README still pointed at version 3. They now point at the current major version, and the release script keeps them up to date <a href="https://github.com/sitespeedio/onlinetest/pull/290">#290</a>.<br>
-- <code>deploy/update.sh</code> did not give <code>.env</code> to Docker Compose. Newer Docker Compose versions only read <code>.env</code> next to the compose file, so the image tags were empty and the update stopped with <code>invalid reference format</code>.<br>
-- Pages that do not exist are answered with 404 instead of 400 <a href="https://github.com/sitespeedio/onlinetest/pull/287">#287</a>.<br>
-- The server closes its Redis connection after it publishes a message, instead of keeping a new connection open for each message <a href="https://github.com/sitespeedio/onlinetest/pull/288">#288</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 5.0.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#5.0.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#5.0.0</guid>
-            <pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- New <code>disableScripting</code> setting (or <code>DISABLESCRIPTING=true</code> in <code>.env</code>) that turns off scripting tests. A scripting test runs Node.js code where sitespeed.io runs, so on a public instance anyone who can add a test can run code there. With the setting on, the server rejects scripting tests from the web form, the API and reruns, and the form does not show the scripting tab. It is off by default <a href="https://github.com/sitespeedio/onlinetest/pull/282">#282</a>.<br>
+- The admin page and the error page had an empty title. The admin page asked for texts that do not exist <a href="https://github.com/sitespeedio/onlinetest/pull/334">#334</a>. The error page now uses the error message as its title <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
+- A test that failed while its tab was in the background showed the same ✓ in the tab title as a test that passed. It now shows ✗ Failed <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
 <br>
-<strong>Fixed</strong><br>
-- Result storage uses <a href="https://github.com/seaweedfs/seaweedfs">SeaweedFS</a> instead of MinIO. The MinIO community edition is archived, gets no security patches and its images are not on Docker Hub or quay.io anymore, so a new install could not start <a href="https://github.com/sitespeedio/onlinetest/issues/215">#215</a>. SeaweedFS is Apache-2 licensed and does what MinIO did for us: S3 uploads from the testrunner, public read access to results and a 30 day expiry. The S3 API is still on port 9000, the <code>MINIO_USER</code>/<code>MINIO_PASSWORD</code> variables are the same and result URLs do not change. MinIO compressed html/css/js on disk; SeaweedFS does not, so results use more disk <a href="https://github.com/sitespeedio/onlinetest/pull/270">#270</a>.<br>
-- The storage container restarts automatically (<code>restart: always</code>) like Redis and PostgreSQL, so result links work again after a host reboot <a href="https://github.com/sitespeedio/onlinetest/pull/270">#270</a>.<br>
-- The API did not need a key by default, so anyone who could reach the server could add tests and choose the Docker image and the sitespeed.io configuration, including options that the web GUI blocks. The API now only accepts tests when a key is set <a href="https://github.com/sitespeedio/onlinetest/pull/278">#278</a>.<br>
-- The scripting test name was used as-is in the file path on the testrunner. A name with <code>../</code> or an absolute path could write the script outside the job folder, and the public form could do this without a key. Only the base name is used now <a href="https://github.com/sitespeedio/onlinetest/pull/276">#276</a>.<br>
-- The page shown while a test waits or runs added the test name and the job logs as HTML. A scripting test could use them to run JavaScript for everyone who opened its link. They are now added as text <a href="https://github.com/sitespeedio/onlinetest/pull/279">#279</a>.<br>
-- The server sent the browser to the result URL from the test&#39;s result file without a check. A test can change that file, so it could make the running page open a <code>javascript:</code> URL. Only http and https result URLs are followed now <a href="https://github.com/sitespeedio/onlinetest/pull/280">#280</a>.<br>
-- All JavaScript in the web GUI loads from <code>/js</code>, so the Content Security Policy no longer allows inline scripts or inline event handlers, and HTML injection cannot run JavaScript. The vendored compare app keeps the old policy on <code>/compare/</code> until the compare project removes its inline code <a href="https://github.com/sitespeedio/onlinetest/pull/284">#284</a>.<br>
-- Results are served from the same origin as onlinetest, and a scripting test can put its own HTML and JavaScript in its result. Caddy now sends a <code>Content-Security-Policy: sandbox</code> header with all results, so each result page gets its own origin and cannot act on the onlinetest site. The sitespeed.io report works the same in the sandbox <a href="https://github.com/sitespeedio/onlinetest/pull/283">#283</a>.<br>
-- Updated Express to 5.3.0 and the other server and testrunner dependencies to their latest minor and patch versions. This fixes the known advisories in <code>proxy-addr</code>, <code>path-to-regexp</code>, <code>body-parser</code> and <code>qs</code> <a href="https://github.com/sitespeedio/onlinetest/pull/277">#277</a>, <a href="https://github.com/sitespeedio/onlinetest/pull/281">#281</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 4.0.2]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#4.0.2</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#4.0.2</guid>
-            <pubDate>Wed, 16 Sep 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Fixed</strong><br>
-- Pull the MinIO images from <code>quay.io</code> instead of Docker Hub. MinIO removed its images from Docker Hub after archiving the community edition, so a fresh <code>docker compose up</code> could no longer start result storage. The quay.io mirror still serves the same pinned releases, and no <code>.env</code> changes are needed. This keeps 4.x deployable until result storage moves to SeaweedFS <a href="https://github.com/sitespeedio/onlinetest/pull/270">#270</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 4.0.1]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#4.0.1</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#4.0.1</guid>
-            <pubDate>Fri, 22 May 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Fixed</strong><br>
-- Compare page now renders screenshots, the filmstrip and the run video when the HAR points at a different sitespeed.io result server (e.g. wikiperformance comparing HARs that live on wikimedia.sitespeed.io). The helmet CSP only allowed <code>&#39;self&#39;</code> for images and — via the inherited <code>default-src</code> — for video, so the cross-origin URLs the HAR carries in <code>_meta.screenshot</code> / <code>_meta.filmstrip[].file</code> / <code>_meta.video</code> were blocked and the slots came up empty. <code>img-src</code> now also allows any <code>https:</code> origin and a new <code>media-src</code> does the same for video <a href="https://github.com/sitespeedio/onlinetest/pull/269">#269</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 4.0.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#4.0.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#4.0.0</guid>
-            <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- New <code>failed_reason TEXT</code> and <code>finished_date TIMESTAMP</code> columns on <code>sitespeed_io_test_runs</code>. <code>failed_reason</code> is populated from three paths the DB previously knew nothing about: Bull&#39;s <code>global:failed</code> event (the testrunner threw), the queue-down submit path in <code>add-test.js</code> (Redis unreachable when the test was queued), and the result-queue path when sitespeed.io itself exits non-zero (testrunner now sends <code>Test runner exited with code N: &lt;last line of stderr&gt;</code>, capped at 500 chars). <code>finished_date</code> is stamped on every terminal transition, so end-to-end duration can be derived as <code>finished_date - added_date</code> and run duration as <code>finished_date - run_date</code> (which is the browsertime <em>start</em> timestamp, not finish) <a href="https://github.com/sitespeedio/onlinetest/pull/264">#264</a>.<br>
-- <code>server/database/migrations/</code> directory establishes the convention for schema changes against existing deployments — <code>setup.sql</code> only runs on a fresh Postgres data dir, so live databases need ALTERs applied separately. Each migration ships with a <code>.sh</code> helper (<code>check</code> / <code>backup</code> / <code>dry-run</code> / <code>apply</code> / <code>verify</code> / <code>rollback</code>) that runs <code>psql</code> inside the compose Postgres container, plus a README documenting the manual path. Existing deployments must run <code>001-add-failure-fields.sh apply</code> before rolling the server forward <a href="https://github.com/sitespeedio/onlinetest/pull/264">#264</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 3.8.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.8.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#3.8.0</guid>
-            <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Default sitespeed.io Docker image bumped from 40 to 41 in <code>.env.example</code>. The README &quot;Update sitespeed.io version&quot; snippets now reference 41 / 42 as the current and next-major tags.<br>
-- Vendored compare bundle rolled to pagexray 5.0.0 (HTTP/3 detection, case-insensitive <code>Cache-Control</code> directives, <code>missingCompression</code> over-count fix). The bundle shrinks from ~28 KB to ~17 KB thanks to pagexray&#39;s switch from uglify-es to terser <a href="https://github.com/sitespeedio/onlinetest/pull/262">#262</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- <code>/admin</code> &quot;failed&quot; pill is now a real health signal: it counts failed test runs in the last 24 h from Postgres instead of Bull&#39;s <code>getJobCounts()</code>, which was capped by <code>removeOnFail</code> and only decayed on a successful retry — so the pill accumulated weeks of stale failures and shouted &quot;13 failed&quot; next to activity cards that correctly showed 0 in 24 h <a href="https://github.com/sitespeedio/onlinetest/pull/261">#261</a>.<br>
-- Compare cookie list no longer renders domains like <code>.example.com\nUIDR=...</code> when a HAR concatenates multiple <code>Set-Cookie</code> response headers into one newline-joined value — the next cookie&#39;s name was leaking into the previous cookie&#39;s <code>Domain=</code> attribute. Picked up via the pagexray bump <a href="https://github.com/sitespeedio/onlinetest/pull/262">#262</a>.<br>
+<strong>Changed</strong><br>
+- The start page has a shorter title and description that say what a test measures, and every page has Open Graph tags, so a link in chat or on social media gets a preview. The old title did not name sitespeed.io and was cut off in search results. The new texts are in English only: the other languages keep their translations <a href="https://github.com/sitespeedio/onlinetest/pull/334">#334</a>.<br>
+- The search, 404 and 500 pages say in their title that they belong to sitespeed.io <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
