@@ -168,12 +168,14 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
       - const frameRun = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
       - const frameBefore = top && top.start !== undefined ? frames.filter(frame => frame.time * 1000 < top.start).at(-1) : undefined
       - const frameAfter = top && top.end !== undefined ? frames.find(frame => frame.time * 1000 > top.end + 50) : undefined
-      - const boxed = topElements.filter(element => element.previous && element.current && element.score >= 0.01).slice(0, 5)
+      //- The likely cause is number 1, so the list reads from cause to effect
+      - const boxable = topElements.filter(element => element.previous && element.current && element.score >= 0.01)
+      - const boxed = (topCause ? [topCause.element, ...boxable.filter(element => element !== topCause.element)] : boxable).slice(0, 5)
       - const percent = (value, total) => Math.max(0, Math.min(100, value / total * 100)).toFixed(2)
       - const boxStyle = rect => `left: ${percent(rect.x, viewport[0])}%; top: ${percent(rect.y, viewport[1])}%; width: ${percent(Math.min(rect.x + rect.width, viewport[0]) - Math.max(rect.x, 0), viewport[0])}%; height: ${percent(Math.min(rect.y + rect.height, viewport[1]) - Math.max(rect.y, 0), viewport[1])}%`
       if viewport && viewport[0] > 0 && viewport[1] > 0 && frameBefore && frameAfter && boxed.length > 0
         h4.cls-section-heading Where the worst burst happened
-        p.cls-section-help Frames from the video. The dashed boxes show where the elements were before the burst, the solid boxes where they were after it.
+        p.cls-section-help Frames from the video. The dashed boxes show where the elements were before the burst, the solid boxes where they were after it. The numbers match the list below the frames.
         .cls-frames
           each frame, frameIndex in [frameBefore, frameAfter]
             - const isBefore = frameIndex === 0
@@ -181,15 +183,34 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
             figure.cls-frame
               .cls-frame-image
                 img(src=frameSrc, alt=isBefore ? 'The page before the burst' : 'The page after the burst', loading='lazy')
-                each element in boxed
-                  span.cls-frame-box(class=isBefore ? 'cls-frame-box--before' : 'cls-frame-box--after', style=boxStyle(isBefore ? element.previous : element.current))
-                    span.cls-frame-box-label= elementLabel(element)
+                //- A number and not the name: names on boxes that share a
+                //- corner covered each other, and a small box cut its name.
+                //- A number on the same corner as an earlier number moves
+                //- to the left of it.
+                - const corners = []
+                each element, elementIndex in boxed
+                  - const rect = isBefore ? element.previous : element.current
+                  if rect.width > 0 && rect.height > 0
+                    - const corner = { right: (rect.x + rect.width) / viewport[0] * 100, top: rect.y / viewport[1] * 100 }
+                    - const sameCorner = corners.filter(other => Math.abs(other.right - corner.right) < 3 && Math.abs(other.top - corner.top) < 4).length
+                    - corners.push(corner)
+                    span.cls-frame-box(class=isBefore ? 'cls-frame-box--before' : 'cls-frame-box--after', style=boxStyle(rect))
+                      span.cls-frame-box-label(style=`right: ${sameCorner * 1.8}em`)= elementIndex + 1
               //- The frame before can be from long before the burst, when
               //- nothing changed in between, so name the burst time
               if isBefore
                 figcaption Just before the burst, at #{h.time.ms(Math.round(top.start))}
               else
                 figcaption After the burst, at #{h.time.ms(Math.round(frame.time * 1000))}
+        ol.cls-frame-legend
+          each element, elementIndex in boxed
+            - const isCause = topCause && topCause.element === element
+            - const causeText = isCause ? (topCause.isHeight ? `changed from ${element.previous.height} to ${element.current.height} px high` : `changed from ${element.previous.width} to ${element.current.width} px wide`) : undefined
+            - const moved = moveText({ x: element.current.x - element.previous.x, y: element.current.y - element.previous.y })
+            li
+              span.cls-frame-legend-number= elementIndex + 1
+              code= elementLabel(element)
+              |  #{causeText ? causeText + ', the likely cause' : (moved ? 'moved ' + moved : 'moved')}
       //- Only list bursts of 0.01 and up: that is the threshold the
       //- screenshot uses to highlight a moved element (the note below the
       //- image), so the list and the highlighted screenshot show the same

@@ -1197,18 +1197,49 @@ $lcp--render-delay: #7c3aed;
   border-style: dashed;
 }
 
-// In the top right corner, where it covers less of the text
+// In the top right corner, where it covers less of the text. The number
+// can go outside a small box, so it is always readable, and it is above
+// the lines of all boxes.
 .cls-frame-box-label {
   position: absolute;
   top: 0;
   right: 0;
-  max-width: 100%;
-  padding: 1px 4px;
-  overflow: hidden;
+  z-index: 1;
+  min-width: 1.4em;
+  padding: 0 3px;
   font-size: 0.7rem;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  background: $color--error;
+}
+
+// The list that names the numbered boxes
+.cls-frame-legend {
+  margin: -8px 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+
+  li {
+    margin: 0 0 4px;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.cls-frame-legend-number {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 6px;
+  padding: 0 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
   color: #fff;
   background: $color--error;
 }
