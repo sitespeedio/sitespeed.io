@@ -1,6 +1,10 @@
+# Permissions-Policy: the site uses none of these features. The GitHub
+# Action example tests this site with a Coach privacy budget of 100, and
+# the Coach checks that this header is there.
 /*
 	X-Content-Type-Options: nosniff
 	Referrer-Policy: no-referrer
+	Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 	Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
 	Cross-Origin-Opener-Policy: same-origin
 	Cross-Origin-Embedder-Policy: require-corp
