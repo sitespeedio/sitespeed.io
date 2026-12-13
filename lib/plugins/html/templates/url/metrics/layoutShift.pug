@@ -140,6 +140,11 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
       - const topWhat = top ? (top.shifts.length === 1 ? 'One shift' : (top.start === undefined ? `${top.shifts.length} shifts` : `${top.shifts.length} shifts in ${h.time.ms(Math.round(top.end - top.start))}`)) : ''
       - const topVerb = top && top.shifts.length === 1 ? 'gives' : 'give'
       - const topAt = top && top.start !== undefined ? ` at ${h.time.ms(Math.round(top.start))}` : ''
+      //- browsertime reads the shifts seconds after it stops the video, so a
+      //- banner that comes late (Wikipedia's donation banner at 15 s on a
+      //- slow phone) is in the CLS but not in the video or the filmstrip.
+      - const clsLastVisualChange = visualMetrics ? visualMetrics.LastVisualChange : undefined
+      - const clsAfterVideo = top && top.start !== undefined && clsLastVisualChange > 0 && top.start > clsLastVisualChange
       if top
         .cls-verdict(class=clsLabel === 'ok' ? 'cls-verdict--ok' : 'cls-verdict--warning')
           span.cls-verdict-dot
@@ -159,6 +164,8 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
               |  #{elementLabel(topElements[0])} moved. Reserve space for whatever renders into that spot, a fixed height or an aspect-ratio box, so later content stops pushing the page around.
             else
               |  Reserve space for anything that loads in late (banners, images, embeds, web fonts) so it drops into a box that already exists.
+        if clsAfterVideo
+          p.cls-after-video This shift came at #{h.time.ms(Math.round(top.start))}, after the screen stopped changing in the video (#{h.time.ms(clsLastVisualChange)}), so the video and the filmstrip do not show it. The screenshot below is taken later and shows the page after the shift.
       //- Show the worst burst on the video frames just before and just after
       //- it. The screenshot is taken at the end of the test, these frames
       //- show the page when it moved. The filmstrip frames have the size of
