@@ -121,6 +121,15 @@
         span.vm-stat-sub screen stops changing · #{vmFmt(visualMetrics.VisualReadiness)} after first
       else
         span.vm-stat-sub screen stops changing
+    //- Only when it is earlier than Last Visual Change: then a small change,
+    //- like a blinking cursor or a pulsing dot, set Last Visual Change
+    if visualMetrics.LastLargeVisualChange && visualMetrics.LastLargeVisualChange < visualMetrics.LastVisualChange
+      .vm-stat
+        span.vm-stat-label
+          span.vm-dot.vm-dot--purple
+          a(href=baseHelpURL + 'LastLargeVisualChange') Last Large Visual Change
+        span.vm-stat-value #{vmFmt(visualMetrics.LastLargeVisualChange)}
+        span.vm-stat-sub last change of 1 % or more · #{vmFmt(visualMetrics.LastVisualChange - visualMetrics.LastLargeVisualChange)} before Last Visual Change
 
   - const vmSmallLast = h.smallLastVisualChange(visualMetrics)
   if vmSmallLast

@@ -68,7 +68,7 @@ if browsertime
   //- the list is treated as a user-defined visual element and joins the
   //- content milestones group. Keep `LargestContentfulPaint` in here: when
   //- it was missing the metric rendered twice, raw key + friendly label.
-  - const defaultVisualMetrics = ['SpeedIndex','FirstVisualChange','LastVisualChange','VisualProgress', 'PerceptualSpeedIndexProgress', 'ContentfulSpeedIndexProgress', 'videoRecordingStart', 'PerceptualSpeedIndex', 'ContentfulSpeedIndex', 'LastMeaningfulPaint', 'LargestImage', 'Heading', 'LargestContentfulPaint', 'VisualReadiness','VisualComplete85', 'VisualComplete95','VisualComplete99'];
+  - const defaultVisualMetrics = ['SpeedIndex','FirstVisualChange','LastVisualChange','LastLargeVisualChange','VisualProgress', 'PerceptualSpeedIndexProgress', 'ContentfulSpeedIndexProgress', 'videoRecordingStart', 'PerceptualSpeedIndex', 'ContentfulSpeedIndex', 'LastMeaningfulPaint', 'LargestImage', 'Heading', 'LargestContentfulPaint', 'VisualReadiness','VisualComplete85', 'VisualComplete95','VisualComplete99'];
   if (options.browsertime.visualMetrics && visualMetrics)
     a#visualmetrics
     h3 Visual Metrics

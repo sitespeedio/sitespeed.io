@@ -43,6 +43,9 @@ When the page is visually complete to 99% (or more).
 The time when something last changes within the viewport.
 A very small change counts too, for example an icon that changes a few pixels long after the page looked done. Use [frame diffs](../video/#frame-diffs-and-the-visual-instability-heatmap) to see how large the last change was.
 
+### Last Large Visual Change
+The time of the last change that covered at least 1% of the viewport. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording. This metric shows when the page stopped changing in a way you notice. On a page without such changes it is the same as Last Visual Change. It needs browsertime 29.8.0 or later.
+
 ### Largest Image
 The time when the largest image within the viewport has finished painting at its final position on the screen.
 

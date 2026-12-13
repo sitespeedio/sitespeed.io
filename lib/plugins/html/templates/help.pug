@@ -151,6 +151,9 @@ block content
       h5(id='LastVisualChange') Last Visual Change
       p The time when something for the last time changes within the viewport. Calculated by analysing a video.
 
+      h5(id='LastLargeVisualChange') Last Large Visual Change
+      p The time of the last change that covered at least 1% of the viewport. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording; this metric shows when the page stopped changing in a way you notice. On a page without such changes it is the same as Last Visual Change. Calculated by analysing a video.
+
       h5(id='VisualReadiness') Visual Readiness
       p The time between the first and the last visual change within the viewport (Last Visual Change minus First Visual Change): how long the page keeps visually changing once rendering has started.
 
