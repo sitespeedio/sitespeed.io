@@ -15,7 +15,7 @@
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:site" content="@sitespeedio">
 	<meta name="twitter:creator" content="@sitespeedio">
-	<meta name="twitter:url" content="{{site.baseurl}}{{ page.url | replace:'index.html','' }}">
+	<meta name="twitter:url" content="{{site.url}}{{ page.url | replace:'index.html','' }}">
 	<meta name="twitter:title" content="{{ title | truncate:70 | escape }}">
 
 	{% if twitterdescription %}
@@ -28,9 +28,9 @@
 	<meta name="twitter:image" content="{{ image | escape }}">
 	{% endif %}
 
-	<meta property="og:image" content="{{site.baseurl}}/img/sitespeed.io-400x400.png">
+	<meta property="og:image" content="{{site.url}}/img/sitespeed.io-400x400.png">
 	<meta property="og:title" content="{{ title | escape }}">
-	<meta property="og:url" content="{{site.baseurl}}{{ page.url | replace:'index.html','' }}">
+	<meta property="og:url" content="{{site.url}}{{ page.url | replace:'index.html','' }}">
 	<meta property="og:site_name" content="Sitespeed.io - How speedy is your website">
 	<meta property="og:description" content="{{ description | truncate:200 | escape }}">
 
