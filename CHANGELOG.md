@@ -1,6 +1,14 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.2.0 - 2026-12-13
+
+### Added
+* Coach core 9.4.0 [#5095](https://github.com/sitespeedio/sitespeed.io/pull/5095). Three new best practice rules: a page that tells search engines to not index it (`noindex` in a robots meta tag or an `X-Robots-Tag` header), JSON-LD structured data that search engines and AI systems cannot use, and missing or relative Open Graph tags for the preview of a shared link. Firefox and Safari no longer get an error for Cumulative Layout Shift, a metric they cannot measure, so their best practice and overall Coach scores go up. The modern image formats advice now checks the format the server sent and not the file extension, so an image service that answers a `.jpg` URL with WebP or AVIF is no longer flagged. A Content-Security-Policy in a meta tag counts, and scaled SVG images are no longer flagged. See the [Coach changelog](https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md).
+
+### Fixed
+* The names on the boxes in the video frames of the Cumulative Layout Shift section could cover each other: on the Wikipedia Obama page the name of the donation banner, the element that caused the shift, showed as one letter under the name of the header. Each box now has a number, and a list below the frames names each element and tells if it changed size or how far it moved, with the likely cause as number 1 [#5093](https://github.com/sitespeedio/sitespeed.io/pull/5093).
+
 ## 44.1.0 - 2026-12-12
 
 ### Added
