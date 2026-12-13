@@ -400,6 +400,15 @@ $lcp--render-delay: #a78bfa;
   font-size: 0.95rem;
 }
 
+// The worst layout shift came after the last change in the video
+.cls-after-video {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid $color--warning;
+  background: $color--warning-bg;
+  font-size: 0.9rem;
+}
+
 .lcp-phases-heading,
 .lcp-section-heading {
   font-size: 0.95rem;

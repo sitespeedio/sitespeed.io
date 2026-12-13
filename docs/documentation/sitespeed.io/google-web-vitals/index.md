@@ -48,6 +48,8 @@ The *Cumulative Layout Shift* section on the *Metrics* tab groups the shifts in 
 
 When you record a video (the default in Docker), the section also shows the video frames just before and just after the worst burst. Dashed boxes show where the elements were before the burst and solid boxes where they were after it, so you see the page at the moment it moved, also the element that pushed the others. Each box has a number, and the list below the frames names each element and tells if it changed size or how far it moved. The likely cause is number 1.
 
+sitespeed.io reads the layout shifts a few seconds after it stops the video, and on a slow device it can be more. A shift in that time, for example a banner that shows late, counts in the CLS but is not in the video or the filmstrip, so there are no frames for it. The section then says that the shift came after the last change in the video. On the Wikipedia mobile page, a donation banner at 15 seconds gave a CLS of 0.56, while the video ended at 7.7 seconds.
+
 If the elements are still in the viewport after the page has finished loading, we also highlight them in a screenshot: a dashed box where each element was before it moved and a solid box where it was after. By default all elements that moved by 0.01 or more in total are highlighted. You can change that with `--browsertime.screenshotLSLimit`. That can help you if you have a lot of elements that shift. Say that you want to highlight only elements with a value higher than 0.1, then add `--browsertime.screenshotLSLimit 0.1` to your run settings.
 
 ![Layout Shift]({{site.baseurl}}/img/ls-result.png){:loading="lazy"}
