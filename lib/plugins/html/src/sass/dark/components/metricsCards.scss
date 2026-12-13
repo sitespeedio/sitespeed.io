@@ -400,7 +400,9 @@ $lcp--render-delay: #a78bfa;
   font-size: 0.95rem;
 }
 
-// The worst layout shift came after the last change in the video
+// Chrome's LCP or the worst layout shift came after the last change in the
+// video
+.lcp-after-video,
 .cls-after-video {
   margin: 8px 0 12px;
   padding: 8px 12px;
