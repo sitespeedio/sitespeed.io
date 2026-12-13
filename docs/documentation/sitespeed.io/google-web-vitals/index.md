@@ -38,6 +38,8 @@ The screenshot is generated after the page has finished loading. If the largest 
 
 If you have a hard time identifying the element in the screenshot, you can change the colour of the highlighting with `--browsertime.screenshotLCPColor blue`.
 
+Chrome keeps looking for a larger element until the user interacts with the page, also after sitespeed.io has stopped the video. A banner that shows seconds after the page looked done can then be the LCP element, while the video never shows it. When the LCP comes after the last visual change in the video, the LCP card says so, names the element, and also shows the largest paint that the video covers. On Wikipedia, a donation banner that shows after 10 seconds gave an LCP of 10.4 seconds, while the article was painted after 1.3 seconds. Real users who scroll before the banner shows do not get it as their LCP, because Chrome stops looking at the first input.
+
 
 In the [waterfall](/documentation/sitespeed.io/waterfall/), the dashed green line marks the largest contentful paint, so you can see which requests finished before it.
 ### Cumulative Layout Shift (CLS)
