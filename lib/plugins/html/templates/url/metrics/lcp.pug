@@ -25,6 +25,19 @@ if timings.largestContentfulPaint
       if (parentIndex === -1) return last;
       return parentIndex === parts.length - 2 ? parts[parentIndex] + ' > ' + last : parts[parentIndex] + ' … ' + last;
     }
+  //- Draw the LCP element on the last video frame instead of a separate
+  //- screenshot: the screenshot is taken seconds later, and a banner that
+  //- shows in between is in the screenshot but not in the video. The visual
+  //- elements are read when the video stops, so their place matches the last
+  //- frame. The frames have the size of the viewport, so the box is placed in
+  //- percent of the frame, like the layout shift frames.
+  - const lcpHeroes = browsertime && browsertime.pageinfo && browsertime.pageinfo.visualElements && Array.isArray(browsertime.pageinfo.visualElements.heroes) ? browsertime.pageinfo.visualElements.heroes : []
+  - const lcpHero = lcpHeroes.find(hero => hero.name === 'LargestContentfulPaint' && hero.width > 0 && hero.height > 0)
+  - const lcpViewport = browsertime && browsertime.browser && browsertime.browser.windowSize ? browsertime.browser.windowSize.split('x').map(Number) : undefined
+  - const lcpLastFrame = Array.isArray(filmstrip) ? filmstrip.at(-1) : undefined
+  - const lcpFrameRun = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
+  - const lcpPercent = (value, total) => Math.max(0, Math.min(100, value / total * 100)).toFixed(2)
+  - const lcpFrameBox = lcpHero && lcpLastFrame && lcpViewport && lcpViewport[0] > 0 && lcpViewport[1] > 0 ? `left: ${lcpPercent(lcpHero.x, lcpViewport[0])}%; top: ${lcpPercent(lcpHero.y, lcpViewport[1])}%; width: ${lcpPercent(Math.min(lcpHero.x + lcpHero.width, lcpViewport[0]) - Math.max(lcpHero.x, 0), lcpViewport[0])}%; height: ${lcpPercent(Math.min(lcpHero.y + lcpHero.height, lcpViewport[1]) - Math.max(lcpHero.y, 0), lcpViewport[1])}%` : undefined
   a#largestContentfulPaint
   h3 Largest Contentful Paint
   p When the page main content is rendered, collected via the Largest Contentful Paint API. Read more about&nbsp;
@@ -97,11 +110,22 @@ if timings.largestContentfulPaint
             code= lcp.domPath
 
       .one-half.column
-        - const screenshotNo = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
-        - const screenshotName = 'data/screenshots/' + screenshotNo + '/largestContentfulPaint.' + screenShotType
-        a(href=screenshotName)
-          img.screenshot.lcp-screenshot(src=screenshotName, alt='LCP')
-        p.small The LCP element is highlighted in the screenshot. If nothing is highlighted the element was removed before the screenshot or the LCP API couldn't find it.
+        if lcpFrameBox
+          - const lcpFrameSrc = `data/filmstrip/${lcpFrameRun}/${lcpLastFrame.file}`
+          figure.cls-frame
+            .cls-frame-image
+              img(src=lcpFrameSrc, alt='The last frame of the video with the LCP element marked', loading='lazy')
+              span.cls-frame-box.cls-frame-box--after(style=lcpFrameBox)
+            if lcpAfterVideo
+              figcaption The box marks the largest paint in the video, in the last frame (#{h.time.ms(Math.round(lcpLastFrame.time * 1000))}). Chrome's later LCP element is not in the video.
+            else
+              figcaption The box marks the LCP element in the last frame of the video (#{h.time.ms(Math.round(lcpLastFrame.time * 1000))}).
+        else
+          - const screenshotNo = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
+          - const screenshotName = 'data/screenshots/' + screenshotNo + '/largestContentfulPaint.' + screenShotType
+          a(href=screenshotName)
+            img.screenshot.lcp-screenshot(src=screenshotName, alt='LCP')
+          p.small The LCP element is highlighted in the screenshot. If nothing is highlighted the element was removed before the screenshot or the LCP API couldn't find it.
         if lcp.url
           p.small The Largest Contentful Paint API matched this image:
           a(href=lcp.url)

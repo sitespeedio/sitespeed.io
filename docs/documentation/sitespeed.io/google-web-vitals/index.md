@@ -29,12 +29,12 @@ To collect the metric first contentful paint we use the [Paint Timing API](https
 
 ### Largest Contentful Paint (LCP)
 
-Go to the metrics tab and scroll down to the Largest Contentful Paint metrics and you will see a screenshot where the largest element is highlighted in red.
+Go to the metrics tab and scroll down to the Largest Contentful Paint metrics. When you record a video (the default in Docker), you see the last frame of the video with a box around the LCP element. Without a video, you see a screenshot where the largest element is highlighted in red.
 
 ![Largest contentful paint]({{site.baseurl}}/img/lcp-result.png){:loading="lazy"}
 {: .img-thumbnail}
 
-The screenshot is generated after the page has finished loading. If the largest contentful element has been removed from the screen by that time, you will not see any highlight in the screenshot. You can instead use the information in the table to the left to identify the element.
+The frame comes from the video, so it shows the page as the video does. The screenshot is taken a moment after the video, so a banner that shows in between can be in the screenshot but not in the video. The screenshot is generated after the page has finished loading. If the largest contentful element has been removed from the screen by that time, you will not see any highlight in the screenshot. You can instead use the information in the table to the left to identify the element.
 
 If you have a hard time identifying the element in the screenshot, you can change the colour of the highlighting with `--browsertime.screenshotLCPColor blue`.
 
