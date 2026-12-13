@@ -4,7 +4,7 @@
         <title>sitespeed.io release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of sitespeed.io</description>
-        <lastBuildDate>Sat, 12 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -15,6 +15,34 @@
         </image>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <atom:link href="https://www.sitespeed.io/feed/rss.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[sitespeed.io 44.2.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</guid>
+            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Coach core 9.4.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5095">#5095</a>. Three new best practice rules: a page that tells search engines to not index it (<code>noindex</code> in a robots meta tag or an <code>X-Robots-Tag</code> header), JSON-LD structured data that search engines and AI systems cannot use, and missing or relative Open Graph tags for the preview of a shared link. Firefox and Safari no longer get an error for Cumulative Layout Shift, a metric they cannot measure, so their best practice and overall Coach scores go up. The modern image formats advice now checks the format the server sent and not the file extension, so an image service that answers a <code>.jpg</code> URL with WebP or AVIF is no longer flagged. A Content-Security-Policy in a meta tag counts, and scaled SVG images are no longer flagged. See the <a href="https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md">Coach changelog</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The names on the boxes in the video frames of the Cumulative Layout Shift section could cover each other: on the Wikipedia Obama page the name of the donation banner, the element that caused the shift, showed as one letter under the name of the header. Each box now has a number, and a list below the frames names each element and tells if it changed size or how far it moved, with the likely cause as number 1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5093">#5093</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 7.14.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</guid>
+            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The <code>date:</code>, <code>before:</code> and <code>after:</code> filters still use the day of the database <a href="https://github.com/sitespeedio/onlinetest/pull/376">#376</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status <a href="https://github.com/sitespeedio/onlinetest/pull/377">#377</a>.<br>
+- A script test sent through the sitespeed.io API ran with a double file extension, for example <code>loginWikipedia.js.mjs</code>, and that name showed up in the result. The API sends the file name of the script and the testrunner added <code>.mjs</code> or <code>.cjs</code> to it. The testrunner now removes an existing <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> first, and the content of the script still decides if it runs as an ES module or CommonJS. The same happened when a name typed in the web GUI ended with <code>.js</code>. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/378">#378</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
         <item>
             <title><![CDATA[sitespeed.io 44.1.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.1.0</link>
@@ -215,25 +243,6 @@
 <strong>Changed</strong><br>
 - When a user tries a URL that the server cannot test, the error now says &quot;This server can&#39;t test example.com.&quot; and shows the start page intro under it, so the user sees why and what to do instead. Before, it showed the regex in <code>validTestDomains</code>, also in the page title. The new text is in all languages <a href="https://github.com/sitespeedio/onlinetest/pull/336">#336</a>.<br>
 - The Command line and Scripting tabs, when they are turned off, now tell the user what the feature does and that it works when you run your own server, with a link to the documentation. Before, they told every visitor which setting in <code>server.yaml</code> turns them on. The CrUX choice no longer says that it needs a key in the sitespeed.io configuration. Only the English texts changed <a href="https://github.com/sitespeedio/onlinetest/pull/338">#338</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.6.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.6.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.6.0</guid>
-            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- You can set each setting in <code>server.yaml</code> in <code>.env</code>. Write the path of the key in upper case, with <code>_</code> between the parts, for example <code>HTML_USELIGHTHOUSE=true</code> for <code>html.useLighthouse: true</code>. Before, a setting with an upper case letter in its name could not come from <code>.env</code>, so a Docker install had to mount its own copy of <code>server.yaml</code> to turn on, for example, Lighthouse <a href="https://github.com/sitespeedio/onlinetest/pull/332">#332</a>.<br>
-- The title of the page you see while a test runs now shows the host and the step: <code>Queued #4</code>, <code>Starting</code>, <code>3/5</code> for the iterations and <code>Report</code>. People keep that page open in a background tab, and before, the tab showed only the URL. <code>/api/status</code> now also returns <code>placeInQueue</code> as a number when the test waits in the queue <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The admin page and the error page had an empty title. The admin page asked for texts that do not exist <a href="https://github.com/sitespeedio/onlinetest/pull/334">#334</a>. The error page now uses the error message as its title <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
-- A test that failed while its tab was in the background showed the same ✓ in the tab title as a test that passed. It now shows ✗ Failed <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
-<br>
-<strong>Changed</strong><br>
-- The start page has a shorter title and description that say what a test measures, and every page has Open Graph tags, so a link in chat or on social media gets a preview. The old title did not name sitespeed.io and was cut off in search results. The new texts are in English only: the other languages keep their translations <a href="https://github.com/sitespeedio/onlinetest/pull/334">#334</a>.<br>
-- The search, 404 and 500 pages say in their title that they belong to sitespeed.io <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
@@ -638,23 +647,6 @@
             <pubDate>Wed, 29 Jul 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Fixed</strong><br>
 - The Compare tab merged metrics with identical run values into one stacked row, which read as if before-FCP and before-LCP element counts were one metric when they are different measurements that happen to agree whenever FCP and LCP are the same paint, and the stacked names broke the name column mid-word. Every metric is its own row again and counts separately in the verdict; a row whose values match an earlier one carries a quiet &quot;same values as X&quot; tag instead, so identical numbers don&#39;t read as a rendering mistake. Direction words now follow the unit (higher/lower for counts and unitless metrics like CLS, slower/faster for times), since a &quot;slower&quot; chip on an element count read as a bug, and the about-the-statistics fold spells out what negligible, small, medium and large effect mean in plain text <a href="https://github.com/sitespeedio/sitespeed.io/pull/4885">#4885</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 42.5.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.0</guid>
-            <pubDate>Tue, 28 Jul 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Every tested Compare row now shows how big the change is, not just how certain: the Hodges-Lehmann shift estimate with a 95% confidence interval (&quot;shift +7 (+4 to +9 ms)&quot;). A p-value kept being read as a size, but 21 fully separated runs give p = 1e-10 whether the shift is 1 ms or 100 ms. An interval away from zero is a real change of about that size, an interval straddling zero is noise no matter what the bare delta suggests. Added as a new additive field on the compare.pageSummary message, the graphite export is untouched <a href="https://github.com/sitespeedio/sitespeed.io/pull/4882">#4882</a>.<br>
-- Compare catches regressions that change run-to-run behaviour without moving the median. The rank test is blind to a metric whose median holds while the runs split into a fast and a slow group, for example a race sending a third of the iterations down a slow path. Every compared metric now also runs a two-sample Kolmogorov-Smirnov test over the whole distributions; it only surfaces when the rank test saw nothing, marking the row amber with &quot;spread changed&quot; and the change in the middle-80% span, and the verdict card lists it as possible intermittent behaviour rather than a regression. The new statisticalTestKS field is additive <a href="https://github.com/sitespeedio/sitespeed.io/pull/4883">#4883</a>.<br>
-- The Compare statistics explain themselves to engineers who are not statisticians: the setup strip carries a collapsed &quot;about the statistics&quot; fold naming every algorithm and what it contributes, the verdict card ends with a &quot;How to read the numbers&quot; primer, every p-value and effect line explains itself on hover and the spread verdict is worded from the data (&quot;spread changed&quot; when the median held, &quot;less steady&quot; when it moved but runs vary more) instead of citing test initials <a href="https://github.com/sitespeedio/sitespeed.io/pull/4884">#4884</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The compare plugin skipped the statistical test whenever either sample had zero variance, reporting &quot;No variability&quot;. In a WebPageReplay lab the most deterministic metrics are constant within a session, so the guard suppressed exactly the clearest regressions: every run shifting cleanly from 303 ms to 310 ms was never tested while noisy metrics always were. Constant samples now reach Mann-Whitney (which handles them fine), only truly identical datasets are short-circuited. Also fixes the compare CLI option definitions: the only non-default Mann-Whitney method choice was misspelled so picking it crashed scipy, three choices carried leading spaces and one misspelled describe key kept its help text from rendering <a href="https://github.com/sitespeedio/sitespeed.io/pull/4881">#4881</a>.<br>
-- The Compare tab is honest about tiny, duplicate and hidden changes. A 0.0005 CLS shift rendered as &quot;0 → 0, Δ 0 (0 %)&quot; yet was flagged red as significantly slower; small values now keep two significant digits and a significant change whose medians display the same value gets an amber &quot;detectable, tiny&quot; tier so it cannot read as a regression. Before-FCP/before-LCP pairs with identical values merge into one row instead of rendering and counting twice (old #chart- anchors kept), runs piling on the same value render as counted pills instead of a single dot, the effect size gets its own line under a short verdict pill and a clear improvement under a one-sided test is called out as &quot;likely faster&quot; instead of &quot;no change&quot; <a href="https://github.com/sitespeedio/sitespeed.io/pull/4880">#4880</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>

@@ -4,13 +4,27 @@
         <title>onlinetest release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of onlinetest</description>
-        <lastBuildDate>Sat, 12 Dec 2026 16:26:11 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 13 Dec 2026 07:13:07 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/onlinetest.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[onlinetest 7.14.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</guid>
+            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The <code>date:</code>, <code>before:</code> and <code>after:</code> filters still use the day of the database <a href="https://github.com/sitespeedio/onlinetest/pull/376">#376</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status <a href="https://github.com/sitespeedio/onlinetest/pull/377">#377</a>.<br>
+- A script test sent through the sitespeed.io API ran with a double file extension, for example <code>loginWikipedia.js.mjs</code>, and that name showed up in the result. The API sends the file name of the script and the testrunner added <code>.mjs</code> or <code>.cjs</code> to it. The testrunner now removes an existing <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> first, and the content of the script still decides if it runs as an ES module or CommonJS. The same happened when a name typed in the web GUI ended with <code>.js</code>. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/378">#378</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
         <item>
             <title><![CDATA[onlinetest 7.13.0]]></title>
             <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.13.0</link>
@@ -152,25 +166,6 @@
 <strong>Changed</strong><br>
 - When a user tries a URL that the server cannot test, the error now says &quot;This server can&#39;t test example.com.&quot; and shows the start page intro under it, so the user sees why and what to do instead. Before, it showed the regex in <code>validTestDomains</code>, also in the page title. The new text is in all languages <a href="https://github.com/sitespeedio/onlinetest/pull/336">#336</a>.<br>
 - The Command line and Scripting tabs, when they are turned off, now tell the user what the feature does and that it works when you run your own server, with a link to the documentation. Before, they told every visitor which setting in <code>server.yaml</code> turns them on. The CrUX choice no longer says that it needs a key in the sitespeed.io configuration. Only the English texts changed <a href="https://github.com/sitespeedio/onlinetest/pull/338">#338</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.6.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.6.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.6.0</guid>
-            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- You can set each setting in <code>server.yaml</code> in <code>.env</code>. Write the path of the key in upper case, with <code>_</code> between the parts, for example <code>HTML_USELIGHTHOUSE=true</code> for <code>html.useLighthouse: true</code>. Before, a setting with an upper case letter in its name could not come from <code>.env</code>, so a Docker install had to mount its own copy of <code>server.yaml</code> to turn on, for example, Lighthouse <a href="https://github.com/sitespeedio/onlinetest/pull/332">#332</a>.<br>
-- The title of the page you see while a test runs now shows the host and the step: <code>Queued #4</code>, <code>Starting</code>, <code>3/5</code> for the iterations and <code>Report</code>. People keep that page open in a background tab, and before, the tab showed only the URL. <code>/api/status</code> now also returns <code>placeInQueue</code> as a number when the test waits in the queue <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The admin page and the error page had an empty title. The admin page asked for texts that do not exist <a href="https://github.com/sitespeedio/onlinetest/pull/334">#334</a>. The error page now uses the error message as its title <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
-- A test that failed while its tab was in the background showed the same ✓ in the tab title as a test that passed. It now shows ✗ Failed <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
-<br>
-<strong>Changed</strong><br>
-- The start page has a shorter title and description that say what a test measures, and every page has Open Graph tags, so a link in chat or on social media gets a preview. The old title did not name sitespeed.io and was cut off in search results. The new texts are in English only: the other languages keep their translations <a href="https://github.com/sitespeedio/onlinetest/pull/334">#334</a>.<br>
-- The search, 404 and 500 pages say in their title that they belong to sitespeed.io <a href="https://github.com/sitespeedio/onlinetest/pull/335">#335</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
