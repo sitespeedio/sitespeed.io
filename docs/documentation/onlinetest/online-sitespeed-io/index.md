@@ -68,7 +68,7 @@ The result pages are on their own domain, onlinedata.sitespeed.io, and the brows
 online.sitespeed.io does not use tracking or third-party scripts, the same as the rest of [our sites](/privacy-policy/).
 
 ## Who pays for it
-We pay for the servers ourselves. If you use online.sitespeed.io or any other sitespeed.io tool, [support us on Open Collective](https://opencollective.com/sitespeedio): with more money we can add servers and open the server up to more web sites. A company can also [support a test location](/sponsor/#support-a-test-location) with its own name and the web sites it wants to test.
+We pay for the servers ourselves. If you use online.sitespeed.io or any other sitespeed.io tool, [support us on Open Collective](https://opencollective.com/sitespeedio): with more money we can add servers and open the server up to more web sites.
 
 ## Found a bug?
 * Something wrong in a test result (a metric, the result page, the Coach): [open an issue for sitespeed.io](https://github.com/sitespeedio/sitespeed.io/issues/new/choose).
