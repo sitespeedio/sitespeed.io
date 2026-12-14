@@ -11,7 +11,9 @@ if timings.largestContentfulPaint
   //- changing.
   - const lcpCandidates = Array.isArray(browsertime && browsertime.pageinfo && browsertime.pageinfo.largestContentfulPaintInfo) ? browsertime.pageinfo.largestContentfulPaintInfo : []
   - const lastVisualChange = visualMetrics ? visualMetrics.LastVisualChange : undefined
-  - const lcpAfterVideo = lastVisualChange > 0 && lcpRender > lastVisualChange
+  //- The video and Chrome's paint times do not use the same clock: an LCP a
+  //- few milliseconds after Last Visual Change can be in the video
+  - const lcpAfterVideo = lastVisualChange > 0 && lcpRender > lastVisualChange + 100
   - const lcpInVideo = lcpAfterVideo ? lcpCandidates.filter(candidate => candidate.renderTime <= lastVisualChange).at(-1) : undefined
   //- An element without its own id or class (a plain p in a banner) is named
   //- from the closest parent with an id, so you can find it in the page
@@ -110,7 +112,22 @@ if timings.largestContentfulPaint
             code= lcp.domPath
 
       .one-half.column
-        if lcpFrameBox
+        if lcpFrameBox && lcpAfterVideo
+          //- Chrome's LCP element is not in the video, but the LCP screenshot
+          //- is taken later and shows it, so show the two next to each other
+          - const lcpFrameSrc = `data/filmstrip/${lcpFrameRun}/${lcpLastFrame.file}`
+          - const lcpScreenshotName = `data/screenshots/${lcpFrameRun}/largestContentfulPaint.${screenShotType}`
+          .cls-frames
+            figure.cls-frame
+              .cls-frame-image
+                img(src=lcpFrameSrc, alt='The last frame of the video with the largest paint in the video marked', loading='lazy')
+                span.cls-frame-box.cls-frame-box--after(style=lcpFrameBox)
+              figcaption The box marks the largest paint in the video, in the last frame (#{h.time.ms(Math.round(lcpLastFrame.time * 1000))}).
+            figure.cls-frame
+              a(href=lcpScreenshotName)
+                img.screenshot.lcp-screenshot(src=lcpScreenshotName, alt='The LCP element that Chrome reported', loading='lazy')
+              figcaption Chrome's LCP element (#{h.time.ms(Math.round(lcpRender))}) is highlighted in the screenshot. The screenshot is taken after the video, so it can show a page that the video does not.
+        else if lcpFrameBox
           - const lcpFrameSrc = `data/filmstrip/${lcpFrameRun}/${lcpLastFrame.file}`
           figure.cls-frame
             .cls-frame-image
