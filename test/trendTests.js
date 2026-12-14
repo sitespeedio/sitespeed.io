@@ -376,6 +376,26 @@ test('The Trend tab names the metric that got slower', t => {
   t.regex(html, /cmp-chip--error">slower/);
 });
 
+test('Tests next to each other on the edge of the chart get one label', t => {
+  const tests = Array.from({ length: 20 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [LCP]: index < 18 ? 1000 + (index % 3) * 10 : 5000 + index }
+  }));
+  const html = renderTab({
+    metrics: {},
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  const labels = [...html.matchAll(/trend-edge-value">([^<]*)</g)].map(
+    match => match[1]
+  );
+  t.is(html.match(/trend-dot--high/g).length, 2);
+  t.deepEqual(labels, ['5.018 s–5.019 s']);
+});
+
 test('The verdict has the value where the metric alerts', t => {
   t.is(getVerdict([1000, 1000], [1050, 1050], 0.001, 10, 100).limit, 1100);
   t.is(getVerdict([2000, 2000], [2050, 2050], 0.001, 10, 100).limit, 2200);

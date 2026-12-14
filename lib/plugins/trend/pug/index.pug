@@ -132,20 +132,27 @@ if tests.length > 0
             if verdict
               .trend-alert(style=`height: ${yPos(verdict.limit)}%`)
               .trend-baseline(style=`top: ${yPos(verdict.baselineMedian)}%`)
+            - const edges = row.values.map(value => { if (value === undefined) return undefined; const y = Number(yPos(value)); return y < 0 ? 'high' : y > 100 ? 'low' : undefined; })
+            //- Tests next to each other on the same edge get one label: one
+            //- label for each test was drawn on top of the next. The label
+            //- goes on the outer test of the group, so it does not cover the
+            //- other tests in it, and shows the range when the values differ.
+            - const edgeLabel = index => { let first = index; while (edges[first - 1] === edges[index]) first--; let last = index; while (edges[last + 1] === edges[index]) last++; const right = xPos(last) > 70; if (index !== (right ? first : last)) return undefined; const group = row.values.slice(first, last + 1); const from = format(row.metric, Math.min(...group)); const to = format(row.metric, Math.max(...group)); return { right, text: from === to ? from : `${from}–${to}` }; }
             each value, index in row.values
               if value !== undefined
                 - const kind = !enough || index < tests.length - required ? 'history' : index >= tests.length - currentCount ? 'current' : 'baseline'
                 - const y = Number(yPos(value))
-                - const edge = y < 0 ? 'high' : y > 100 ? 'low' : undefined
-                - const dot = { class: `trend-dot trend-dot--${kind}${edge ? ` trend-dot--${edge}` : ''}${edge && xPos(index) > 70 ? ' trend-dot--right' : ''}`, style: `left: ${xPos(index)}%; top: ${edge === 'high' ? 0 : edge === 'low' ? 100 : y}%`, title: `${day(tests[index].timestamp)}: ${format(row.metric, value)}` }
+                - const edge = edges[index]
+                - const edgeText = edge ? edgeLabel(index) : undefined
+                - const dot = { class: `trend-dot trend-dot--${kind}${edge ? ` trend-dot--${edge}` : ''}${edgeText && edgeText.right ? ' trend-dot--right' : ''}`, style: `left: ${xPos(index)}%; top: ${edge === 'high' ? 0 : edge === 'low' ? 100 : y}%`, title: `${day(tests[index].timestamp)}: ${format(row.metric, value)}` }
                 if tests[index].resultUrl
                   a(href=tests[index].resultUrl, aria-label=`Open the test from ${day(tests[index].timestamp)}`)&attributes(dot)
-                    if edge
-                      span.trend-edge-value= format(row.metric, value)
+                    if edgeText
+                      span.trend-edge-value= edgeText.text
                 else
                   span&attributes(dot)
-                    if edge
-                      span.trend-edge-value= format(row.metric, value)
+                    if edgeText
+                      span.trend-edge-value= edgeText.text
           .trend-axis
             span= date(tests[0].timestamp)
             span= date(tests.at(-1).timestamp)
