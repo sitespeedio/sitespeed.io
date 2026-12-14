@@ -184,6 +184,14 @@ if hasRenderBlockingCard
           if rbHasSpans
             - const rbEndLabel = rbLcpOwnsAxis ? 'LCP ' + h.time.ms(Math.round(whyLcp)) : 'FCP ' + h.time.ms(Math.round(whyFcp))
             - const rbBothLabel = whyLcp && whyFcp && Math.abs(whyLcp - whyFcp) <= 100 ? 'FCP · LCP ' + h.time.ms(Math.round(Math.max(whyLcp, whyFcp))) : undefined
+            //- An FCP line in the last 40 % of the axis has no room for its
+            //- own label next to the LCP label at the end (the two labels
+            //- need about 105 px together, and the axis can be 335 px), so
+            //- the end label names both paints and the dashed line keeps no
+            //- label. The same when the end label already names FCP (paints
+            //- within 100 ms).
+            - const rbFcpNearEnd = !rbBothLabel && rbFcpLine !== undefined && rbFcpLine >= 60
+            - const rbEndText = rbBothLabel || (rbFcpNearEnd ? 'FCP ' + h.time.ms(Math.round(whyFcp)) + ' · ' + rbEndLabel : rbEndLabel)
             tr.rb-axis-row
               td
               td
@@ -194,10 +202,12 @@ if hasRenderBlockingCard
                   //- under a paint label are skipped — colliding text
                   //- is worse than a missing tick.
                   each tick in [0, 25, 50, 75]
-                    if (rbFcpLine === undefined || Math.abs(tick - rbFcpLine) >= 9) && (tick !== 75 || !rbBothLabel)
+                    //- The end label with both paints is about half as wide as a
+                    //- narrow axis, so it also takes the place of the 50 % tick
+                    if (rbFcpLine === undefined || Math.abs(tick - rbFcpLine) >= 9) && (tick !== 75 || (!rbBothLabel && !rbFcpNearEnd)) && (tick !== 50 || !rbFcpNearEnd)
                       span.rb-axis-tick(style=`left: ${tick}%`) #{tick === 0 ? '0' : h.time.ms(Math.round(rbAxisEnd * tick / 100))}
-                  if rbFcpLine !== undefined
+                  if rbFcpLine !== undefined && !rbFcpNearEnd && !rbBothLabel
                     span.rb-axis-marklabel(style=`left: ${rbFcpLine.toFixed(2)}%`) FCP #{h.time.ms(Math.round(whyFcp))}
-                  span.rb-axis-marklabel.rb-axis-marklabel--end= rbBothLabel || rbEndLabel
+                  span.rb-axis-marklabel.rb-axis-marklabel--end= rbEndText
               td
               td

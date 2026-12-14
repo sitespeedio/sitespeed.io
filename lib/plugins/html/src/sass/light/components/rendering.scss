@@ -804,6 +804,8 @@
   position: absolute;
   top: 2px;
   translate: -50%;
+  // A time that wraps to a second line ran into the next label
+  white-space: nowrap;
   font-size: 0.7rem;
   font-weight: $font--weight--semibold;
   color: $color--text-secondary;
