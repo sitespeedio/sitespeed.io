@@ -37,12 +37,12 @@ Onlinetest has these parts: the server (the web GUI and the API), one or more te
 
 ## Try it on online.sitespeed.io
 
-You can try onlinetest on [online.sitespeed.io](https://online.sitespeed.io). It is our own server, and it runs the newest, not yet released version of sitespeed.io (the `main` branch, updated every night).
+You can try onlinetest on [online.sitespeed.io](https://online.sitespeed.io). It is our own server, and it runs the newest, not yet released version of sitespeed.io (the `main` branch, updated every night). Read [how online.sitespeed.io is set up](/documentation/onlinetest/online-sitespeed-io/) for where the tests run, what each test collects and who can see the results.
 
 The server has limits, because anyone can use it:
 
 * You can only test pages on wikipedia.org and sitespeed.io.
-* A test has at most 5 runs.
+* A test has at most 3 runs.
 * Scripting tests and command line options are turned off.
 * The API needs an API key.
 * Results are kept for 7 days.
