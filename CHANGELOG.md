@@ -1,6 +1,20 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.3.0 - 2026-12-15
+
+### Added
+* Browsertime 29.8.0 and 29.8.1 [#5099](https://github.com/sitespeedio/sitespeed.io/pull/5099) [#5106](https://github.com/sitespeedio/sitespeed.io/pull/5106). The text cursor is hidden while the video records: a search box with autofocus made each blink a visual change, so Last Visual Change was the end of the recording (3 to 5 seconds on pages that are done after half a second). Last Visual Change goes down for pages with a focused text field after you update; use `--browsertime.videoParams.hideTextCursor false` to keep the cursor. The visual elements are read just before the video stops, so the largest image is no longer 0 or the wrong element when the page changes after the video. The layout shift screenshot is taken after the CLS is read, so a late banner that counts in the CLS also has its boxes. See the [Browsertime changelog](https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md).
+* The new metric Last Large Visual Change: the last frame where at least 1% of the screen changed. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording, so that metric jumps between runs. The Visual milestones card shows Last Large Visual Change when it is earlier than Last Visual Change, and the Detailed summary has a row for it. It has a friendly name, so you can use it in budgets and in the pages table, and it goes to Graphite with the other visual metrics [#5100](https://github.com/sitespeedio/sitespeed.io/pull/5100).
+* The LCP card tells when Chrome's LCP comes after the video. Chrome keeps updating LCP until the user does something, and browsertime reads it seconds after the video has stopped, so a banner that shows late, like the Wikimedia Germany donation banner 10 seconds after the page looked done, becomes the LCP while the video never shows it. The card now says so, names the element, tells which was the largest paint in the video, and shows the last video frame with that paint marked next to the LCP screenshot with Chrome's element highlighted. The metric itself is not changed: it is what Chrome reports [#5096](https://github.com/sitespeedio/sitespeed.io/pull/5096) [#5102](https://github.com/sitespeedio/sitespeed.io/pull/5102).
+* The Cumulative Layout Shift section tells when the worst shift comes after the video, for example a late banner. Before, the frames of the burst showed nothing, because the video had stopped [#5097](https://github.com/sitespeedio/sitespeed.io/pull/5097).
+
+### Fixed
+* Coach core 9.4.1 [#5103](https://github.com/sitespeedio/sitespeed.io/pull/5103). The referrer policy advice accepts a `Referrer-Policy` header and not only a meta tag, and in the Content-Security-Policy advice `'unsafe-inline'` for styles costs less than for scripts. See the [Coach changelog](https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md).
+* The LCP card marks the LCP element on the last video frame instead of showing the LCP screenshot. The screenshot is taken seconds after the video, so it could show a page the video never showed: on the Wikipedia mobile Sweden page the screenshot had the donation banner and nothing else in the report had it [#5098](https://github.com/sitespeedio/sitespeed.io/pull/5098).
+* The paint labels on the axis of the render blocking requests card were drawn on top of each other when First Contentful Paint came close to the Largest Contentful Paint, and the time wrapped onto a second line. FCP is now named in the end label together with LCP when it is in the last part of the axis, and FCP was no longer named twice when the paints were within 100 ms [#5101](https://github.com/sitespeedio/sitespeed.io/pull/5101).
+* On the Trend tab, tests next to each other on the edge of the chart printed their values on top of each other. They now share one label with the range of their values [#5104](https://github.com/sitespeedio/sitespeed.io/pull/5104).
+
 ## 44.2.0 - 2026-12-13
 
 ### Added
