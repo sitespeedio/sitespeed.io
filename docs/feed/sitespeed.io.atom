@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>sitespeed.io-release-feed</id>
     <title>sitespeed.io release feed</title>
-    <updated>2026-12-13T07:13:27.443Z</updated>
+    <updated>2026-12-15T08:42:24.795Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,29 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[sitespeed.io 44.3.0]]></title>
+        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.3.0</id>
+        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.3.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
+        <updated>2026-12-15T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Browsertime 29.8.0 and 29.8.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5099">#5099</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5106">#5106</a>. The text cursor is hidden while the video records: a search box with autofocus made each blink a visual change, so Last Visual Change was the end of the recording (3 to 5 seconds on pages that are done after half a second). Last Visual Change goes down for pages with a focused text field after you update; use <code>--browsertime.videoParams.hideTextCursor false</code> to keep the cursor. The visual elements are read just before the video stops, so the largest image is no longer 0 or the wrong element when the page changes after the video. The layout shift screenshot is taken after the CLS is read, so a late banner that counts in the CLS also has its boxes. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
+- The new metric Last Large Visual Change: the last frame where at least 1% of the screen changed. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording, so that metric jumps between runs. The Visual milestones card shows Last Large Visual Change when it is earlier than Last Visual Change, and the Detailed summary has a row for it. It has a friendly name, so you can use it in budgets and in the pages table, and it goes to Graphite with the other visual metrics <a href="https://github.com/sitespeedio/sitespeed.io/pull/5100">#5100</a>.<br>
+- The LCP card tells when Chrome&#39;s LCP comes after the video. Chrome keeps updating LCP until the user does something, and browsertime reads it seconds after the video has stopped, so a banner that shows late, like the Wikimedia Germany donation banner 10 seconds after the page looked done, becomes the LCP while the video never shows it. The card now says so, names the element, tells which was the largest paint in the video, and shows the last video frame with that paint marked next to the LCP screenshot with Chrome&#39;s element highlighted. The metric itself is not changed: it is what Chrome reports <a href="https://github.com/sitespeedio/sitespeed.io/pull/5096">#5096</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5102">#5102</a>.<br>
+- The Cumulative Layout Shift section tells when the worst shift comes after the video, for example a late banner. Before, the frames of the burst showed nothing, because the video had stopped <a href="https://github.com/sitespeedio/sitespeed.io/pull/5097">#5097</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Coach core 9.4.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5103">#5103</a>. The referrer policy advice accepts a <code>Referrer-Policy</code> header and not only a meta tag, and in the Content-Security-Policy advice <code>&#39;unsafe-inline&#39;</code> for styles costs less than for scripts. See the <a href="https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md">Coach changelog</a>.<br>
+- The LCP card marks the LCP element on the last video frame instead of showing the LCP screenshot. The screenshot is taken seconds after the video, so it could show a page the video never showed: on the Wikipedia mobile Sweden page the screenshot had the donation banner and nothing else in the report had it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5098">#5098</a>.<br>
+- The paint labels on the axis of the render blocking requests card were drawn on top of each other when First Contentful Paint came close to the Largest Contentful Paint, and the time wrapped onto a second line. FCP is now named in the end label together with LCP when it is in the last part of the axis, and FCP was no longer named twice when the paints were within 100 ms <a href="https://github.com/sitespeedio/sitespeed.io/pull/5101">#5101</a>.<br>
+- On the Trend tab, tests next to each other on the edge of the chart printed their values on top of each other. They now share one label with the range of their values <a href="https://github.com/sitespeedio/sitespeed.io/pull/5104">#5104</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[sitespeed.io 44.2.0]]></title>
         <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</id>
@@ -237,20 +260,6 @@
 <br>
 <strong>Fixed</strong><br>
 - Following a deep link to a Compare metric row (from the verdict card&#39;s jump chips or a shared <code>#chart-</code> URL) mangled the targeted row: the distribution strip collapsed into the delta column and the chip wrapped under the metric name. The old fixed-header anchor offset inserted an invisible spacer box that a CSS grid container counts as an extra first item, pushing every cell one column over. The offset now uses scroll-margin, which moves the scroll position without creating a box, so any targeted card that is a grid or flex container keeps its layout <a href="https://github.com/sitespeedio/sitespeed.io/pull/4886">#4886</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[sitespeed.io 42.5.1]]></title>
-        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.1</id>
-        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.1"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
-        <updated>2026-07-29T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- The Compare tab merged metrics with identical run values into one stacked row, which read as if before-FCP and before-LCP element counts were one metric when they are different measurements that happen to agree whenever FCP and LCP are the same paint, and the stacked names broke the name column mid-word. Every metric is its own row again and counts separately in the verdict; a row whose values match an earlier one carries a quiet &quot;same values as X&quot; tag instead, so identical numbers don&#39;t read as a rendering mistake. Direction words now follow the unit (higher/lower for counts and unitless metrics like CLS, slower/faster for times), since a &quot;slower&quot; chip on an element count read as a bug, and the about-the-statistics fold spells out what negligible, small, medium and large effect mean in plain text <a href="https://github.com/sitespeedio/sitespeed.io/pull/4885">#4885</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

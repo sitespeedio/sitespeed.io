@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>onlinetest-release-feed</id>
     <title>onlinetest release feed</title>
-    <updated>2026-12-13T07:13:07.663Z</updated>
+    <updated>2026-12-15T08:42:02.782Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -15,6 +15,22 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[onlinetest 7.15.0]]></title>
+        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.15.0</id>
+        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.15.0"/>
+        <updated>2026-12-14T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- A running test on the search page is a yellow status with a dot that pulses, so you can see at a glance that it runs. Before, it was a plain &quot;active&quot; link, while completed and failed tests have colored pills. The dot does not pulse for users who ask for reduced motion <a href="https://github.com/sitespeedio/onlinetest/pull/380">#380</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- An update or a restart of the testrunner killed the test that was running. Docker waits only 10 seconds after a stop and a test takes minutes, so the test ran again from the start on the next testrunner: it ran twice, and a monitoring test could send its metrics twice. The testrunner now stops taking new tests, finishes the running test and then exits, and keeps its heartbeat until then so the server does not remove it while it works. Docker waits up to 65 minutes, longer than the default test time limit; set <code>TESTRUNNER_STOP_GRACE_PERIOD</code> in <code>.env</code> if you have a longer <code>TEST_TIMEOUT</code>. A second Ctrl+C or signal still stops at once. This makes it safe to update a testrunner while it runs a test. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/379">#379</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[onlinetest 7.14.0]]></title>
         <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</id>
@@ -174,29 +190,6 @@
 - The server stopped 10 seconds late on each update, so the site was down that much longer. Node.js ran as PID 1 in the container, which ignores SIGTERM, and Docker waited before it killed it. The server container now has an init process, and the server stops at once <a href="https://github.com/sitespeedio/onlinetest/pull/342">#342</a>.<br>
 - A test that was running when the testrunner restarted failed instead of running again. Bull gave the test to the new testrunner, but the container of the first try still had the same name, so Docker did not start the test (exit code 125). The testrunner now removes a leftover container with the same name first. The failure reason also showed Docker&#39;s &quot;Run &#39;docker run --help&#39;&quot; line instead of the error; it now shows the error <a href="https://github.com/sitespeedio/onlinetest/pull/343">#343</a>.<br>
 - <code>test_runners_connected</code> was 1 for a location with any number of testrunners, and disappeared when the last one stopped. It now counts the testrunners per location and shows 0 when none is left, so you can alert on it. The test counters start at 0 when a testrunner registers, so that Prometheus also counts the first test after a restart <a href="https://github.com/sitespeedio/onlinetest/pull/344">#344</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[onlinetest 7.7.0]]></title>
-        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.7.0</id>
-        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.7.0"/>
-        <updated>2026-12-07T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- <code>allowLabelEdit: false</code> (<code>ALLOWLABELEDIT=false</code>) stops users from changing the label of a test on the search page. Everyone could change the label of every test that was added in the web GUI, and everyone sees the labels, so on a public server a stranger could write anything over other people&#39;s tests. Users can still give a label to a new test and to a rerun. The default is unchanged <a href="https://github.com/sitespeedio/onlinetest/pull/337">#337</a>.<br>
-- <code>html.urlPlaceholder</code> (<code>HTML_URLPLACEHOLDER</code>) sets the placeholder of the URL field on the start page, for example a URL that the server can test. Without it, the field shows the regex in <code>validTestDomains</code> as before <a href="https://github.com/sitespeedio/onlinetest/pull/336">#336</a>.<br>
-- <code>html.ogImage</code> (<code>HTML_OGIMAGE</code>) adds an image to the link preview in chat and on social media. Use an absolute URL: the server does not know its public address behind a proxy <a href="https://github.com/sitespeedio/onlinetest/pull/341">#341</a>.<br>
-- The server answers <code>/robots.txt</code> and keeps search engines away from the search page, the results, the admin page and the API. Before, they could index tests that the server removes after some days <a href="https://github.com/sitespeedio/onlinetest/pull/339">#339</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The running page linked to five icons that do not exist, so the tab of a running test had no icon. It now uses the same icons as the other pages, also when you set your own. <code>/favicon.ico</code> was a 404 and now redirects to the icon <a href="https://github.com/sitespeedio/onlinetest/pull/340">#340</a>.<br>
-<br>
-<strong>Changed</strong><br>
-- When a user tries a URL that the server cannot test, the error now says &quot;This server can&#39;t test example.com.&quot; and shows the start page intro under it, so the user sees why and what to do instead. Before, it showed the regex in <code>validTestDomains</code>, also in the page title. The new text is in all languages <a href="https://github.com/sitespeedio/onlinetest/pull/336">#336</a>.<br>
-- The Command line and Scripting tabs, when they are turned off, now tell the user what the feature does and that it works when you run your own server, with a link to the documentation. Before, they told every visitor which setting in <code>server.yaml</code> turns them on. The CrUX choice no longer says that it needs a key in the sitespeed.io configuration. Only the English texts changed <a href="https://github.com/sitespeedio/onlinetest/pull/338">#338</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

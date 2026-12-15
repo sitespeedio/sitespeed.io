@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>browsertime-release-feed</id>
     <title>browsertime release feed</title>
-    <updated>2026-12-13T07:13:07.663Z</updated>
+    <updated>2026-12-15T08:42:02.782Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,39 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.8.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.1"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-15T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
+- The page scripts that read the LCP element, the visual elements, the layout shift elements and the INP element downloaded images after the test. To save the HTML tag of an element, they made a copy of it, and a copy of an <code>img</code> inside a <code>picture</code> has no <code>source</code> elements, so Chrome downloaded the fallback in its <code>src</code>: a PNG where the page loaded AVIF. Since 29.8.0 the visual elements are read before the video stops, so with <code>--visualElements</code> those downloads ended up in the HAR. On <a href="http://www.sitespeed.io">www.sitespeed.io</a> the HAR got two extra PNG requests late in the waterfall, which added to the page weight and the number of requests. The copy is now made in a document without a window, which never loads anything and gives the same tag <a href="https://github.com/sitespeedio/browsertime/pull/2697">#2697</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.8.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-13T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- New metric <code>visualMetrics.LastLargeVisualChange</code>: the last frame where at least 1% of the screen changed. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording, so that metric jumps between runs and does not tell when the page looked done. On a page without such changes the two metrics are the same. It uses the filmstrip frames and does not need <code>--videoParams.filmstripDiff</code> <a href="https://github.com/sitespeedio/browsertime/pull/2695">#2695</a>.<br>
+- The text cursor is hidden while the video records, in Chrome, Edge and Firefox. A focused text field, for example a search box with autofocus, shows a blinking cursor, and each blink was a visual change: Last Visual Change was the end of the recording, 3 to 5 seconds on online.sitespeed.io where the page is done after half a second. The cursor is drawn by the browser and is not part of the page, and the style sheet that hides it adds no element to the page. Last Visual Change goes down for pages with a focused field after you update. Use <code>--videoParams.hideTextCursor false</code> to keep the cursor <a href="https://github.com/sitespeedio/browsertime/pull/2694">#2694</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The visual elements (the largest image, the largest heading and your own elements) are now read just before the video stops. They were read seconds later, so when the page changed in between, for example when a banner pushed the content down, Visual Metrics looked for an element at a place the video never showed. The metric was then 0 or the time of something else: on the Wikipedia Facebook page the largest image was 0 in about half of the runs, and it was the small wordmark instead of the infobox image <a href="https://github.com/sitespeedio/browsertime/pull/2693">#2693</a>.<br>
+- The layout shift screenshot is now taken after the scripts that read the CLS, like the LCP screenshot. It was taken before them, so a banner that showed in between counted in the CLS but the screenshot had no boxes for it: on the Wikipedia mobile Sweden page the CLS was 0.56 from the donation banner and the screenshot showed nothing. The scripts now run a little earlier, so a shift right at the end of the test can be left out of the CLS where it was counted before <a href="https://github.com/sitespeedio/browsertime/pull/2696">#2696</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[browsertime 29.7.0]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0</id>
@@ -182,56 +215,6 @@
 - Android: a Chrome snackbar covered the bottom of the orange start frame, so Visual Metrics used a viewport about 12% too short. Firefox 153 and later showed onboarding screens that blocked the test <a href="https://github.com/sitespeedio/browsertime/pull/2615">#2615</a>.<br>
 - Android: on Android 13 and later, Firefox asked for the notification permission, and the dialog covered the page during the test <a href="https://github.com/sitespeedio/browsertime/pull/2628">#2628</a> <a href="https://github.com/sitespeedio/browsertime/pull/2629">#2629</a>.<br>
 - Android: Browsertime now talks to the phone only through the <code>adb</code> binary. This removes adbkit and nine packages that came with it, including node-forge. Shell commands now also finish before Browsertime goes on, so for example the netlog file is there when Chrome starts <a href="https://github.com/sitespeedio/browsertime/pull/2630">#2630</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.0.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.0.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.0.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-11-04T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- <code>--firefox.env</code> is now shown in the help. You use it to set extra environment variables for Firefox. It was hidden while old Geckodriver versions did not support it. Thanks <a href="https://github.com/animalan">Abhishek Nimalan</a> for the PR <a href="https://github.com/sitespeedio/browsertime/pull/2492">#2492</a>.<br>
-- Updated to selenium-webdriver 4.51.0 and yargs 18.2.0 <a href="https://github.com/sitespeedio/browsertime/pull/2584">#2584</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Total Blocking Time is now measured per soft navigation. The document stays the same during a soft navigation, so the long tasks from earlier routes were also counted. TBT grew with every step of a user journey, and later pages failed budgets because of the work of earlier pages. Long tasks now use only the measured soft navigation, the same way CLS already did. TBT for soft navigations can be lower after you upgrade <a href="https://github.com/sitespeedio/browsertime/pull/2586">#2586</a>.<br>
-- Loading a <code>.js</code> or <code>.ts</code> user script failed on Windows with <code>ERR_UNSUPPORTED_ESM_URL_SCHEME</code>. The script is now loaded through a file URL. Thanks <a href="https://github.com/FurkanKra">FurkanKra</a> for the PR <a href="https://github.com/sitespeedio/browsertime/pull/2570">#2570</a>.<br>
-- A failed iteration (for example when the BiDi connection to Firefox stopped) logged &quot;There is an page without an URL in the HAR&quot;. The empty placeholder page for the failed run is now skipped when fully loaded is calculated <a href="https://github.com/sitespeedio/browsertime/pull/2563">#2563</a>.<br>
-- Each Chrome or Edge run left about 2.5 MB in the system temp folder, because Selenium stopped Chromedriver before it removed the temporary profile. When you ran many tests on the same machine or in the same container, the disk filled up. Chromedriver and the browser now get their own temp folder for each run, and Browsertime deletes it when the browser stops <a href="https://github.com/sitespeedio/browsertime/pull/2587">#2587</a>.<br>
-- With <code>--chrome.enableChromeDriverLog</code> (or <code>-vv</code>), a script with more than one measurement crashed the run and no result was written. The driver log is now gzipped once per iteration after the driver has stopped, so you get the full log for each iteration. Edge now also finds its own <code>edgedriver.log</code> <a href="https://github.com/sitespeedio/browsertime/pull/2588">#2588</a>.<br>
-- Updated to Chrome HAR 2.0.0. It removes the tough-cookie dependency and fixes cookie expiry dates, headers after redirects, duplicated headers and extra pages from iframes. The URLs in the HAR are now exactly the URLs that Chrome sent (before, characters like <code>|</code> and <code>{</code> were escaped), so HAR files can differ a little after you upgrade <a href="https://github.com/sitespeedio/browsertime/pull/2591">#2591</a>.<br>
-- The ARM64 Docker image had the AMD64 WebPageReplay binary, which only ran with emulation. It now gets the ARM64 binary <a href="https://github.com/sitespeedio/browsertime/pull/2590">#2590</a>.<br>
-- npm warned about the native build scripts of the optional USB power profiling dependencies on every install, and npm 12 blocks them. The scripts are now denied: the modules ship prebuilt binaries, so power profiling keeps working <a href="https://github.com/sitespeedio/browsertime/pull/2592">#2592</a>.<br>
-- Perceptual Speed Index (<code>--visualMetricsPerceptual</code>) no longer needs pyssim. Visual metrics now calculates SSIM with Numpy and Pillow, which it already needs, so you have one Python package less to install. The values do not change. If you installed pyssim only for Browsertime, you can remove it <a href="https://github.com/sitespeedio/browsertime/pull/2593">#2593</a>.<br>
-- On macOS, a video recording waited forever without an error when a temporary video file was left from an earlier run, for example after a failed test. ffmpeg asked whether to overwrite the file and nobody answered. ffmpeg now overwrites it, as it already did on Linux and Windows. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/1566">#1566</a> <a href="https://github.com/sitespeedio/browsertime/pull/2598">#2598</a>.<br>
-- Chrome mobile emulation with <code>--chrome.mobileEmulation.width</code>, <code>--chrome.mobileEmulation.height</code> and <code>--chrome.mobileEmulation.pixelRatio</code> now works. Chromedriver only reads these values inside <code>deviceMetrics</code>, so before they were ignored and the page was tested at the desktop size. If you used these options, your metrics can change after you upgrade. An unknown <code>--chrome.mobileEmulation.deviceName</code> now stops the run at once with a message that tells you what to use, instead of three failed browser starts. The warning for a viewport narrower than about 500px now suggests a device that Chrome knows, and Firefox gives the same warning <a href="https://github.com/sitespeedio/browsertime/pull/2600">#2600</a>.<br>
-- The Firefox log line &quot;CPU / Power usage&quot; now says &quot;Firefox CPU time&quot; and the unit (ms). The value is the CPU time from Firefox&#39;s own telemetry and it is collected on every run, so the old text made it look like every run was a power test. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2073">#2073</a> <a href="https://github.com/sitespeedio/browsertime/pull/2599">#2599</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.5.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.5.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.5.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-23T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Updated the Docker image to Chrome 156 / Firefox 158 / Edge 156 and bumped <code>chromedriver</code> and <code>edgedriver</code> to 156 <a href="https://github.com/sitespeedio/browsertime/pull/2583">#2583</a> <a href="https://github.com/sitespeedio/browsertime/pull/2585">#2585</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Updated WebPageReplay in the Docker image to the latest version from its new repository, together with its new inject script. The replay server prepares the injected HTML once when the archive loads, not on every request. The inject script also gives every page the same <code>navigator.connection</code> and <code>navigator.onLine</code> values, so pages that adapt to the connection behave the same in every run. Replayed metrics can change after you upgrade <a href="https://github.com/sitespeedio/browsertime/pull/2578">#2578</a>.<br>
-- The URL under test is now escaped in the navigation script. A URL with a quote, a backslash or a line break broke navigation, and a crafted URL could run its own script in the page <a href="https://github.com/sitespeedio/browsertime/pull/2582">#2582</a>.<br>
-- Loading a <code>.js</code> script as CommonJS overwrote and then deleted an existing <code>package.json</code> in the folder of the script. Browsertime now only creates and removes its own temporary file <a href="https://github.com/sitespeedio/browsertime/pull/2579">#2579</a>.<br>
-- The browser was not stopped after a failed iteration when Browsertime ran without connectivity settings, for example when used as a library <a href="https://github.com/sitespeedio/browsertime/pull/2580">#2580</a>.<br>
-- The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test <a href="https://github.com/sitespeedio/browsertime/pull/2581">#2581</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

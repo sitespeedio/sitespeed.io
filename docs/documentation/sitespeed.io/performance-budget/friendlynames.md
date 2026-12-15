@@ -19,6 +19,7 @@
          "pageLoadTime": limit,
          "FirstVisualChange": limit,
          "LastVisualChange": limit,
+         "LastLargeVisualChange": limit,
          "SpeedIndex": limit,
          "ContentfulSpeedIndex": limit,
          "PerceptualSpeedIndex": limit,

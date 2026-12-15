@@ -14,6 +14,7 @@ timings.backEndTime
 timings.pageLoadTime
 timings.FirstVisualChange
 timings.LastVisualChange
+timings.LastLargeVisualChange
 timings.SpeedIndex
 timings.ContentfulSpeedIndex
 timings.PerceptualSpeedIndex
