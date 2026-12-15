@@ -456,3 +456,25 @@ a.cpu-site-link {
   font-size: 0.78rem;
   color: $color--text-muted;
 }
+
+// Why each long task ran (cpu/longTaskList.pug)
+.lt-why {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+
+  li {
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.loaf-card .loaf-quiet-note {
+  margin: 0;
+}
+
+// A long task or a frame that a link jumped to
+.loaf-card:target {
+  outline: 2px solid $color--blue;
+  outline-offset: 2px;
+}

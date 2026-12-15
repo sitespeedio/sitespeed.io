@@ -284,6 +284,7 @@ if cpu && cpu.longTasks
         span.cpu-kpi-label After load
         span.cpu-kpi-value #{h.time.ms(cpu.longTasks.afterLoadEventEnd.totalDuration.toFixed(0))}
         span.cpu-kpi-sub #{cpu.longTasks.afterLoadEventEnd.tasks} #{cpu.longTasks.afterLoadEventEnd.tasks === 1 ? 'task' : 'tasks'}
+    include ./longTaskList.pug
   else
     p.cpu-no-tasks ✓ No long tasks observed during this run.
 
