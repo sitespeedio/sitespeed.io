@@ -1,0 +1,63 @@
+//- Each long task in time order, with why it ran. The Long Task API
+//- never names a script, so the answer comes from the long animation
+//- frame of the same run that overlaps the task. Frames have the
+//- numbers of the frame cards in loaf.pug (most blocking first), so a
+//- task can link to its frame. browsertime keeps only the 10 frames
+//- with the most blocking, so a task can have no frame.
+- const ltTasks = (browsertime && browsertime.pageinfo && browsertime.pageinfo.longTask || []).filter(task => typeof task.startTime === 'number').sort((a, b) => a.startTime - b.startTime)
+- const ltFrames = (loaf || []).slice().sort((a, b) => b.blockingDuration - a.blockingDuration).map((frame, index) => ({ frame, number: index + 1, start: typeof frame.startTime === 'number' ? frame.startTime : (frame.renderStart > 0 ? frame.renderStart - frame.workDuration : undefined) })).filter(entry => entry.start !== undefined && entry.frame.blockingDuration > 0)
+- const ltOverlap = (start, duration, entry) => Math.min(start + duration, entry.start + entry.frame.duration) - Math.max(start, entry.start)
+- const ltFrameFor = task => ltFrames.filter(entry => ltOverlap(task.startTime, task.duration, entry) > 0).sort((a, b) => ltOverlap(task.startTime, task.duration, b) - ltOverlap(task.startTime, task.duration, a))[0]
+- const ltFcp = timings && timings.paintTiming && timings.paintTiming['first-contentful-paint']
+- const ltLcp = timings && timings.largestContentfulPaint && (timings.largestContentfulPaint.renderTime || timings.largestContentfulPaint.loadTime)
+- const ltLoad = timings && timings.loadEventEnd
+- const ltPhase = start => ltFcp && start < ltFcp ? 'before FCP, so not in TBT' : ltLcp && start < ltLcp ? 'before LCP' : ltLoad && start > ltLoad ? 'after load' : ltLoad ? 'before load' : ''
+- const ltFmt = value => h.time.ms(h.decimals(value))
+- const ltStartedBy = type => ({ 'classic-script': 'a script tag', 'module-script': 'a module script', 'event-listener': 'an event handler', 'user-callback': 'a timer or animation callback', 'resolve-promise': 'a promise callback', 'reject-promise': 'a promise rejection' })[type] || type
+- const ltLongFrameNumbers = new Set(ltTasks.map(ltFrameFor).filter(Boolean).map(entry => entry.number))
+- const ltFramesWithoutTask = ltFrames.filter(entry => !ltLongFrameNumbers.has(entry.number)).sort((a, b) => a.start - b.start)
+if ltTasks.length > 0
+  a#long-tasks-one-by-one
+  h3
+    +cpuIcon('clock')
+    | Each long task, and why it ran
+  p The Long Task API tells when the main thread was busy, but not why. The reason comes from the long animation frame at the same time: which scripts ran, how they started, and how much of the time went to style and layout.
+  each task, taskIndex in ltTasks
+    - const entry = ltFrameFor(task)
+    - const frame = entry ? entry.frame : undefined
+    - const scripts = frame ? (frame.scripts || []).filter(script => script.sourceURL || script.invoker).sort((a, b) => (b.duration || 0) - (a.duration || 0)) : []
+    - const phase = ltPhase(task.startTime)
+    .loaf-card(id=`long-task-${taskIndex + 1}`)
+      .loaf-header
+        .loaf-rank
+          | Long task ##{taskIndex + 1} · #{ltFmt(task.duration)}
+          span.loaf-when at #{ltFmt(task.startTime)}#{phase ? ` · ${phase}` : ''}
+        span.label(class=task.duration - 50 >= 200 ? 'error' : task.duration - 50 >= 100 ? 'warning' : 'ok') blocking #{ltFmt(Math.max(task.duration - 50, 0))}
+      if frame
+        - const forced = (frame.scripts || []).reduce((sum, script) => sum + (script.forcedStyleAndLayoutDuration || 0), 0)
+        ul.lt-why
+          each script in scripts.slice(0, 3)
+            li
+              b= script.sourceURL ? cpuScriptDisplay({ url: script.sourceURL, label: script.label }) : script.invoker
+              if script.sourceFunctionName
+                |  (#{script.sourceFunctionName})
+              |  ran #{ltFmt(script.duration || 0)}, started by #{ltStartedBy(script.invokerType)}
+              if script.forcedStyleAndLayoutDuration >= 1
+                | , and forced #{ltFmt(script.forcedStyleAndLayoutDuration)} of style and layout
+          if scripts.length > 3
+            li #{scripts.length - 3} more #{scripts.length - 3 === 1 ? 'script' : 'scripts'} ran in the same frame.
+          if scripts.length === 0
+            li The browser did not name a script. This is often its own work, such as parsing HTML or style and layout, or a script from another origin that it does not name.
+          li
+            | In the frame: #{ltFmt(frame.workDuration || 0)} script and other work, #{ltFmt(frame.styleAndLayoutDuration || 0)} style and layout#{forced >= 1 ? `, and ${ltFmt(forced)} style and layout that scripts forced while they ran` : ''}.
+            if (frame.styleAndLayoutDuration || 0) + forced > (frame.workDuration || 0) - forced
+              |  Most of the time went to style and layout, not to running scripts: look for changes to the DOM or to styles at this time, and for scripts that read the layout after they change it.
+          li
+            a(href=`#loaf-frame-${entry.number}`) See long animation frame ##{entry.number}
+      else
+        p.loaf-quiet-note No long animation frame was recorded at this time, so the browser did not tell what ran. browsertime keeps the 10 frames with the most blocking time.
+  if ltFramesWithoutTask.length > 0
+    p.loaf-quiet-note
+      | The Long Task API did not report a task for #{ltFramesWithoutTask.length === 1 ? 'this long animation frame' : 'these long animation frames'}, so #{ltFramesWithoutTask.length === 1 ? 'it is' : 'they are'} not in the long task numbers above, but #{ltFramesWithoutTask.length === 1 ? 'it' : 'they'} also blocked the main thread:
+      each frameEntry, frameIndex in ltFramesWithoutTask
+        |  #[a(href=`#loaf-frame-${frameEntry.number}`) ##{frameEntry.number}] at #{ltFmt(frameEntry.start)} (#{ltFmt(frameEntry.frame.duration)})#{frameIndex < ltFramesWithoutTask.length - 1 ? ',' : '.'}

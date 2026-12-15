@@ -164,7 +164,8 @@ if loaf
             - const renderRest = Math.max(0, oneLoaf.renderDuration - oneLoaf.preLayoutDuration - oneLoaf.styleAndLayoutDuration)
             - const phases = [{ key: 'work', name: 'Scripts & other work', value: oneLoaf.workDuration }, { key: 'pre-layout', name: 'Animation callbacks', value: oneLoaf.preLayoutDuration }, { key: 'style-layout', name: 'Style & layout', value: oneLoaf.styleAndLayoutDuration }, { key: 'render', name: 'Render', value: renderRest }]
             - const loafWhenText = loafWhen(oneLoaf)
-            .loaf-card
+            //- The id is the target of the links from each long task
+            .loaf-card(id=`loaf-frame-${loafIdx + 1}`)
                 .loaf-header
                     .loaf-rank
                         | Long animation frame ##{loafIdx + 1} · #{loafFmt(oneLoaf.duration)}
