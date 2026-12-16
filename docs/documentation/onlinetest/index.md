@@ -192,7 +192,7 @@ These are the settings that you most likely want to change. The first column is 
 
 | `.env` | Configuration file | Default | What it does |
 |---|---|---|---|
-| `VALID_TEST_DOMAINS` | `validTestDomains` | `.*` in `.env.example` | A regular expression for the host names that users can test in the web GUI. |
+| `VALID_TEST_DOMAINS` | `validTestDomains` | `.*` in `.env.example` | The web sites that users can test in the web GUI: a list of domains (`example.com,mysite.org`) or a regular expression for the host name. |
 | `MAXITERATIONS` | `maxIterations` | `21` | The highest number of runs for a test from the web GUI. |
 | `MAXQUEUESIZE` | `maxQueueSize` | `0` (no limit) | The highest number of tests that can wait in a queue when a test is added in the web GUI. |
 | `DISABLESCRIPTING` | `disableScripting` | `gui` | `gui`: only the API can add scripting tests. `false`: the web GUI can add them too. `true`: no scripting tests. |
@@ -211,6 +211,7 @@ These are the settings that you most likely want to change. The first column is 
 | `HTML_INTRO` | `html.intro` | none | A text under the logo on the start page. HTML is allowed, for example a link. |
 | `HTML_URLPLACEHOLDER` | `html.urlPlaceholder` | an example URL | The placeholder of the URL field on the start page, for example a URL that the server can test. |
 | `HTML_OGIMAGE` | `html.ogImage` | none | The image that chat and social media show in a link preview, as an absolute URL. |
+| `HTML_DOMAINREQUESTURL` | `html.domainRequestUrl` | none | A page where users can ask you to add a web site that `VALID_TEST_DOMAINS` does not allow. `{domain}` in the URL becomes the domain. |
 | `HTML_THEME` | `html.theme` | `console` | The design of the web GUI: `console` or `memphis`. |
 | `LOCALIZATION_LOCALE` | `localization.locale` | `en` | The language of the web GUI. |
 | `QUEUE_SECRET` | `queue.secret` | generated on one server | Signs the tests, see [Sign the tests](#sign-the-tests). |
@@ -234,7 +235,8 @@ These settings are for the testrunner:
 
 If other people can open your server, limit what they can do:
 
-* Set `VALID_TEST_DOMAINS` to your own web sites, for example `^(.*\.)?(example\.com|mysite\.org)$`. The expression is matched against the host name, without `https://`. Only tests from the web GUI are checked: anyone with the API key can test any web site, so keep the key secret.
+* Set `VALID_TEST_DOMAINS` to your own web sites. A list of domains, for example `example.com,mysite.org`, allows each domain and its subdomains (`www.example.com`), but not `notexample.com` or `example.com.evil.net`. For more control, use a regular expression that is matched against the host name, without `https://`, for example `^(www\.|staging\.)example\.com$`. A value with only domains is read as a list, so `example.com` on its own no longer matches other host names that contain it. Only tests from the web GUI are checked: anyone with the API key can test any web site, so keep the key secret.
+* To let users ask for more web sites, set `HTML_DOMAINREQUESTURL` to a page where they can ask, for example a GitHub issue form. When a user tries a web site that is not allowed, the error page links to it. `{domain}` in the URL becomes the domain, for example `https://github.com/you/repo/issues/new?template=add-domain.yml&title=Add+{domain}`. It is safer to add the web sites that people ask for than to try to block the bad ones.
 * Keep scripting tests out of the web GUI (`DISABLESCRIPTING=gui`, the default). A scripting test runs Node.js code on the testrunner.
 * Keep the *Command line args* tab off (`ALLOWCOMMANDLINE=false`, the default). The options can make the testrunner open URLs that do not match `VALID_TEST_DOMAINS`. Even when it is on, the testrunner removes options that can run code or change the browser, for example `--preScript` and `--chrome.args`.
 * Set `MAXITERATIONS` and `MAXQUEUESIZE`, so that one user cannot use your testrunners for a long time.
@@ -299,6 +301,7 @@ With `SITESPEEDIO_API_CONFIG_FILE` you can, for example, send the metrics of you
 * `HTML_THEME` chooses between the two designs: `console` and `memphis`. The console design has a light and a dark mode that follow the settings of the user.
 * `HTML_INTRO` adds a text under the logo on the start page, for example which web sites users can test. Only the person who sets up the server writes the text, so HTML is allowed.
 * `HTML_URLPLACEHOLDER` changes the example in the URL field, and `HTML_OGIMAGE` sets the image of a link preview in chat and social media.
+* `HTML_DOMAINREQUESTURL` links the error page for a web site that is not allowed to a page where users can ask you to add it.
 * `html.logo`, `html.logoHeader` and the favicons in the server configuration file change the images.
 * `html.css.override` adds your own CSS file. Put the file in a folder, set the folder in `html.extras.path`, and the server serves it under `/extras/`.
 * `html.showRandomAIImage: true` shows a random AI-generated image instead of the log while the test runs.
