@@ -42,7 +42,7 @@ export const patches = [
   },
   {
     name: 'Click on a long task',
-    why: 'A click in the Long Tasks lane gave onClick(null), so the report could not tell which task was clicked. draw() now records the box of each long task, and a click on one calls onClick(null, { event, longTask: { startTime, endTime } }). The first argument stays as before, so old callers are not changed. The report uses it to open the task on the CPU tab.',
+    why: 'A click in the Long Tasks lane gave onClick(null), so the report could not tell which task was clicked. draw() now records the box of each long task, and a click on one calls onClick(null, { event, longTask: { startTime, endTime } }). The first argument stays as before, so old callers are not changed. The cursor is a pointer over a long task, so the user can see that it is clickable. The report uses it to open the task on the CPU tab.',
     fork: 'long-task-click',
     replacements: [
       {
@@ -64,6 +64,12 @@ export const patches = [
         find: 'const t=this._getInteractionTarget(e.offsetX,e.offsetY);this.options.onClick(t?{index:t.index,request:this.rawEntries[t.index],event:e}:null)}});',
         replace:
           'const t=this._getInteractionTarget(e.offsetX,e.offsetY);const sitespeedLongTask=t?null:this._getLongTaskTarget(e.offsetX,e.offsetY);if(sitespeedLongTask){this.options.onClick(null,{event:e,longTask:sitespeedLongTask})}else{this.options.onClick(t?{index:t.index,request:this.rawEntries[t.index],event:e}:null)}}});'
+      },
+      {
+        // Show that a long task is clickable
+        find: 'this.canvas.addEventListener("mousemove",e=>{if(this.dragZoom&&this.dragZoom.active)return;',
+        replace:
+          'this.canvas.addEventListener("mousemove",e=>{if(this.dragZoom&&this.dragZoom.active)return;this.canvas.style.cursor=typeof this.options.onClick==="function"&&this._getLongTaskTarget(e.offsetX,e.offsetY)?"pointer":"";'
       },
       {
         find: '_getHoverPayload(e,t,n){',
