@@ -31,7 +31,7 @@ It is a test server, not a service you can depend on. It can be slow, stop for a
 ## What you can test
 Anyone can use the server, so it has limits:
 
-* You can only test pages on wikipedia.org and sitespeed.io (and their subdomains).
+* You can only test pages on the web sites that we have added, today wikipedia.org and sitespeed.io (and their subdomains). To test your own site here, [ask us to add it](https://github.com/sitespeedio/onlinetest/issues/new?template=add-domain.yml). Tell us what you want to test. We do not add sites with adult content, gambling or malware, because everybody can see the results.
 * A test has at most 3 runs.
 * Scripting tests and command line options are turned off.
 * At most 30 tests can wait in the queue. When the queue is full, try again later.
