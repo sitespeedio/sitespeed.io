@@ -71,5 +71,22 @@ export const patches = [
           '_getLongTaskTarget(e,t){const n=(this._longTaskHits||[]).find(s=>e>=s.x1&&e<=s.x2&&t>=s.y1&&t<=s.y2);return n?{startTime:n.startTime,endTime:n.endTime}:null}_getHoverPayload(e,t,n){'
       }
     ]
+  },
+  {
+    name: 'Long tasks before FCP',
+    why: 'The Long Tasks lane started at First Contentful Paint, so a task that ended before FCP was not drawn at all. On a Wikipedia replay the longest task (424 ms, just before FCP) was only on the CPU tab. Total Blocking Time does not count those tasks, so the part before FCP is grey and the part after FCP is red as before. A click on the grey part also opens the task. Comes after "Click on a long task", because it changes the code of that patch.',
+    fork: 'long-tasks-before-fcp',
+    replacements: [
+      {
+        find: 'const d=i.longTask||"rgb(255, 82, 62)";',
+        replace:
+          'const d=i.longTask||"rgb(255, 82, 62)";const sitespeedBeforeFcp=i.longTaskBeforeFcp||"rgb(160, 160, 160)";'
+      },
+      {
+        find: 'if(i>t.labelsWidth){const e=Math.max(t.labelsWidth+1,o,s);const r=Math.min(t.canvasWidth-1,i);if(r>e){this.ctx.fillStyle=d;this.ctx.fillRect(e,x+1,r-e,n-2);this._longTaskHits.push({x1:e,x2:r,y1:x,y2:x+n,startTime:sitespeedTask[0],endTime:sitespeedTask[1]})}}',
+        replace:
+          'if(i>t.labelsWidth){const sitespeedStart=Math.max(t.labelsWidth+1,s);const sitespeedBeforeEnd=Math.min(t.canvasWidth-1,i,o);if(sitespeedBeforeEnd>sitespeedStart){this.ctx.fillStyle=sitespeedBeforeFcp;this.ctx.fillRect(sitespeedStart,x+1,sitespeedBeforeEnd-sitespeedStart,n-2)}const e=Math.max(t.labelsWidth+1,o,s);const r=Math.min(t.canvasWidth-1,i);if(r>e){this.ctx.fillStyle=d;this.ctx.fillRect(e,x+1,r-e,n-2)}if(r>sitespeedStart)this._longTaskHits.push({x1:sitespeedStart,x2:r,y1:x,y2:x+n,startTime:sitespeedTask[0],endTime:sitespeedTask[1]})}'
+      }
+    ]
   }
 ];

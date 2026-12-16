@@ -61,7 +61,7 @@ A request that ends to the left of the FCP line finished before the first paint.
 
 ## Long tasks
 
-Under the requests, the **Long Tasks** lane starts at First Contentful Paint. Green means that the main thread could respond. A red block is a long task: the main thread was busy for 50 ms or more and the page could not respond to the user. Long tasks before First Contentful Paint are not in the lane. Click a long task in the lane to open it on the CPU tab. The CPU tab lists all long tasks, and for each one why it ran: which scripts ran at that time, how they started, and how much of the time went to style and layout. That comes from the long animation frame at the same time, because the Long Task API does not tell which script ran.
+Under the requests is the **Long Tasks** lane. A long task is a time when the main thread was busy for 50 ms or more. From First Contentful Paint the lane is green when the main thread could respond, and a red block is a long task: the page could not respond to the user. A grey block is a long task before First Contentful Paint. It is not in Total Blocking Time, but it can delay the first paint. Click a long task in the lane to open it on the CPU tab. The CPU tab lists all long tasks, and for each one why it ran: which scripts ran at that time, how they started, and how much of the time went to style and layout. That comes from the long animation frame at the same time, because the Long Task API does not tell which script ran.
 
 ## Controls
 
