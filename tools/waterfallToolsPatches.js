@@ -39,5 +39,37 @@ export const patches = [
           'connection:(n.connection_label||n.connection_id||"").toString()'
       }
     ]
+  },
+  {
+    name: 'Click on a long task',
+    why: 'A click in the Long Tasks lane gave onClick(null), so the report could not tell which task was clicked. draw() now records the box of each long task, and a click on one calls onClick(null, { event, longTask: { startTime, endTime } }). The first argument stays as before, so old callers are not changed. The report uses it to open the task on the CPU tab.',
+    fork: 'long-task-click',
+    replacements: [
+      {
+        find: 'this.ctx.scale(s,s);',
+        replace: 'this.ctx.scale(s,s);this._longTaskHits=[];'
+      },
+      {
+        // The inner const e hides the task, so keep it first
+        find: 'a.forEach(e=>{const s=Math.floor(S(A(e[0])));',
+        replace:
+          'a.forEach(e=>{const sitespeedTask=e;const s=Math.floor(S(A(e[0])));'
+      },
+      {
+        find: 'if(r>e){this.ctx.fillStyle=d;this.ctx.fillRect(e,x+1,r-e,n-2)}}})}else{const e=O._browser_main_thread',
+        replace:
+          'if(r>e){this.ctx.fillStyle=d;this.ctx.fillRect(e,x+1,r-e,n-2);this._longTaskHits.push({x1:e,x2:r,y1:x,y2:x+n,startTime:sitespeedTask[0],endTime:sitespeedTask[1]})}}})}else{const e=O._browser_main_thread'
+      },
+      {
+        find: 'const t=this._getInteractionTarget(e.offsetX,e.offsetY);this.options.onClick(t?{index:t.index,request:this.rawEntries[t.index],event:e}:null)}});',
+        replace:
+          'const t=this._getInteractionTarget(e.offsetX,e.offsetY);const sitespeedLongTask=t?null:this._getLongTaskTarget(e.offsetX,e.offsetY);if(sitespeedLongTask){this.options.onClick(null,{event:e,longTask:sitespeedLongTask})}else{this.options.onClick(t?{index:t.index,request:this.rawEntries[t.index],event:e}:null)}}});'
+      },
+      {
+        find: '_getHoverPayload(e,t,n){',
+        replace:
+          '_getLongTaskTarget(e,t){const n=(this._longTaskHits||[]).find(s=>e>=s.x1&&e<=s.x2&&t>=s.y1&&t<=s.y2);return n?{startTime:n.startTime,endTime:n.endTime}:null}_getHoverPayload(e,t,n){'
+      }
+    ]
   }
 ];

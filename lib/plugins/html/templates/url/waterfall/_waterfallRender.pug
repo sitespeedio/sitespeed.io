@@ -561,7 +561,36 @@ script(type='text/javascript').
       });
     }
 
-    const onClick = payload => {
+    // A click on a long task opens that task on the CPU tab. The CPU tab
+    // lists the long tasks of this run in time order, the same tasks as
+    // _longTasks in the HAR, so the number of the task is its place there.
+    // The CPU tab shows the run of this page; other runs have their own page.
+    const multi = #{options.multi ? 'true' : 'false'};
+    const openLongTask = longTask => {
+      const page = pages.find(p => p.id === currentPageId);
+      const starts = ((page && page.pageTimings && page.pageTimings._longTasks) || [])
+        .map(task => task[0])
+        .sort((a, b) => a - b);
+      const number = starts.indexOf(longTask.startTime) + 1;
+      if (number === 0) return;
+      const hash = '#long-task-' + number;
+      if (currentPageId === initialPageId) {
+        const cpuTab = document.querySelector('#tabs #cpu');
+        const target = document.querySelector(hash);
+        if (!cpuTab || !target) return;
+        selectTab(cpuTab, false);
+        if (location.hash === hash) target.scrollIntoView();
+        else location.hash = hash;
+      } else if (!multi) {
+        location.href = './' + (pages.indexOf(page) + 1) + '.html' + hash;
+      }
+    };
+
+    const onClick = (payload, details) => {
+      if (details && details.longTask) {
+        openLongTask(details.longTask);
+        return;
+      }
       if (!payload || !payload.request) return;
       // waterfall-tools' click payload exposes its own internal Request
       // shape, which is missing fields the detail panel wants (HAR-shape
