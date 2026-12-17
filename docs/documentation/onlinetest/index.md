@@ -20,12 +20,12 @@ Onlinetest is the simplest way to deploy your own version of sitespeed.io. You a
 ![Add your tests]({{site.baseurl}}/img/onlinestartscreen.png)
 {: .img-thumbnail}
 
-While the test runs, you see its steps, the time since it started and the first metrics of each run, and you can open the log from sitespeed.io. When the test is done, you get the sitespeed.io result page.
+While the test runs, you see the URL that it tests, its steps, the time since it started and the first metrics of each run, and a tip from the Coach about how to make a page faster. The log from sitespeed.io is folded away; open it when you need it. When the test is done, you get the sitespeed.io result page.
 
 ![A running test]({{site.baseurl}}/img/onlinerunning.png)
 {: .img-thumbnail}
 
-You can search all tests and compare two of them.
+You can search all tests, for example by URL, date or browser, and compare two of them. The dates show in the time zone of your browser.
 
 ![Search]({{site.baseurl}}/img/onlinesearch.png)
 {: .img-thumbnail}
@@ -41,7 +41,7 @@ You can try onlinetest on [online.sitespeed.io](https://online.sitespeed.io). It
 
 The server has limits, because anyone can use it:
 
-* You can only test pages on wikipedia.org and sitespeed.io.
+* You can only test pages on the web sites that we have added, for example wikipedia.org and sitespeed.io. The start page lists them under *Which sites can I test?*, and you can ask us to add your site.
 * A test has at most 3 runs.
 * Scripting tests and command line options are turned off.
 * The API needs an API key.
@@ -130,7 +130,9 @@ git checkout <new-release-tag>
 
 The script pulls the new images, restarts the containers, shows their status and the log for 10 seconds. It also warns when the new `.env.example` has settings that your `.env` does not have. You can add them to get the new features; without them, the defaults are used.
 
-`.env` has the major version of the server and the testrunner (`SITESPEED_IO_SERVER_VERSION=7` and `SITESPEED_IO_TESTRUNNER_VERSION=7`), so every update gets the newest 7.x release. To use one exact version, give it with `--version`, for example `./deploy/update.sh --mode server --version 7.5.0`.
+The server and the testrunner follow the major version of the release, so every update gets the newest 7.x image. To use one exact version, give it with `--version`, for example `./deploy/update.sh --mode server --version 7.16.0`. That writes `SITESPEED_IO_SERVER_VERSION` and `SITESPEED_IO_TESTRUNNER_VERSION` in `.env`; remove them to follow the releases again.
+
+You can update a testrunner while it runs a test (onlinetest 7.15.0 and later). The testrunner stops taking new tests, finishes the running test and then exits. Docker waits up to 65 minutes for it, longer than the default `TEST_TIMEOUT` of 60 minutes. With a longer `TEST_TIMEOUT`, set `TESTRUNNER_STOP_GRACE_PERIOD` (for example `125m`) in `.env`. Press Ctrl+C a second time to stop at once.
 
 With many servers, update the server first and then each testrunner. Run the same major version on the server and on all testrunners.
 
@@ -225,6 +227,7 @@ These settings are for the testrunner:
 | `LOCATION_CONNECTIVITY` | `location.connectivity` | none | The connectivity profiles for every test type of the testrunner, separated by commas, for example `native`. It replaces the lists in the testrunner configuration file. |
 | `LOCATION_API_ONLY` | `location.apiOnly` | `false` | Hides the location in the web GUI, so only the API can use it. |
 | `TEST_TIMEOUT` | `test.timeout` | `60` | Stops a test that runs longer than this number of minutes. `0` turns it off. |
+| `TESTRUNNER_STOP_GRACE_PERIOD` | – | `65m` | How long Docker waits for the running test when the testrunner stops, for example on an update. Keep it longer than `TEST_TIMEOUT`. |
 | `SITESPEED_IO_CONTAINER` | `docker.container` | the newest major | The sitespeed.io Docker image that runs the tests. |
 | `DOCKER_EXTRAPARAMETERS` | `docker.extraparameters` | `--cap-add=NET_ADMIN` | Extra parameters for `docker run`, for example a volume or `--shm-size`. |
 | `DOCKER_BASELINEDIR` | `docker.baselinedir` | none | The folder on the testrunner machine where tests with `--compare` keep their baseline. |
@@ -235,7 +238,7 @@ These settings are for the testrunner:
 
 If other people can open your server, limit what they can do:
 
-* Set `VALID_TEST_DOMAINS` to your own web sites. A list of domains, for example `example.com,mysite.org`, allows each domain and its subdomains (`www.example.com`), but not `notexample.com` or `example.com.evil.net`. For more control, use a regular expression that is matched against the host name, without `https://`, for example `^(www\.|staging\.)example\.com$`. A value with only domains is read as a list, so `example.com` on its own no longer matches other host names that contain it. Only tests from the web GUI are checked: anyone with the API key can test any web site, so keep the key secret.
+* Set `VALID_TEST_DOMAINS` to your own web sites. A list of domains, for example `example.com,mysite.org`, allows each domain and its subdomains (`www.example.com`), but not `notexample.com` or `example.com.evil.net`. For more control, use a regular expression that is matched against the host name, without `https://`, for example `^(www\.|staging\.)example\.com$`. A value with only domains is read as a list, so `example.com` on its own no longer matches other host names that contain it. With a list, the start page shows users which web sites they can test (onlinetest 7.16.0 and later). Only tests from the web GUI are checked: anyone with the API key can test any web site, so keep the key secret.
 * To let users ask for more web sites, set `HTML_DOMAINREQUESTURL` to a page where they can ask, for example a GitHub issue form. When a user tries a web site that is not allowed, the error page links to it. `{domain}` in the URL becomes the domain, for example `https://github.com/you/repo/issues/new?template=add-domain.yml&title=Add+{domain}`. It is safer to add the web sites that people ask for than to try to block the bad ones.
 * Keep scripting tests out of the web GUI (`DISABLESCRIPTING=gui`, the default). A scripting test runs Node.js code on the testrunner.
 * Keep the *Command line args* tab off (`ALLOWCOMMANDLINE=false`, the default). The options can make the testrunner open URLs that do not match `VALID_TEST_DOMAINS`. Even when it is on, the testrunner removes options that can run code or change the browser, for example `--preScript` and `--chrome.args`.
@@ -299,7 +302,7 @@ With `SITESPEEDIO_API_CONFIG_FILE` you can, for example, send the metrics of you
 ### Style the web GUI
 
 * `HTML_THEME` chooses between the two designs: `console` and `memphis`. The console design has a light and a dark mode that follow the settings of the user.
-* `HTML_INTRO` adds a text under the logo on the start page, for example which web sites users can test. Only the person who sets up the server writes the text, so HTML is allowed.
+* `HTML_INTRO` adds a text under the logo on the start page, for example what the server is for. Only the person who sets up the server writes the text, so HTML is allowed. When `VALID_TEST_DOMAINS` is a list of domains, the start page lists them under the text, so you do not need to write them there.
 * `HTML_URLPLACEHOLDER` changes the example in the URL field, and `HTML_OGIMAGE` sets the image of a link preview in chat and social media.
 * `HTML_DOMAINREQUESTURL` links the error page for a web site that is not allowed to a page where users can ask you to add it.
 * `html.logo`, `html.logoHeader` and the favicons in the server configuration file change the images.
