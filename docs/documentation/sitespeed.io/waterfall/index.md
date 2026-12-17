@@ -52,7 +52,7 @@ The thick part of the bar has the color of the content type: blue for HTML, oran
 
 ## The vertical lines
 
-The vertical lines show what happened on the page while the requests loaded. Move the mouse over a line to see its name and time. If the test has a video, you also see a frame from the video: what the screen looked like at that time (the last frame at or before the line). The frames come from the run that the waterfall shows first, so you do not get them when you choose another HAR.
+The vertical lines show what happened on the page while the requests loaded. Move the mouse over a line to see its name and time. If the test has a video, you also see a frame from the video: what the screen looked like at that time (the first frame up to 35 ms after the line, because a paint shows in the video about one frame after the browser's paint time, else the last frame before the line). The frames come from the run that the waterfall shows first, so you do not get them when you choose another HAR.
 
 * **Page metrics**: First paint, First Contentful Paint (FCP), Largest Contentful Paint (LCP, the dashed line), DOMContentLoaded, DOM interactive and Load. The legend above the waterfall shows the color of each line.
 * **User Timing marks & visual metrics**: the [User Timing](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/User_timing) marks that the page sets, and First Visual Change, Visual Complete 85% and Last Visual Change if you test with `--video --visualMetrics`. The **User timings** row under the waterfall lists them with their times.
