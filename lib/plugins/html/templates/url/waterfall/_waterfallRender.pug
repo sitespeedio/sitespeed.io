@@ -1,15 +1,11 @@
 //- Shared waterfall rendering. Expects window.__waterfallBufferPromise to
 //- resolve to an ArrayBuffer/Uint8Array containing HAR bytes.
 script(src= assetsPath + 'js/waterfall-tools.min.js')
-//- The filmstrip of the run that the waterfall shows first: the median run
-//- on the summary page, the run itself on a run page. The frame time is in
-//- the file name (ms_000466.jpg); frame.time is the time of the filmstrip slot.
+//- All video frames of the run that the waterfall shows first: the median
+//- run on the summary page, the run itself on a run page. Not `filmstrip`:
+//- it keeps one frame per 100 ms and drops the frames between.
 - const wtFilmstripRun = medianRun ? medianRun.runIndex : iteration
-- const wtFrames = []
-- for (const frame of (typeof filmstrip !== 'undefined' && filmstrip) || []) {
--   const src = 'data/filmstrip/' + wtFilmstripRun + '/' + frame.file
--   if (wtFrames.length === 0 || wtFrames[wtFrames.length - 1].src !== src) wtFrames.push({ t: Number.parseInt(frame.file.slice(3), 10), src })
-- }
+- const wtFrames = ((typeof filmstripFrames !== 'undefined' && filmstripFrames) || []).map(frame => ({ t: frame.time, src: 'data/filmstrip/' + wtFilmstripRun + '/' + frame.file }))
 script(type='text/javascript').
   (async function () {
     const rawBuffer = await window.__waterfallBufferPromise;
@@ -144,17 +140,21 @@ script(type='text/javascript').
     const fmtTooltipMs = ms => (ms == null || !isFinite(ms)) ? ''
       : (ms < 1000 ? Math.round(ms) + 'ms' : (ms / 1000).toFixed(3) + 's');
     // Show what the screen looked like at the metric under the cursor:
-    // the last filmstrip frame at or before that time. We only have the
+    // the video frame at that time (see frameAt). We only have the
     // frames of the first HAR page, not of the other runs.
     const filmstripFrames = !{JSON.stringify(wtFrames)};
     const tooltipFrame = document.createElement('img');
     tooltipFrame.alt = '';
     const tooltipFrameCaption = document.createElement('span');
     tooltipFrameCaption.className = 'wt-tooltip-frame-caption';
+    // A paint shows in the video about one frame after the time that the
+    // browser gives. Take the first frame up to one video frame (30 fps)
+    // after the line, else the last frame before it.
+    const NEXT_FRAME_MS = 35;
     const frameAt = ms => {
       let frame;
       for (const f of filmstripFrames) {
-        if (f.t > ms) break;
+        if (f.t >= ms) return f.t <= ms + NEXT_FRAME_MS ? f : frame;
         frame = f;
       }
       return frame;
