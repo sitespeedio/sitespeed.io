@@ -339,6 +339,9 @@ if hasVideo || hasFilmstrip
         //- starting past the end are dropped and a straddler clamps.
         - const whyPageinfo = whyBt ? (isSummary ? (whyBt.pageSummary && whyBt.pageSummary.browserScripts && whyBt.pageSummary.browserScripts[medianRun.runIndex - 1] ? whyBt.pageSummary.browserScripts[medianRun.runIndex - 1].pageinfo : undefined) : (whyBt.run ? whyBt.run.pageinfo : undefined)) : undefined
         - const busyTasks = ((whyPageinfo && whyPageinfo.longTask) || []).filter(task => task.startTime < renderingEnd)
+        //- The CPU tab numbers the long tasks of the same run in time
+        //- order (#long-task-N), so a click on a bar can open it there.
+        - const busyTaskStarts = ((whyPageinfo && whyPageinfo.longTask) || []).filter(task => typeof task.startTime === 'number').map(task => task.startTime).sort((a, b) => a - b)
         .rendering-timeline#rendering-timeline(data-end=renderingEnd)
           .rendering-axis#rendering-axis
           .rendering-axis-fill#rendering-fill
@@ -347,7 +350,7 @@ if hasVideo || hasFilmstrip
               each task in busyTasks
                 - const busyLeft = task.startTime / renderingEnd * 100
                 - const busyWidth = (Math.min(task.startTime + task.duration, renderingEnd) - task.startTime) / renderingEnd * 100
-                span.rendering-busy-bar(style='left: ' + busyLeft.toFixed(2) + '%; width: ' + Math.max(busyWidth, 0.4).toFixed(2) + '%', title='Main thread busy ' + Math.round(task.duration) + ' ms at ' + h.time.ms(Math.round(task.startTime)))
+                a.rendering-busy-bar(href='#long-task-' + (busyTaskStarts.indexOf(task.startTime) + 1), onclick='const cpuTab = document.querySelector("#tabs #cpu"); if (cpuTab) selectTab(cpuTab, false)', style='left: ' + busyLeft.toFixed(2) + '%; width: ' + Math.max(busyWidth, 0.4).toFixed(2) + '%', title='Main thread busy ' + Math.round(task.duration) + ' ms at ' + h.time.ms(Math.round(task.startTime)) + '. Click to see the long task on the CPU tab.')
           .rendering-playhead#rendering-playhead
           //- Early milestones are often a few ms apart, and their labels
           //- covered each other. A label goes in the first of two rows

@@ -320,6 +320,14 @@
   background: $color--error;
   opacity: 0.75;
   pointer-events: auto;
+  cursor: pointer;
+
+  // The bar is only 4px high: a larger area is easier to click
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
 }
 
 .rendering-tick {
