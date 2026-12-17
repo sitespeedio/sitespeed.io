@@ -66,7 +66,7 @@ Under the requests is the **Long Tasks** lane. A long task is a time when the ma
 ## Controls
 
 * **Page metrics**, **User Timing marks & visual metrics** and **Long tasks** show or hide the lines and the long tasks lane.
-* **Connection view** shows one row for each network connection instead of one row for each request. Use it to see how many connections the page opened and how the requests shared them.
+* **Connection view** shows one row for each network connection instead of one row for each request. Use it to see how many connections the page opened and how the requests shared them. Firefox does not have it: the HAR from Firefox has no connection ids, because WebDriver BiDi does not give them yet.
 * **Filter requests by URL** shows only the requests that contain the text you type. The counter shows how many requests match.
 * **Zoom**: press the mouse button in the waterfall and drag to the left or right to zoom in on that time. On a touch screen, pinch. Click **Reset zoom** to see all the requests again.
 * **Download HAR** gives you the HAR file. You can open it in other tools, for example the Network panel in Chrome DevTools.
