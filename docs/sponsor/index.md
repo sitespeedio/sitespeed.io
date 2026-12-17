@@ -40,7 +40,7 @@ Every expense is public on [Open Collective](https://opencollective.com/sitespee
 * You choose which web sites your location can test: every web site, or only your own.
 * We set up, update and look after the server.
 
-Contact [Peter Hedenskog](mailto:peter@soulgalore.com) if you want to support a test location.
+A test location costs $250 per month, paid through [Open Collective](https://opencollective.com/sitespeedio), where you get the invoices. Contact [Peter Hedenskog](mailto:peter@soulgalore.com) before you pay: we set up the server when we have agreed on the details.
 
 ### What you get, and what you do not get
 Supporting a test location is not a way to influence sitespeed.io:
