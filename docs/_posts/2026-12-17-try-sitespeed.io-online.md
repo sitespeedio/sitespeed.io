@@ -34,7 +34,7 @@ online.sitespeed.io runs the newest, not yet released sitespeed.io (the `main` b
 
 ## What you can test
 
-Anyone can use the server, so it only tests the sites that we have added: today sitespeed.io, wikipedia.org, gitlab.com and mozilla.org, and their subdomains. The start page lists them under *Which sites can I test?*.
+Anyone can use the server, so it only tests the sites that we have added: today sitespeed.io, wikipedia.org, mozilla.org and firefox.com, and their subdomains. The start page lists them under *Which sites can I test?*.
 
 Want to test your own site? [Ask us to add it](https://github.com/sitespeedio/onlinetest/issues/new?template=add-domain.yml) and tell us what you want to test. Everybody can see the results, so we do not add sites with adult content, gambling or malware, and I decide which sites to add.
 
