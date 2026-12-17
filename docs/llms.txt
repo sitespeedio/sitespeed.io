@@ -53,6 +53,16 @@ This file lists the current documentation. Older blog posts, forum answers and t
 - [Webhook](https://www.sitespeed.io/documentation/sitespeed.io/webhook/): POST a JSON summary of each run to a URL (`--webhook.url`)
 - [Browsertime details](https://www.sitespeed.io/documentation/browsertime/details/): Browsertime output (`browsertime.json` and the HAR file)
 
+## Run your own test server (onlinetest)
+
+onlinetest is a web GUI and an API that send sitespeed.io tests to your own test machines. You deploy it with Docker Compose and `./deploy/update.sh` from the onlinetest repository. online.sitespeed.io is our own public server: its settings are not defaults for your server.
+
+- [onlinetest](https://www.sitespeed.io/documentation/onlinetest/): Install, deploy on one or many servers, update, and all settings
+- [Production guide](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md): Reverse proxy, firewall, backups and upgrade notes for each major version
+- [.env.example](https://github.com/sitespeedio/onlinetest/blob/main/.env.example): Each setting in `.env`, with examples
+- [AGENTS.md](https://github.com/sitespeedio/onlinetest/blob/main/AGENTS.md): The rules that break an install when you forget them, for AI agents that deploy or change onlinetest
+- [How online.sitespeed.io is set up](https://www.sitespeed.io/documentation/onlinetest/online-sitespeed-io/): What our public server runs and its limits
+
 ## Optional
 
 - [Upgrade guide](https://www.sitespeed.io/documentation/sitespeed.io/upgrade/): Breaking changes between major versions, and how old APIs map to new ones
