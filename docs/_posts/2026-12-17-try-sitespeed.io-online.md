@@ -11,7 +11,7 @@ nav: blog
 
 # Try sitespeed.io online
 
-For years, the first step with sitespeed.io has been to install Docker or Node.js. That is fine for developers but for managers it's been a little bit hard. So now you can try it in your browser: go to [online.sitespeed.io](https://online.sitespeed.io), add a URL, and in a minute or two you get the sitespeed.io report. There's a coyple of domains you can test.
+For years, the first step with sitespeed.io has been to install Docker or Node.js. That is fine for developers but for managers it's been a little bit hard. So now you can try it in your browser: go to [online.sitespeed.io](https://online.sitespeed.io), add a URL, and in a minute or two you get the sitespeed.io report. There's a couple of domains you can test.
 
 ![The start page of online.sitespeed.io]({{site.baseurl}}/img/onlinestartscreen.png)
 {: .img-thumbnail}
@@ -24,7 +24,7 @@ You get the same HTML report as when you run sitespeed.io yourself, and each tes
 * The waterfall, with the long tasks of the main thread under the requests. Click a long task and you get to the CPU tab, where each long task has the scripts that ran and how much time went to style and layout.
 * The CPU time of the main thread and of third-party scripts (`--cpu`).
 * The Largest Contentful Paint element and the layout shifts drawn on the video frames, so you can see which element it is.
-* The Coach, with advice on how to make the page faster and the qualiry of the page.
+* The Coach, with advice on how to make the page faster and the quality of the page.
 
 You can test in Chrome, Firefox and Edge, on desktop or as an emulated phone, with different connectivity. On the *Replay* tab you can test against a [WebPageReplay]({{site.baseurl}}/documentation/sitespeed.io/webpagereplay/) recording of the page: that takes away most of the noise from the network and the server, so a change to the page itself is easier to see. On the search page you can tick two tests and compare them.
 
