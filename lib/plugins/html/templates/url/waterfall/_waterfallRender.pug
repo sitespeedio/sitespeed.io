@@ -1,6 +1,15 @@
 //- Shared waterfall rendering. Expects window.__waterfallBufferPromise to
 //- resolve to an ArrayBuffer/Uint8Array containing HAR bytes.
 script(src= assetsPath + 'js/waterfall-tools.min.js')
+//- The filmstrip of the run that the waterfall shows first: the median run
+//- on the summary page, the run itself on a run page. The frame time is in
+//- the file name (ms_000466.jpg); frame.time is the time of the filmstrip slot.
+- const wtFilmstripRun = medianRun ? medianRun.runIndex : iteration
+- const wtFrames = []
+- for (const frame of (typeof filmstrip !== 'undefined' && filmstrip) || []) {
+-   const src = 'data/filmstrip/' + wtFilmstripRun + '/' + frame.file
+-   if (wtFrames.length === 0 || wtFrames[wtFrames.length - 1].src !== src) wtFrames.push({ t: Number.parseInt(frame.file.slice(3), 10), src })
+- }
 script(type='text/javascript').
   (async function () {
     const rawBuffer = await window.__waterfallBufferPromise;
@@ -134,6 +143,34 @@ script(type='text/javascript').
     // entries. Render whichever the cursor is over (or both, when stacked).
     const fmtTooltipMs = ms => (ms == null || !isFinite(ms)) ? ''
       : (ms < 1000 ? Math.round(ms) + 'ms' : (ms / 1000).toFixed(3) + 's');
+    // Show what the screen looked like at the metric under the cursor:
+    // the last filmstrip frame at or before that time. We only have the
+    // frames of the first HAR page, not of the other runs.
+    const filmstripFrames = !{JSON.stringify(wtFrames)};
+    const tooltipFrame = document.createElement('img');
+    tooltipFrame.alt = '';
+    const tooltipFrameCaption = document.createElement('span');
+    tooltipFrameCaption.className = 'wt-tooltip-frame-caption';
+    const frameAt = ms => {
+      let frame;
+      for (const f of filmstripFrames) {
+        if (f.t > ms) break;
+        frame = f;
+      }
+      return frame;
+    };
+    let lastTooltipEvent;
+    const placeTooltip = ev => {
+      let x = ev.clientX + 14;
+      let y = ev.clientY + 14;
+      if (x + tooltip.offsetWidth > window.innerWidth) x = window.innerWidth - tooltip.offsetWidth - 8;
+      if (y + tooltip.offsetHeight > window.innerHeight) y = window.innerHeight - tooltip.offsetHeight - 8;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    };
+    tooltipFrame.addEventListener('load', () => {
+      if (lastTooltipEvent && tooltip.style.display === 'block') placeTooltip(lastTooltipEvent);
+    });
     const onHover = (payload, metrics) => {
       if (!tooltip) return;
       const lines = [];
@@ -163,15 +200,22 @@ script(type='text/javascript').
         if (i > 0) tooltip.appendChild(document.createElement('br'));
         tooltip.appendChild(document.createTextNode(lines[i]));
       }
+      // Lines close together share the tooltip. Use the latest one, so the
+      // frame shows the paints and not the screen just before them.
+      const metricTimes = metrics ? [...(metrics.pageMetrics || []), ...(metrics.userTiming || [])].map(m => m.time) : [];
+      const frame = metricTimes.length > 0 && currentPageId === initialPageId ? frameAt(Math.max(...metricTimes)) : undefined;
+      if (frame) {
+        const src = new URL(frame.src, location.href).href;
+        if (tooltipFrame.src !== src) tooltipFrame.src = src;
+        tooltipFrameCaption.textContent = 'Screen at ' + fmtTooltipMs(frame.t);
+        tooltip.appendChild(tooltipFrame);
+        tooltip.appendChild(tooltipFrameCaption);
+      }
       tooltip.style.display = 'block';
       const ev = (payload && payload.event) || (metrics && metrics.event);
       if (ev) {
-        let x = ev.clientX + 14;
-        let y = ev.clientY + 14;
-        if (x + tooltip.offsetWidth > window.innerWidth) x = window.innerWidth - tooltip.offsetWidth - 8;
-        if (y + tooltip.offsetHeight > window.innerHeight) y = window.innerHeight - tooltip.offsetHeight - 8;
-        tooltip.style.left = x + 'px';
-        tooltip.style.top = y + 'px';
+        lastTooltipEvent = ev;
+        placeTooltip(ev);
       }
     };
 

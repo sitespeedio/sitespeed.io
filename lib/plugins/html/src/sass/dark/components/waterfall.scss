@@ -225,6 +225,21 @@
   box-shadow: $shadow--md;
 }
 
+// The filmstrip frame at the metric under the cursor.
+#wt-tooltip img {
+  display: block;
+  width: 320px;
+  height: auto;
+  margin-top: 6px;
+  border-radius: $radius--sm;
+}
+
+.wt-tooltip-frame-caption {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.75;
+}
+
 //
 // Per-request detail panel.
 //
