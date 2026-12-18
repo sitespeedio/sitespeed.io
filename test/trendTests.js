@@ -84,6 +84,18 @@ test('A clear but too small change is not slower', t => {
   t.is(getVerdict([1000, 1000], [1050, 1050], 0.001, 10, 100).isSlower, 0);
 });
 
+test('Windows with the same values get p 1, not the text', t => {
+  const verdict = getVerdict(
+    [525_086, 525_086],
+    [525_086, 525_086],
+    'Datasets are identical',
+    10,
+    100
+  );
+  t.is(verdict.pValue, 1);
+  t.is(verdict.isSlower, 0);
+});
+
 test('A big change that is not clear is not slower', t => {
   t.is(getVerdict([1000, 1000], [1200, 1200], 0.2, 10, 100).isSlower, 0);
 });
