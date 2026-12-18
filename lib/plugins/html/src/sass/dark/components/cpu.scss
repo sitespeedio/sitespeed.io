@@ -337,6 +337,13 @@ a.cpu-site-link {
 .cpu-cat-seg--scriptEvaluation     { background: rgb(245, 124, 80); }
 .cpu-cat-seg--garbageCollection    { background: rgb(33, 194, 162); }
 .cpu-cat-seg--other                { background: rgb(160, 160, 160); }
+// Firefox's categories get the colour of the nearest Chrome category
+.cpu-cat-seg--layout               { background: rgb(178, 234, 148); }
+.cpu-cat-seg--javaScript           { background: rgb(245, 124, 80); }
+.cpu-cat-seg--gcCc                 { background: rgb(33, 194, 162); }
+.cpu-cat-seg--graphics             { background: rgb(196, 154, 232); }
+.cpu-cat-seg--dom                  { background: rgb(130, 181, 252); }
+.cpu-cat-seg--network              { background: rgb(254, 197, 132); }
 
 .cpu-cat-legend {
   display: flex;

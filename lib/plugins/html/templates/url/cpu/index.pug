@@ -1,7 +1,13 @@
 include ../includes/_quicklinks
 
 - const browsertime = medianRun ? (pageInfo.data.browsertime ? pageInfo.data.browsertime.pageSummary.browserScripts[medianRun.runIndex - 1]: undefined) : pageInfo.data.browsertime.run
-- const cpu = medianRun ? (pageInfo.data.browsertime ? pageInfo.data.browsertime.pageSummary.cpu[medianRun.runIndex - 1]: undefined) : pageInfo.data.browsertime.run.cpu
+- const measuredCpu = medianRun ? (pageInfo.data.browsertime ? pageInfo.data.browsertime.pageSummary.cpu[medianRun.runIndex - 1]: undefined) : pageInfo.data.browsertime.run.cpu
+//- Firefox without the Gecko profiler in the timed runs: with
+//- --enableProfileRun the summary page gets the time per category and per
+//- script from the profile of the extra run.
+- const geckoProfileCpu = medianRun && pageInfo.data.browsertime && pageInfo.data.browsertime.pageSummary.geckoProfileCpu ? pageInfo.data.browsertime.pageSummary.geckoProfileCpu.data : undefined
+- const cpuFromProfileRun = !(measuredCpu && measuredCpu.categories) && !!geckoProfileCpu
+- const cpu = cpuFromProfileRun ? geckoProfileCpu : measuredCpu
 //- The Long Animation Frames deep dive (./loaf.pug) renders on this
 //- tab — frames ARE the main-thread story — and needs the same run's
 //- timings for its FCP/LCP/load placement.
@@ -230,6 +236,24 @@ if options.browser === 'chrome' && (!cpu || !cpu.categories) && !(options.browse
         code --enableProfileRun
         | &nbsp;to see where main-thread time went, blocking time and CPU cost per script, module and function, forced reflows and frame stability. The data is collected in one extra run, so the timing metrics of your measured runs stay untouched.
 
+//- Firefox has no Long Task API for pages and --cpu does not start the
+//- Gecko profiler, so without it the tab is empty. Tell what turns it on.
+if options.browser === 'firefox' && (!cpu || !cpu.categories) && !(options.browsertime && options.browsertime.firefox && options.browsertime.firefox.geckoProfiler) && !(options.browsertime && options.browsertime.enableProfileRun)
+  .cpu-callout
+    .cpu-callout-icon(aria-hidden='true')
+      svg(width='28', height='28', viewbox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2', stroke-linecap='round', stroke-linejoin='round')
+        path(d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5')
+        path(d='M9 18h6')
+        path(d='M10 22h4')
+    .cpu-callout-body
+      .cpu-callout-headline Get CPU data for Firefox with one extra run
+      .cpu-callout-detail
+        | Firefox has no Long Task API for pages, so the CPU data comes from the Gecko profiler. Run with&nbsp;
+        code --enableProfileRun
+        | &nbsp;to see where the main-thread time went and the CPU time per script. The profiler runs in one extra run, so the timing metrics of your measured runs stay untouched. To also get the long tasks, run every iteration with&nbsp;
+        code --firefox.geckoProfiler
+        | : the profiler makes the page a little slower, so the timings get a little slower too.
+
 //- Long tasks: KPI tiles for the headline numbers, then the
 //- before/after breakdown as a small definition list, and the
 //- individual long tasks as a sortable table at the bottom.
@@ -454,10 +478,15 @@ if cpu && cpu.categories
   h3
     +cpuIcon('piechart')
     | Where the time went
+    if cpuFromProfileRun
+      span.profile-run-badge(title=profileRunExplanation) Profile run
   //- The blocking card above shows the same categories but only for
   //- the blocking share - without the scope sentence readers can't
   //- tell why the two bars disagree.
-  p.small All main-thread work during the full page load, not just the share that blocked input. Calculated from the Chrome trace.
+  if options.browser === 'firefox'
+    p.small All main-thread work during the full page load, from the Gecko profile, in Firefox's own categories.#{cpuFromProfileRun ? ' The data comes from the extra profile run, not from the timed iterations.' : ''}
+  else
+    p.small All main-thread work during the full page load, not just the share that blocked input. Calculated from the Chrome trace.
   - const catTotal = Object.values(cpu.categories).reduce((s, v) => s + v, 0)
   - const catEntries = Object.entries(cpu.categories).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1])
   .listing-card
@@ -496,51 +525,54 @@ if cpu && cpu.categories
   //- .cov-method details/summary card from the coverage tab (generic
   //- chevron-card styling despite the name). The per-page RunTask
   //- number lives inside the 'other' definition.
-  details.cov-method
-    summary What do these categories mean?
-    .cov-method-body
-      //- Each definition leads with the human name the legends use;
-      //- the raw trace key follows as a badge because that's the name
-      //- in the JSON data and the exported metrics.
-      dl.cpu-cat-defs
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--parseHTML
-          | Parsing HTML & CSS
-          code.cpu-cat-key parseHTML
-        dd Reading the HTML and CSS and building the page structure. Grows with document size — a big server-rendered page costs more here.
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--styleLayout
-          | Style & layout
-          code.cpu-cat-key styleLayout
-        dd Working out which CSS rules apply and where every element goes on the page. Grows with DOM size and selector complexity.
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--scriptParseCompile
-          | Parsing & compiling JavaScript
-          code.cpu-cat-key scriptParseCompile
-        dd Parsing and compiling JavaScript before it can run — the cost of shipping bytes of JS, even unused ones.
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--scriptEvaluation
-          | Running JavaScript
-          code.cpu-cat-key scriptEvaluation
-        dd Running JavaScript: event handlers, timers, promise callbacks and script execution.
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--paintCompositeRender
-          | Paint & composite
-          code.cpu-cat-key paintCompositeRender
-        dd Painting pixels and assembling layers into the frames you see on screen.
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--garbageCollection
-          | Garbage collection
-          code.cpu-cat-key garbageCollection
-        dd Reclaiming memory JavaScript no longer uses. A lot of it means allocation-heavy code.
-        dt
-          span.cpu-cat-swatch.cpu-cat-seg--other
-          | Other browser work (scheduling)
-          code.cpu-cat-key other
-        dd
-          | Chrome’s own task management: per-task overhead and thousands of sub-millisecond scheduler ticks — not page work you can attribute or optimize away.
-          if schedulingMs > 0
-            |  On this page #{h.time.ms(schedulingMs.toFixed(0))} of it is this per-task bookkeeping (RunTask self time in the trace).
+  //- The definitions are for Chrome's categories; Firefox's are named in
+  //- the legend.
+  if options.browser !== 'firefox'
+    details.cov-method
+      summary What do these categories mean?
+      .cov-method-body
+        //- Each definition leads with the human name the legends use;
+        //- the raw trace key follows as a badge because that's the name
+        //- in the JSON data and the exported metrics.
+        dl.cpu-cat-defs
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--parseHTML
+            | Parsing HTML & CSS
+            code.cpu-cat-key parseHTML
+          dd Reading the HTML and CSS and building the page structure. Grows with document size — a big server-rendered page costs more here.
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--styleLayout
+            | Style & layout
+            code.cpu-cat-key styleLayout
+          dd Working out which CSS rules apply and where every element goes on the page. Grows with DOM size and selector complexity.
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--scriptParseCompile
+            | Parsing & compiling JavaScript
+            code.cpu-cat-key scriptParseCompile
+          dd Parsing and compiling JavaScript before it can run — the cost of shipping bytes of JS, even unused ones.
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--scriptEvaluation
+            | Running JavaScript
+            code.cpu-cat-key scriptEvaluation
+          dd Running JavaScript: event handlers, timers, promise callbacks and script execution.
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--paintCompositeRender
+            | Paint & composite
+            code.cpu-cat-key paintCompositeRender
+          dd Painting pixels and assembling layers into the frames you see on screen.
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--garbageCollection
+            | Garbage collection
+            code.cpu-cat-key garbageCollection
+          dd Reclaiming memory JavaScript no longer uses. A lot of it means allocation-heavy code.
+          dt
+            span.cpu-cat-swatch.cpu-cat-seg--other
+            | Other browser work (scheduling)
+            code.cpu-cat-key other
+          dd
+            | Chrome’s own task management: per-task overhead and thousands of sub-millisecond scheduler ticks — not page work you can attribute or optimize away.
+            if schedulingMs > 0
+              |  On this page #{h.time.ms(schedulingMs.toFixed(0))} of it is this per-task bookkeeping (RunTask self time in the trace).
 
 //- CPU time per script — the top of the drill-down ladder: which
 //- URL is costing main thread. Capped at top 10 because longer
@@ -550,6 +582,8 @@ if cpu && cpu.urls && cpu.urls.length > 0
   h3
     +cpuIcon('filecode')
     | CPU time per script
+    if cpuFromProfileRun
+      span.profile-run-badge(title=profileRunExplanation) Profile run
   - const topUrls = cpu.urls.slice(0, 10)
   - const urlMax = topUrls[0].value
   .listing-card
