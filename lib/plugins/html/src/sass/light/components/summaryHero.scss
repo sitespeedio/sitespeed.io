@@ -247,11 +247,30 @@
   // Timeline fill colours (decorative): network → render-blocking →
   // largest paint → tail. Kept as literals so the band reads the same
   // in both themes.
-  &--net { background: #b91c1c; }
-  &--rb { background: #d97706; }
-  &--lp { background: #0095d2; }
-  &--tail { background: #7c3aed; }
+  // Red and amber grade a metric in the rest of the report, so the phases
+  // use colours that do not tell good from bad.
+  &--net { background: #7c3aed; }
+  &--rb { background: #2563eb; }
+  &--lp { background: #0e7490; }
+  &--tail { background: #64748b; }
+  &--after { background: repeating-linear-gradient(135deg, #cbd5e1 0 4px, #e2e8f0 4px 8px); }
+  &--after .summary-seg-label { color: #334155; text-shadow: none; }
 }
+
+.summary-phase-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+  color: $color--text-secondary;
+
+  li { display: flex; align-items: center; gap: 6px; }
+}
+.summary-phase-swatch { width: 10px; height: 10px; border-radius: 2px; }
+.summary-phase-ms { color: $color--text-muted; font-variant-numeric: tabular-nums; }
 
 .summary-seg-label {
   color: #fff;
