@@ -361,10 +361,12 @@ $loaf--layout: #f472b6;
 //
 // LCP card — dark
 //
-$lcp--ttfb: #f87171;
-$lcp--resource-delay: #fbbf24;
-$lcp--resource-load: #38bdf8;
-$lcp--render-delay: #a78bfa;
+// The same colours as the loading timeline on the summary page, where TTFB
+// is the network phase. Red and amber grade a metric in the report.
+$lcp--ttfb: #7c3aed;
+$lcp--resource-delay: #2563eb;
+$lcp--resource-load: #0e7490;
+$lcp--render-delay: #64748b;
 
 .lcp-card {
   background: $color--surface-card;

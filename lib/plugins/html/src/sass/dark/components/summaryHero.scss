@@ -239,6 +239,8 @@
 
 .summary-seg {
   position: relative;
+  // The label shows only when the segment has room for it, also on a phone.
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -270,6 +272,10 @@
 }
 .summary-phase-swatch { width: 10px; height: 10px; border-radius: 2px; }
 .summary-phase-ms { color: $color--text-muted; font-variant-numeric: tabular-nums; }
+
+@container (max-width: 140px) {
+  .summary-seg-label { display: none; }
+}
 
 .summary-seg-label {
   color: #fff;

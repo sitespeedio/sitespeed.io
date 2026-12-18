@@ -373,10 +373,12 @@ $loaf--layout: #db2777;          // pink — layout, when Chrome splits it from 
 // LCP card — hero render time + phase breakdown + element / DOM-path
 // metadata, side-by-side with the screenshot column.
 //
-$lcp--ttfb: #b91c1c;
-$lcp--resource-delay: #d97706;
-$lcp--resource-load: #0095d2;
-$lcp--render-delay: #7c3aed;
+// The same colours as the loading timeline on the summary page, where TTFB
+// is the network phase. Red and amber grade a metric in the report.
+$lcp--ttfb: #7c3aed;
+$lcp--resource-delay: #2563eb;
+$lcp--resource-load: #0e7490;
+$lcp--render-delay: #64748b;
 
 .lcp-card {
   background: $color--surface-card;

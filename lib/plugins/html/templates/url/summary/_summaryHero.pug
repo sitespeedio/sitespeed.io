@@ -91,7 +91,10 @@
 //- Draws the milestone flags over the phase band. A mixin so both hero
 //- branches share it; segments/flags/axis passed as args because
 //- mixins can't see the psv* consts above.
-mixin phaseTimeline(segments, flags, axisEnd)
+mixin phaseTimeline(allSegments, flags, axisEnd)
+  //- A phase of 0 ms, for example when FCP and LCP are the same paint, has
+  //- no width and only adds a "0 ms" line to the legend.
+  - const segments = allSegments.filter(s => Math.round(s.ms) > 0)
   //- Milestones close to each other (FCP and LCP are often the same
   //- paint) share one flag, or their labels cover each other. A flag near
   //- an end of the axis grows inwards, so that it stays in the card.
