@@ -65,6 +65,8 @@ Remember that the API points out the element that has shifted, not the element t
 
 INP is the Core Web Vital for responsiveness — it measures the latency of every user interaction with the page and reports the worst (or near-worst) one. To get INP you need to actually interact with the page, which means [scripting](/documentation/sitespeed.io/scripting/). Once interactions happen, sitespeed.io collects INP via the [Event Timing API](https://w3c.github.io/event-timing/) and surfaces it on the metrics tab next to LCP and CLS.
 
+INP ends at the next paint after the interaction, but the content that the interaction shows, like a new list or an opened menu, can paint later. In Chrome the INP card also shows when the largest content that the interaction painted was on the screen, and which element it was ([Interaction Contentful Paint](https://github.com/WICG/soft-navigations)). Content that paints later, for example an image that loads after the interaction or an element added by a `setTimeout`, is not counted for the interaction.
+
 ### Total Blocking Time (TBT) / First Input Delay
 Total blocking time is harder to measure: it really depends on what CPU you use when you run your tests (test on real mobile phones!). Total blocking time uses the [Long Tasks API](https://w3c.github.io/longtasks/) to get long-running tasks. The API has very limited support for showing what causes the long tasks. Note that INP has replaced FID as a Core Web Vital — TBT remains a useful lab proxy when you can't drive interactions in scripting.
 
