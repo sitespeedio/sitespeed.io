@@ -99,9 +99,19 @@
 
 .trend-baseline {
   position: absolute;
-  left: 0;
-  right: 0;
   border-top: 1px dashed $color--border-strong;
+}
+
+.trend-band {
+  position: absolute;
+  right: 0;
+  background: rgba($cmp--baseline, 0.22);
+}
+
+.trend-current-median {
+  position: absolute;
+  right: 0;
+  border-top: 2px solid $cmp--current;
 }
 
 .trend-dot {
@@ -177,6 +187,19 @@ a.trend-dot {
   display: inline-block;
   width: 18px;
   border-top: 1px dashed $color--border-strong;
+}
+
+.trend-swatch--band {
+  display: inline-block;
+  width: 18px;
+  height: 9px;
+  background: rgba($cmp--baseline, 0.22);
+}
+
+.trend-swatch--current-median {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid $cmp--current;
 }
 
 .cmp-metric-delta small.trend-limit { color: $color--error; }

@@ -117,6 +117,11 @@ if tests.length > 0
       - const small = smallChange(verdict)
       - const tone = slow ? 'cmp-metric--significant cmp-metric--error' : small ? 'cmp-metric--significant cmp-metric--warning' : ''
       - const currentLeft = (((slots - currentCount) / slots) * 100).toFixed(2)
+      - const baselineLeft = (((slots - required) / slots) * 100).toFixed(2)
+      //- The band is the middle 80 % of the tests before: the normal noise.
+      //- A test in the band is noise, many tests above it are a change.
+      - const baselineSorted = enough ? row.values.slice(tests.length - required, tests.length - currentCount).filter(value => value !== undefined).sort((a, b) => a - b) : []
+      - const band = baselineSorted.length > 0 ? { low: baselineSorted[Math.floor((baselineSorted.length - 1) * 0.1)], high: baselineSorted[Math.ceil((baselineSorted.length - 1) * 0.9)] } : undefined
       .cmp-metric(class=tone)
         .cmp-metric-name(title=row.metric)
           b= label(row.metric)
@@ -129,9 +134,14 @@ if tests.length > 0
           .trend-chart(role='img', aria-label=`${label(row.metric)} for each test`)
             if enough
               .trend-current(style=`left: ${currentLeft}%`)
+            if verdict && band
+              .trend-band(style=`left: ${baselineLeft}%; top: ${yPos(band.high)}%; bottom: ${(100 - Number(yPos(band.low))).toFixed(2)}%`)
             if verdict
               .trend-alert(style=`height: ${yPos(verdict.limit)}%`)
-              .trend-baseline(style=`top: ${yPos(verdict.baselineMedian)}%`)
+              //- Each median is drawn under the tests it comes from, so the
+              //- step between the lines is the change that is tested.
+              .trend-baseline(style=`top: ${yPos(verdict.baselineMedian)}%; left: ${baselineLeft}%; right: ${(100 - Number(currentLeft)).toFixed(2)}%`)
+              .trend-current-median(style=`top: ${yPos(verdict.currentMedian)}%; left: ${currentLeft}%`)
             - const edges = row.values.map(value => { if (value === undefined) return undefined; const y = Number(yPos(value)); return y < 0 ? 'high' : y > 100 ? 'low' : undefined; })
             //- Tests next to each other on the same edge get one label: one
             //- label for each test was drawn on top of the next. The label
@@ -193,8 +203,14 @@ if tests.length > 0
             | Older tests, not compared
         if hasVerdict
           span
+            span.trend-swatch--band
+            | Middle 80 % of the #{baselineCount} tests before: the normal noise
+          span
             span.trend-swatch--baseline
             | Median of the #{baselineCount} tests before
+          span
+            span.trend-swatch--current-median
+            | Median of the last #{currentCount} tests
           span
             span.trend-swatch--alert
             - const otherMinimums = [rows.some(row => isCLS(row.metric)) ? `${options.trend.minChangeCLS} for layout shift` : undefined, rows.some(row => isSize(row.metric)) ? `${h.size.format(options.trend.minChangeSize)} for sizes` : undefined].filter(Boolean)
