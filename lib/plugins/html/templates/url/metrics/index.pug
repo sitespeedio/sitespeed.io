@@ -33,6 +33,8 @@ if browsertime
   - metricsLinks.push({href: '#browsermetrics', label: 'Browser metrics'})
   if timings.elementTimings && Object.keys(timings.elementTimings).length > 0
     - metricsLinks.push({href: '#elementTimings', label: 'Element Timings'})
+  if timings.containerTimings && Object.keys(timings.containerTimings).length > 0
+    - metricsLinks.push({href: '#containerTimings', label: 'Container Timings'})
   if custom
     - metricsLinks.push({href: '#custom-scripts', label: 'Custom scripts'})
   if extras && Object.keys(extras).length > 0
@@ -238,6 +240,7 @@ if browsertime
   //- skip these so each block guards on the data being present.
   include ./firstInput.pug
   include ./elementTimings.pug
+  include ./containerTimings.pug
   include ./serverTimings.pug
 
   if custom
