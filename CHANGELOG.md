@@ -1,6 +1,23 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.4.0 - 2026-12-18
+
+### Added
+* Browsertime 29.9.0 with the new connectivity profile `wifi` (`-c wifi`): 240 Mbps down, 120 Mbps up and 1 ms RTT, like WebPageTest's WiFi profile. There was no profile between `cable` (5 Mbps) and `native`, and on a server in a data centre `native` is much faster than the connection of any user [#5120](https://github.com/sitespeedio/sitespeed.io/pull/5120) [#5121](https://github.com/sitespeedio/sitespeed.io/pull/5121). See the [Browsertime changelog](https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md).
+* Firefox tests get CPU data. A Firefox test with `--cpu` had an empty CPU tab, because Firefox gets its CPU data from the Gecko profiler, which makes the page slower. With `--enableProfileRun`, the summary page shows where the main-thread time went and the CPU time per script from the extra run, marked as profile run data. Without CPU data, the tab tells you how to get it [#5125](https://github.com/sitespeedio/sitespeed.io/pull/5125).
+* The CPU tab has a card for each long task, with why it ran: the scripts from the long animation frame at the same time, how they started, and how much time went to style and layout. Before, the tab only had totals, and the Long Task API never tells which script ran. On Wikipedia it shows that a 488 ms task was mostly style and layout forced by the startup module, not script work. Frames that blocked the main thread without a long task are listed too, because they are not in TBT [#5107](https://github.com/sitespeedio/sitespeed.io/pull/5107).
+* A click on a long task in the waterfall, in Visual progress or on the Rendering tab opens that task on the CPU tab, so you do not have to find it again by its time. Chrome run pages get the CPU tab also without `--cpu` [#5109](https://github.com/sitespeedio/sitespeed.io/pull/5109) [#5122](https://github.com/sitespeedio/sitespeed.io/pull/5122).
+* The waterfall shows the long tasks before First Contentful Paint. They were not drawn at all, and that is often the task that delays the first paint: on a Wikipedia replay the longest task of the run was only on the CPU tab. TBT does not count them, so the part of a task before FCP is grey [#5111](https://github.com/sitespeedio/sitespeed.io/pull/5111).
+* When you hover FCP, LCP or a User Timing mark in the waterfall, the tooltip shows the video frame of that time, so you see what the user saw without looking for the same time on the Rendering tab. It uses every frame of the video, not the 100 ms steps of the filmstrip, so a paint between two steps shows [#5117](https://github.com/sitespeedio/sitespeed.io/pull/5117) [#5118](https://github.com/sitespeedio/sitespeed.io/pull/5118).
+* A link to a page summary that you paste in Slack, Teams or Mastodon gets a preview with the median Web Vitals and their grades. With `--resultBaseURL`, the preview also has the screenshot of the median run [#5128](https://github.com/sitespeedio/sitespeed.io/pull/5128).
+
+### Fixed
+* In the waterfall, the runs in one HAR no longer share connections. Browsertime starts a new browser for each run, so the runs use the same connection ids, and the waterfall gave the later runs the connections of the first: in a 5-run HAR, 24 of 60 requests showed the connect and TLS times of another run [#5108](https://github.com/sitespeedio/sitespeed.io/pull/5108).
+* A page that is the same in every test, like a frozen copy of an article, got no Trend tab: the statistics gave a text instead of a p-value, and the tab failed. Such windows now never alert [#5123](https://github.com/sitespeedio/sitespeed.io/pull/5123).
+* The connection view is hidden when the HAR has no connection ids. The Firefox HAR has none yet, because WebDriver BiDi does not give them, so the view did nothing [#5124](https://github.com/sitespeedio/sitespeed.io/pull/5124).
+* Axe core 4.14.1 [#5126](https://github.com/sitespeedio/sitespeed.io/pull/5126).
+
 ## 44.3.0 - 2026-12-15
 
 ### Added
