@@ -56,7 +56,7 @@
 	<div class="white">
 		<div class="grid">
 			<div class="col-1-1">
-				<main role="main"{% if tags contains 'posts' or page.url contains '/release-notes/' %} data-pagefind-ignore{% endif %}>
+				<main role="main" containertiming="content"{% if tags contains 'posts' or page.url contains '/release-notes/' %} data-pagefind-ignore{% endif %}>
 					{{ content }}
 				</main>
 			</div>
