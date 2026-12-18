@@ -15,6 +15,7 @@ $loaf--work: #d97706;            // amber — script work
 $loaf--render: #16a34a;          // green — rendering
 $loaf--pre-layout: #0095d2;      // brand blue — pre-layout overhead
 $loaf--style-layout: #7c3aed;    // violet — style + layout
+$loaf--layout: #db2777;          // pink — layout, when Chrome splits it from style
 
 .loaf-card {
   background: $color--surface-card;
@@ -74,6 +75,7 @@ $loaf--style-layout: #7c3aed;    // violet — style + layout
   &.loaf-render { background: $loaf--render; }
   &.loaf-pre-layout { background: $loaf--pre-layout; }
   &.loaf-style-layout { background: $loaf--style-layout; }
+  &.loaf-layout { background: $loaf--layout; }
 }
 
 .loaf-legend {
@@ -104,6 +106,7 @@ $loaf--style-layout: #7c3aed;    // violet — style + layout
   &.loaf-render { background: $loaf--render; }
   &.loaf-pre-layout { background: $loaf--pre-layout; }
   &.loaf-style-layout { background: $loaf--style-layout; }
+  &.loaf-layout { background: $loaf--layout; }
 }
 
 .loaf-legend-label {
