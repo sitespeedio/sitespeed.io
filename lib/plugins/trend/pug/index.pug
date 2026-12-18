@@ -24,6 +24,15 @@
 - const day = timestamp => String(timestamp).slice(0, 16).replace('T', ' ')
 - const date = timestamp => String(timestamp).slice(0, 10)
 - const rows = followed.filter(metric => !missing.includes(metric) || tests.some(test => test.values[metric] !== undefined)).map(metric => ({ metric, verdict: get(trend.metrics, metric), values: tests.map(test => test.values[metric]) }))
+- const minChangeOf = metric => isCLS(metric) ? options.trend.minChangeCLS : isSize(metric) ? options.trend.minChangeSize : options.trend.minChangeValue
+- const median = values => { const sorted = [...values].sort((a, b) => a - b); const middle = Math.floor(sorted.length / 2); return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2; }
+//- The windows move with the page, so a page that gets a little slower
+//- each week never alerts. Compare the first tests in the history with the
+//- last tests, with the same limit as the alert but without the p-value.
+//- Only when the history is longer than the windows.
+- for (const row of rows) { const firstIndex = row.values.findIndex(value => value !== undefined); if (!row.verdict || !enough || firstIndex < 0 || firstIndex >= tests.length - required) continue; const oldMedian = median(row.values.filter(value => value !== undefined).slice(0, currentCount)); const change = row.verdict.currentMedian - oldMedian; row.creep = { from: date(tests[firstIndex].timestamp), oldMedian, change, percent: oldMedian > 0 ? (change / oldMedian) * 100 : 0, isSlower: row.verdict.isSlower !== 1 && change >= Math.max((oldMedian * options.trend.minChangePercent) / 100, minChangeOf(row.metric)) }; }
+- const crept = rows.filter(row => row.creep && row.creep.isSlower)
+- const creepText = row => hasPercent(row.metric, { baselineMedian: row.creep.oldMedian }) ? `${label(row.metric)} got ${Math.round(row.creep.percent)}% ${worse(row.metric)} since ${row.creep.from} (${format(row.metric, row.creep.oldMedian)} → ${format(row.metric, row.verdict.currentMedian)})` : `${label(row.metric)} went up from ${format(row.metric, row.creep.oldMedian)} to ${format(row.metric, row.verdict.currentMedian)} since ${row.creep.from}`
 - for (const [index, row] of rows.entries()) { const twin = rows.slice(0, index).find(other => JSON.stringify(other.values) === JSON.stringify(row.values)); row.twin = twin ? label(twin.metric) : undefined }
 //- The alert test is p below 0.01 AND the median above the limit. A row
 //- that passes only the p-value test moved for real, but too little.
@@ -73,6 +82,8 @@
           | Closest to an alert: #{label(closest.row.metric)} is #{changeText(closest.row.metric, v)} above the tests before. It alerts at #{signed(closest.row.metric, v.limit - v.baselineMedian)}.
         else
           | Every metric is at or below the median of the tests before.
+  if crept.length > 0
+    .cmp-verdict-sub #{crept.map(creepText).join(', ')}, too slowly for the trend to alert.
   if missing.length > 0 && tests.length > 0
     .cmp-verdict-sub This test has no #{missing.map(label).join(', ')}, so it does not count for that metric.
 
@@ -121,6 +132,7 @@ if tests.length > 0
       //- The band is the middle 80 % of the tests before: the normal noise.
       //- A test in the band is noise, many tests above it are a change.
       - const baselineSorted = enough ? row.values.slice(tests.length - required, tests.length - currentCount).filter(value => value !== undefined).sort((a, b) => a - b) : []
+      - const lastValues = enough ? row.values.slice(tests.length - currentCount).filter(value => value !== undefined) : []
       - const band = baselineSorted.length > 0 ? { low: baselineSorted[Math.floor((baselineSorted.length - 1) * 0.1)], high: baselineSorted[Math.ceil((baselineSorted.length - 1) * 0.9)] } : undefined
       .cmp-metric(class=tone)
         .cmp-metric-name(title=row.metric)
@@ -166,6 +178,21 @@ if tests.length > 0
           .trend-axis
             span= date(tests[0].timestamp)
             span= date(tests.at(-1).timestamp)
+          if verdict && band && lastValues.length > 0
+            - const above = lastValues.filter(value => value > band.high).length
+            - const below = lastValues.filter(value => value < band.low).length
+            - const ofLast = count => count === lastValues.length ? `All the last ${count} tests are` : `${count} of the last ${lastValues.length} tests ${count === 1 ? 'is' : 'are'}`
+            p.trend-note
+              if above === 0 && below === 0
+                | The last #{lastValues.length} tests are in the normal noise.
+              else if above > 0
+                | #{ofLast(above)} above the normal noise#{below > 0 ? `, ${below} below` : ''}.
+              else
+                | #{ofLast(below)} below the normal noise.
+              if row.creep
+                |
+                |
+                span(class=row.creep.isSlower ? 'trend-note-creep trend-note-creep--slower' : 'trend-note-creep') Since #{row.creep.from}: #{signed(row.metric, row.creep.change)}#{hasPercent(row.metric, { baselineMedian: row.creep.oldMedian }) ? ` (${percent(row.creep.percent)})` : ''}.
         .cmp-metric-delta(class=slow || small ? '' : 'cmp-metric-delta--quiet')
           if verdict
             b
