@@ -45,9 +45,21 @@
   grid-template-columns: 56px minmax(0, 1fr);
   column-gap: 6px;
 
-  .trend-axis {
+  .trend-axis,
+  .trend-note {
     grid-column: 2;
   }
+}
+
+.trend-note {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: $color--text-muted;
+}
+
+.trend-note-creep--slower {
+  color: $color--warning;
+  font-weight: 600;
 }
 
 .trend-scale {

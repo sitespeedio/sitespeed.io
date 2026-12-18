@@ -741,3 +741,76 @@ test('A new metric tells when it starts to compare', t => {
   t.regex(html, /compares from about 2026-11-16/);
   t.regex(html, /1 of 32/);
 });
+
+test('The Trend tab tells about a slow change the windows do not catch', t => {
+  // 4 ms slower for each test: the windows move with the page
+  const values = Array.from({ length: 56 }, (_, index) => 1200 + index * 4);
+  const tests = values.map((value, index) => ({
+    timestamp: new Date(
+      Date.UTC(2026, 10, 1) + index * 6 * 3_600_000
+    ).toISOString(),
+    values: { [LCP]: value }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          values.slice(24, 52),
+          values.slice(52),
+          0.001,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /No metric reached the alert limit/);
+  t.regex(
+    html,
+    /Largest contentful paint got 17% slower since 2026-11-01 \(1\.206 s → 1\.414 s\), too slowly for the trend to alert/
+  );
+  t.regex(html, /All the last 4 tests are above the normal noise/);
+  t.regex(
+    html,
+    /trend-note-creep--slower">Since 2026-11-01: \+208 ms \(\+17 %\)/
+  );
+});
+
+test('The Trend tab tells when the last tests are in the normal noise', t => {
+  const values = Array.from(
+    { length: 32 },
+    (_, index) => 1000 + (index % 3) * 20
+  );
+  const tests = values.map((value, index) => ({
+    timestamp: new Date(
+      Date.UTC(2026, 10, 1) + index * 6 * 3_600_000
+    ).toISOString(),
+    values: { [LCP]: value }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          values.slice(0, 28),
+          values.slice(28),
+          0.8,
+          10,
+          100
+        )
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+  t.regex(html, /The last 4 tests are in the normal noise/);
+  // The history is not longer than the windows, so there is no older test
+  t.notRegex(html, /trend-note-creep/);
+});
