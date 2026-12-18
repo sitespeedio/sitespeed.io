@@ -89,3 +89,9 @@ Make sure that your server has correct [CORS settings](https://en.wikipedia.org/
 
 ![Link to scripting]({{site.baseurl}}/img/compare-button.png)
 {: .img-thumbnail}
+
+# A preview when you share a result
+
+When you paste the link to the summary page of a URL in Slack, Teams, Mastodon or another app that shows link previews, the preview shows the URL and the median Web Vitals with their grades, for example *LCP 1.200 s Good · CLS 0.02 Good · TBT 350 ms Improve*. The summary page has [Open Graph](https://ogp.me/) tags for this.
+
+The preview also gets the screenshot of the median run when you set `--resultBaseURL` to the address where you publish the result: an image in a preview needs an absolute URL. The app that makes the preview must be able to fetch the page and the screenshot, so you get no image when the result is behind a login.

@@ -13,7 +13,8 @@
 //- tab (included later on this same compiled page) BARE-assigns the
 //- gwv* names, so declaring them const here would make that later
 //- assignment throw "assignment to constant". Same cutoffs as
-//- url/metrics/index.pug, summaryBox.pug and pages.pug — keep in sync.
+//- url/metrics/index.pug, summaryBox.pug, pages.pug and the share preview
+//- in metricHelper.js — keep in sync.
 - const psvTtfbClass = (v) => v == null ? '' : (v >= 1800 ? 'error' : (v >= 800 ? 'warning' : 'ok'))
 - const psvFcpClass = (v) => v == null ? '' : (v >= 3000 ? 'error' : (v >= 1800 ? 'warning' : 'ok'))
 - const psvLcpClass = (v) => v == null ? '' : (v >= 4000 ? 'error' : (v >= 2500 ? 'warning' : 'ok'))

@@ -6,6 +6,18 @@ html(lang='en')
         title= pageTitle
         meta(name='description', content=pageDescription)
         meta(name='robots', content='noindex')
+        if sharePreview
+          meta(property='og:type', content='website')
+          meta(property='og:site_name', content='sitespeed.io')
+          meta(property='og:title', content=sharePreview.title)
+          meta(property='og:description', content=sharePreview.description)
+          if sharePreview.url
+            meta(property='og:url', content=sharePreview.url)
+          if sharePreview.image
+            meta(property='og:image', content=sharePreview.image)
+            meta(name='twitter:card', content='summary_large_image')
+          else
+            meta(name='twitter:card', content='summary')
         if options.html.darkMode
           link(rel='stylesheet', href=assetsPath + 'css/index-dark.min.css')
         else
