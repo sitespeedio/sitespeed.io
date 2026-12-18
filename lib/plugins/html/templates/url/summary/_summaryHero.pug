@@ -47,6 +47,9 @@
 - const psvSegments = []
 - if (ttfb != null && fcp != null && lcp != null) { psvSegments.push({label: 'Network', ms: ttfb, kind: 'net'}); psvSegments.push({label: 'Render-blocking', ms: fcp - ttfb, kind: 'rb'}); psvSegments.push({label: 'Largest paint', ms: lcp - fcp, kind: 'lp'}); if (fullyLoaded && fullyLoaded > lcp) psvSegments.push({label: 'Tail', ms: fullyLoaded - lcp, kind: 'tail'}) }
 - const psvMilestoneEnd = (psvHasFilmstrip && lastVisualChange) ? lastVisualChange : fullyLoaded
+//- The axis goes on to the last visual change. Fill that part, or the band
+//- ends early and the rest of the axis looks like data that is missing.
+- if (psvSegments.length && psvMilestoneEnd > psvPhaseEnd) psvSegments.push({label: 'Still changing', ms: psvMilestoneEnd - psvPhaseEnd, kind: 'after'})
 - const psvAxisEnd = Math.max(psvPhaseEnd || 0, psvMilestoneEnd || 0) || psvPhaseEnd
 - const psvFlags = []
 - if (fcp != null) psvFlags.push({t: fcp, tag: 'FCP', hi: true})
@@ -109,6 +112,14 @@ mixin phaseTimeline(segments, flags, axisEnd)
           .summary-seg(class='summary-seg--' + s.kind, style='width:' + psvW + '%', title=s.label + ': ' + s.ms.toFixed(0) + ' ms')
             if Number(psvW) >= 12
               span.summary-seg-label #{s.label} #{h.time.ms(s.ms.toFixed(0))}
+      //- A short phase gets no label in the band, so the legend names each
+      //- colour. It also works on a phone, where the title does not show.
+      ul.summary-phase-legend
+        each s in segments
+          li
+            span.summary-phase-swatch(class='summary-seg--' + s.kind)
+            | #{s.label}&nbsp;
+            span.summary-phase-ms #{h.time.ms(s.ms.toFixed(0))}
 
 //- Renders a list of tone-highlighted verdict phrases with no Oxford
 //- comma: "a", "a and b", "a, b and c".

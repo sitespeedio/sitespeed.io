@@ -75,7 +75,7 @@ Read it from the top:
 
 1. **The sentence** sums up the page. Green words are strengths, yellow and red words are problems.
 2. **The Coach scores** tell you how well the page follows performance, best practice and privacy advice. Click a score to see the advice.
-3. **How it loaded** shows frames from the video of the median run, and a bar that splits the load time into phases: waiting for the server (Network), render-blocking requests, the time until the largest paint and the rest of the load (Tail). Click **How it loaded** to watch the video on the Rendering tab.
+3. **How it loaded** shows frames from the video of the median run, and a bar that splits the load time into phases: waiting for the server (Network), render-blocking requests, the time until the largest paint and the rest of the load (Tail). A striped part shows that the page still changed on the screen until it was visually complete. The legend under the bar gives the time of each phase. Click **How it loaded** to watch the video on the Rendering tab.
 4. **Visual metrics** and **Google Web Vitals** are the main timings of the median run.
 5. **What to act on** lists the most important problems that the Coach found, worst first. For www.sitespeed.io there is nothing to act on. Your own page will probably have something here, and that is where you start.
 
