@@ -65,7 +65,7 @@ The first time, the script creates `.env` with generated passwords and an API ke
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and run your first test.
 
-On Linux, run `sudo modprobe ifb numifbs=1` so that the tests can change the connectivity (3g, 4g, cable). On macOS, Docker can only use native connectivity, so `update.sh` sets `LOCATION_CONNECTIVITY=native` and the web GUI offers only native.
+On Linux, run `sudo modprobe ifb numifbs=1` so that the tests can change the connectivity (3g, 4g, cable, wifi). The `wifi` connectivity needs onlinetest 7.17.0 and sitespeed.io 44.4.0 or later. On macOS, Docker can only use native connectivity, so `update.sh` sets `LOCATION_CONNECTIVITY=native` and the web GUI offers only native.
 
 ## Deploy on a server
 
@@ -337,12 +337,12 @@ location:
     - name: "Desktop Browsers"
       type: "desktop"
       browsers: ["chrome", "firefox", "edge"]
-      connectivity: ["native", "3g", "4g", "cable"]
+      connectivity: ["native", "3g", "4g", "cable", "wifi"]
       useDocker: false
     - name: "Emulated Mobile"
       type: "emulatedMobile"
       browsers: ["chrome"]
-      connectivity: ["native", "3g", "4g", "cable"]
+      connectivity: ["native", "3g", "4g", "cable", "wifi"]
       useDocker: false
 ```
 
@@ -390,7 +390,7 @@ The `deviceId` of each phone must be unique.
 
 A test against a live web site also measures the network and the servers of the site, so the metrics change from run to run. With [WebPageReplay]({{site.baseurl}}/documentation/sitespeed.io/webpagereplay/), the testrunner first records the page and then runs every iteration against the recording on the testrunner machine. The runs usually differ less from each other, and a change to the page itself is easier to see.
 
-On the *Replay* tab, users turn on the replay (onlinetest 7.11.0 and later). The replay uses the connectivity from the *Settings* tab (native, cable, 4g or 3g) for the latency, and on Linux the download speed, between the browser and the recording. Native adds no latency. Only testrunners that run tests in Docker, and Android phones, can replay; for other testrunners the tab says so. Search shows a *replay* tag on these tests, and `replay:` in search finds them (`replay:3g` finds the replays with 3g). Set `HTML_USEWEBPAGEREPLAY=false` to hide the tab.
+On the *Replay* tab, users turn on the replay (onlinetest 7.11.0 and later). The replay uses the connectivity from the *Settings* tab (native, wifi, cable, 4g or 3g) for the latency, and on Linux the download speed, between the browser and the recording. Native adds no latency. Only testrunners that run tests in Docker, and Android phones, can replay; for other testrunners the tab says so. Search shows a *replay* tag on these tests, and `replay:` in search finds them (`replay:3g` finds the replays with 3g). Set `HTML_USEWEBPAGEREPLAY=false` to hide the tab.
 
 From the API, add `--webpagereplay` to your sitespeed.io command. On a testrunner with Docker, the replay uses the connectivity of the test in the same way: `-c 3g`, or `-c custom --latency 120` (and `--downstreamKbps 2000` for the download speed on Linux) for your own values. Without a connectivity, the replay adds 100 ms latency.
 
