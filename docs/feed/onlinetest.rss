@@ -4,13 +4,25 @@
         <title>onlinetest release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of onlinetest</description>
-        <lastBuildDate>Tue, 15 Dec 2026 08:42:02 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 18 Dec 2026 10:37:57 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/onlinetest.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[onlinetest 7.16.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.16.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.16.0</guid>
+            <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- A server that only tests some domains can let users ask for more. Set <code>HTML_DOMAINREQUESTURL</code> in <code>.env</code> to a page where users can ask, for example a GitHub issue form, and the error page for a domain that the server cannot test links to it, with <code>{domain}</code> in the URL replaced by the domain. Before, the user only got &quot;This server can&#39;t test example.com&quot; and no way to ask for it <a href="https://github.com/sitespeedio/onlinetest/pull/381">#381</a>.<br>
+- <code>VALID_TEST_DOMAINS</code> (and <code>validTestDomains</code> for a location) also takes a list of domains, for example <code>example.com,mysite.org</code>, that allows each domain and its subdomains. One regular expression is hard to read and easy to break when the list grows, and a domain used on its own as a regular expression also matched <code>example.com.evil.net</code> and <code>notexample.com</code>. A value with only domains is read as a list; anything else is still a regular expression, so your configuration works as before <a href="https://github.com/sitespeedio/onlinetest/pull/381">#381</a>.<br>
+- The start page shows which sites you can test, in a fold under the intro, when the domains are a list. Before, users found out by getting an error after they had typed a URL. With several locations, it shows the sites of the chosen location, and the link to ask for another site when <code>HTML_DOMAINREQUESTURL</code> is set. A regular expression cannot be shown as a list, so with one the start page is as before <a href="https://github.com/sitespeedio/onlinetest/pull/382">#382</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
         <item>
             <title><![CDATA[onlinetest 7.15.0]]></title>
             <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.15.0</link>
@@ -144,21 +156,6 @@
 - The HTTP metrics labelled a route without the path of its router, so the start page, the search page and the admin page were all <code>/</code>, and a result was <code>/:id</code>. Routes now have their full path, for example <code>/search/</code> and <code>/result/:id</code>. The Docker healthcheck loads the start page every 5 seconds and was counted as traffic, so on a server with few visitors the HTTP graphs showed almost only the healthcheck. The healthcheck now sends a header, and the server does not count those requests <a href="https://github.com/sitespeedio/onlinetest/pull/346">#346</a>.<br>
 - The database metrics named each query by the first three words of the SQL, so every SELECT was <code>SELECT * FROM</code>. Each query now has the name of the function that runs it, for example <code>getTest</code> or <code>saveTest</code>. The dashboard shows the average time of each query, which is exact also with few queries, and how many times each query ran in the last hour <a href="https://github.com/sitespeedio/onlinetest/pull/347">#347</a>.<br>
 - The tests per hour panels in the dashboard scaled the rate over a minute or two up to an hour, so a server with 4 tests in an hour showed peaks of 80. The panels now count the tests in the last hour <a href="https://github.com/sitespeedio/onlinetest/pull/345">#345</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.8.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.8.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.8.0</guid>
-            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- A Grafana dashboard for the Prometheus metrics of the server, in <code>grafana/onlinetest.json</code>: the testrunners per location, the waiting and running tests, the added, completed and failed tests, and the health of the server. The README tells how to let Prometheus read <code>/metrics</code> and what to alert on. Everyone who can open the server can read <code>/metrics</code>, so block it in your proxy on a public server <a href="https://github.com/sitespeedio/onlinetest/pull/344">#344</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The server stopped 10 seconds late on each update, so the site was down that much longer. Node.js ran as PID 1 in the container, which ignores SIGTERM, and Docker waited before it killed it. The server container now has an init process, and the server stops at once <a href="https://github.com/sitespeedio/onlinetest/pull/342">#342</a>.<br>
-- A test that was running when the testrunner restarted failed instead of running again. Bull gave the test to the new testrunner, but the container of the first try still had the same name, so Docker did not start the test (exit code 125). The testrunner now removes a leftover container with the same name first. The failure reason also showed Docker&#39;s &quot;Run &#39;docker run --help&#39;&quot; line instead of the error; it now shows the error <a href="https://github.com/sitespeedio/onlinetest/pull/343">#343</a>.<br>
-- <code>test_runners_connected</code> was 1 for a location with any number of testrunners, and disappeared when the last one stopped. It now counts the testrunners per location and shows 0 when none is left, so you can alert on it. The test counters start at 0 when a testrunner registers, so that Prometheus also counts the first test after a restart <a href="https://github.com/sitespeedio/onlinetest/pull/344">#344</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
