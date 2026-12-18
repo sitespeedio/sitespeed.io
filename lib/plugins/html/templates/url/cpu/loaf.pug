@@ -161,8 +161,12 @@ if loaf
         if oneLoaf.blockingDuration > 0
             //- duration = work + render; render = pre-layout + style & layout
             //- (plus whatever render time isn't attributed to either).
-            - const renderRest = Math.max(0, oneLoaf.renderDuration - oneLoaf.preLayoutDuration - oneLoaf.styleAndLayoutDuration)
-            - const phases = [{ key: 'work', name: 'Scripts & other work', value: oneLoaf.workDuration }, { key: 'pre-layout', name: 'Animation callbacks', value: oneLoaf.preLayoutDuration }, { key: 'style-layout', name: 'Style & layout', value: oneLoaf.styleAndLayoutDuration }, { key: 'render', name: 'Render', value: renderRest }]
+            //- Newer Chrome versions split style from layout, and the
+            //- rest of the style & layout phase is paint.
+            - const loafSplit = typeof oneLoaf.styleDuration === 'number' && typeof oneLoaf.layoutDuration === 'number'
+            - const renderRest = loafSplit ? Math.max(0, oneLoaf.styleAndLayoutDuration - oneLoaf.styleDuration - oneLoaf.layoutDuration) : Math.max(0, oneLoaf.renderDuration - oneLoaf.preLayoutDuration - oneLoaf.styleAndLayoutDuration)
+            - const styleAndLayoutPhases = loafSplit ? [{ key: 'style-layout', name: 'Style', value: oneLoaf.styleDuration }, { key: 'layout', name: 'Layout', value: oneLoaf.layoutDuration }] : [{ key: 'style-layout', name: 'Style & layout', value: oneLoaf.styleAndLayoutDuration }]
+            - const phases = [{ key: 'work', name: 'Scripts & other work', value: oneLoaf.workDuration }, { key: 'pre-layout', name: 'Animation callbacks', value: oneLoaf.preLayoutDuration }, ...styleAndLayoutPhases, { key: 'render', name: loafSplit ? 'Paint & other rendering' : 'Render', value: renderRest }]
             - const loafWhenText = loafWhen(oneLoaf)
             //- The id is the target of the links from each long task
             .loaf-card(id=`loaf-frame-${loafIdx + 1}`)
@@ -212,8 +216,14 @@ if loaf
                                         dt Synchronous pause
                                         dd #{loafFmt(theScript.pauseDuration)} (alert, sync XHR or similar)
                                     if theScript.forcedStyleAndLayoutDuration !== 0
-                                        dt Forced style and layout
-                                        dd #{loafFmt(theScript.forcedStyleAndLayoutDuration)}
+                                        if typeof theScript.forcedStyleDuration === 'number' && typeof theScript.forcedLayoutDuration === 'number'
+                                            dt Forced style
+                                            dd #{loafFmt(theScript.forcedStyleDuration)}
+                                            dt Forced layout
+                                            dd #{loafFmt(theScript.forcedLayoutDuration)}
+                                        else
+                                            dt Forced style and layout
+                                            dd #{loafFmt(theScript.forcedStyleAndLayoutDuration)}
                                     //- The invoker often just repeats the source
                                     //- URL (classic/module scripts) — only show
                                     //- it when it adds information.

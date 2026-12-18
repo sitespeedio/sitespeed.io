@@ -9,6 +9,7 @@ $loaf--work: #fbbf24;
 $loaf--render: #4ade80;
 $loaf--pre-layout: #38bdf8;
 $loaf--style-layout: #a78bfa;
+$loaf--layout: #f472b6;
 
 .loaf-card {
   background: $color--surface-card;
@@ -68,6 +69,7 @@ $loaf--style-layout: #a78bfa;
   &.loaf-render { background: $loaf--render; }
   &.loaf-pre-layout { background: $loaf--pre-layout; }
   &.loaf-style-layout { background: $loaf--style-layout; }
+  &.loaf-layout { background: $loaf--layout; }
 }
 
 .loaf-legend {
@@ -98,6 +100,7 @@ $loaf--style-layout: #a78bfa;
   &.loaf-render { background: $loaf--render; }
   &.loaf-pre-layout { background: $loaf--pre-layout; }
   &.loaf-style-layout { background: $loaf--style-layout; }
+  &.loaf-layout { background: $loaf--layout; }
 }
 
 .loaf-legend-label {

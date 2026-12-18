@@ -13,6 +13,8 @@
 - const ltLoad = timings && timings.loadEventEnd
 - const ltPhase = start => ltFcp && start < ltFcp ? 'before FCP, so not in TBT' : ltLcp && start < ltLcp ? 'before LCP' : ltLoad && start > ltLoad ? 'after load' : ltLoad ? 'before load' : ''
 - const ltFmt = value => h.time.ms(h.decimals(value))
+- const ltJoin = parts => parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts.join('')
+- const ltForced = (style, layout) => ltJoin([[style, 'style'], [layout, 'layout']].filter(([value]) => value >= 0.1).map(([value, name]) => `${ltFmt(value)} of ${name}`))
 - const ltStartedBy = type => ({ 'classic-script': 'a script tag', 'module-script': 'a module script', 'event-listener': 'an event handler', 'user-callback': 'a timer or animation callback', 'resolve-promise': 'a promise callback', 'reject-promise': 'a promise rejection' })[type] || type
 - const ltLongFrameNumbers = new Set(ltTasks.map(ltFrameFor).filter(Boolean).map(entry => entry.number))
 - const ltFramesWithoutTask = ltFrames.filter(entry => !ltLongFrameNumbers.has(entry.number)).sort((a, b) => a.start - b.start)
@@ -35,6 +37,15 @@ if ltTasks.length > 0
         span.label(class=task.duration - 50 >= 200 ? 'error' : task.duration - 50 >= 100 ? 'warning' : 'ok') blocking #{ltFmt(Math.max(task.duration - 50, 0))}
       if frame
         - const forced = (frame.scripts || []).reduce((sum, script) => sum + (script.forcedStyleAndLayoutDuration || 0), 0)
+        //- Newer Chrome versions split style from layout. The fix for
+        //- each is different, so the advice follows the larger one.
+        - const split = typeof frame.styleDuration === 'number' && typeof frame.layoutDuration === 'number'
+        - const forcedStyle = (frame.scripts || []).reduce((sum, script) => sum + (script.forcedStyleDuration || 0), 0)
+        - const forcedLayout = (frame.scripts || []).reduce((sum, script) => sum + (script.forcedLayoutDuration || 0), 0)
+        - const paint = split ? Math.max(0, (frame.styleAndLayoutDuration || 0) - frame.styleDuration - frame.layoutDuration) : 0
+        - const allStyle = split ? frame.styleDuration + forcedStyle : 0
+        - const allLayout = split ? frame.layoutDuration + forcedLayout : 0
+        - const frameParts = [[frame.workDuration || 0, 'script and other work'], [frame.styleDuration, 'style'], [frame.layoutDuration, 'layout'], [paint, 'paint and other rendering']].filter(([value]) => value >= 1).map(([value, name]) => `${ltFmt(value)} ${name}`)
         ul.lt-why
           each script in scripts.slice(0, 3)
             li
@@ -43,15 +54,27 @@ if ltTasks.length > 0
                 |  (#{script.sourceFunctionName})
               |  ran #{ltFmt(script.duration || 0)}, started by #{ltStartedBy(script.invokerType)}
               if script.forcedStyleAndLayoutDuration >= 1
-                | , and forced #{ltFmt(script.forcedStyleAndLayoutDuration)} of style and layout
+                if typeof script.forcedStyleDuration === 'number' && typeof script.forcedLayoutDuration === 'number'
+                  | , and forced #{ltForced(script.forcedStyleDuration, script.forcedLayoutDuration)}
+                else
+                  | , and forced #{ltFmt(script.forcedStyleAndLayoutDuration)} of style and layout
           if scripts.length > 3
             li #{scripts.length - 3} more #{scripts.length - 3 === 1 ? 'script' : 'scripts'} ran in the same frame.
           if scripts.length === 0
             li The browser did not name a script. This is often its own work, such as parsing HTML or style and layout, or a script from another origin that it does not name.
-          li
-            | In the frame: #{ltFmt(frame.workDuration || 0)} script and other work, #{ltFmt(frame.styleAndLayoutDuration || 0)} style and layout#{forced >= 1 ? `, and ${ltFmt(forced)} style and layout that scripts forced while they ran` : ''}.
-            if (frame.styleAndLayoutDuration || 0) + forced > (frame.workDuration || 0) - forced
-              |  Most of the time went to style and layout, not to running scripts: look for changes to the DOM or to styles at this time, and for scripts that read the layout after they change it.
+          if split
+            li
+              | In the frame: #{ltJoin(frameParts)}#{forced >= 1 ? `, and scripts forced ${ltForced(forcedStyle, forcedLayout)} while they ran` : ''}.
+              if allStyle + allLayout > (frame.workDuration || 0) - forced
+                if allLayout >= allStyle
+                  |  Most of the time went to layout, not to running scripts: look for scripts that read the layout, for example with offsetHeight or getBoundingClientRect, after they change the DOM or styles, and for changes that make the browser lay out a large part of the page.
+                else
+                  |  Most of the time went to style, not to running scripts: look for changes to classes or styles that affect many elements, for a large DOM, and for complex CSS selectors.
+          else
+            li
+              | In the frame: #{ltFmt(frame.workDuration || 0)} script and other work, #{ltFmt(frame.styleAndLayoutDuration || 0)} style and layout#{forced >= 1 ? `, and ${ltFmt(forced)} style and layout that scripts forced while they ran` : ''}.
+              if (frame.styleAndLayoutDuration || 0) + forced > (frame.workDuration || 0) - forced
+                |  Most of the time went to style and layout, not to running scripts: look for changes to the DOM or to styles at this time, and for scripts that read the layout after they change it.
           li
             a(href=`#loaf-frame-${entry.number}`) See long animation frame ##{entry.number}
       else
