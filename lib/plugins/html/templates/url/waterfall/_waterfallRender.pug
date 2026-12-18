@@ -31,6 +31,11 @@ script(type='text/javascript').
       _visualComplete85: 'Visual Complete 85%'
     };
     let renderBuffer = rawBuffer;
+    // Without connection ids in the HAR, the connection view puts each
+    // request on its own row, the same as the normal view. Firefox has no
+    // ids: WebDriver BiDi does not give them yet. Look in the HAR as it is,
+    // because waterfall-tools fills in its own ids when it loads it.
+    let hasConnectionIds = true;
     try {
       // The fetched HAR may be gzipped (`browsertime.har.gz`). Sniff the
       // gzip magic bytes and inflate via DecompressionStream before parsing —
@@ -48,6 +53,13 @@ script(type='text/javascript').
         jsonText = new TextDecoder().decode(u8);
       }
       const har = JSON.parse(jsonText);
+      hasConnectionIds = ((har.log && har.log.entries) || []).some(
+        e =>
+          (e.connection !== undefined && e.connection !== '') ||
+          (e._connectionIdentifier !== undefined &&
+            e._connectionIdentifier !== -1 &&
+            e._connectionIdentifier !== '-1')
+      );
       let mutated = false;
       for (const page of (har.log && har.log.pages) || []) {
         const t = page.pageTimings;
@@ -85,6 +97,10 @@ script(type='text/javascript').
       showLongtasks: document.getElementById('wt-show-longtasks'),
       connectionView: document.getElementById('wt-connection-view')
     };
+    if (!hasConnectionIds && controls.connectionView) {
+      controls.connectionView.checked = false;
+      controls.connectionView.closest('label').style.display = 'none';
+    }
     const filterEl = document.getElementById('wt-req-filter');
     const filterCountEl = document.getElementById('wt-req-filter-count');
     let currentPageId = initialPageId;
