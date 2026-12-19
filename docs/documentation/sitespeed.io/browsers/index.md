@@ -225,6 +225,32 @@ You can use the [Brave browser](https://brave.com) by setting Brave as the Chrom
 sitespeed.io --chrome.binaryPath "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" https://www.sitespeed.io
 ~~~
 
+## Accept or reject the cookie consent
+Most sites in Europe show a cookie consent dialog on the first visit. Each run starts a new browser, so without consent you measure the dialog, and the page loads fewer third parties than for a returning visitor that has given consent. Add `--consent accept` or `--consent reject` to test the page that a returning visitor sees (sitespeed.io 44.5.0 and later):
+
+~~~bash
+docker run --rm -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} https://www.example.com/ --consent accept
+~~~
+
+Before each run, the browser loads the URL and gives the consent. Then it clears the cache but keeps the cookies, goes to a blank page, and tests the URL. So the test has the consent cookies and a cold cache, and the consent page load is not part of the metrics.
+
+Browsertime gives the consent in this order:
+
+1. With the API of OneTrust, Didomi, Cookiebot, Usercentrics or Cookie Information.
+2. With the accept or reject button of Complianz, CookieYes, Consentmanager, TrustArc, Quantcast, Google Funding Choices, and the platforms in step 1. It also looks in open shadow roots, and in iframes, for example Sourcepoint.
+3. With a button that has a common text, like *Accept all*, *Decline*, *Only necessary*, *Godkänn alla*, *Avvisa alla*, *Alle akzeptieren* or *Tout refuser*, in English, Swedish, German or French. This is how it handles CookieTractor, Termly and many WordPress plugins.
+
+It tries for up to 5 seconds, because many dialogs show after the page has loaded. The log tells what it used, for example `Gave cookie consent (accept) with the Cookiebot API`, or `Found no cookie consent`. If it finds no consent, the test runs as usual, and you can [give the consent in a script]({{site.baseurl}}/documentation/sitespeed.io/scripting/cookies-and-consent/).
+
+Use `accept` to measure the page with all the third parties that consent turns on. Use `reject` to measure what a visitor that says no gets.
+
+Some things to know:
+
+* It works in Chrome, Edge and Firefox (Firefox in sitespeed.io 44.6.0 and later). They can clear the cache and keep the cookies. Safari can not.
+* It works when you test a URL. In a script, use `commands.consent.accept()` or `commands.consent.reject()`.
+* Each run loads the page one extra time, so the test takes longer.
+* A dialog that is not a consent dialog, like a language or country chooser, is not closed.
+
 ## Choose when to end your test
 By default sitespeed.io will use JavaScript to decide when to end the test. The script will run inside the browser and it will stop the test two seconds after the *window.performance.timing.loadEventEnd* has happened. You can also define your own JavaScript that decides when to end the test or use the `--pageCompleteCheckNetworkIdle` switch that stops the tests after 5 seconds of silence on the network.
 
@@ -340,14 +366,15 @@ We use [Browsertime](https://github.com/sitespeedio/browsertime) to drive the br
 3. If you add a request header, a cookie, use Basic Auth, block domains, or clear the cache browser-side, the browser will open the [Browsertime extension](https://github.com/sitespeedio/browsertime-extension) and do what you asked.
 4. If you configured a <code>--preScript</code> it runs next.
 5. If you configured a <code>--preURL</code> the browser navigates to that URL (you should only do that if you don't use a **preScript**).
-6. If you configured the video, the video starts to record the screen.
-7. We ask the browser to navigate to the URL (using JavaScript).
-8. Check if the URL in the browser has changed to the configured URL (check every 500 ms, time out after 50 s).
-9. Loop to 2. until the URL in the browser has changed.
-10. Check if the page has finished loading using the preconfigured **pageCompleteCheck** or <code>--pageCompleteCheck</code> or <code>--pageCompleteCheckInactivity</code>.
-11. Loop to 4 until the check is done (return true).
-12. Stop the video.
-13. Collect all the default metrics using JavaScript and your own configured scripts <code>--script</code>.
-14. If you configured a <code>--postScript</code> it runs next.
-15. The browser is closed.
-16. Start over in step 2 for the next run for that URL.
+6. If you configured <code>--consent</code> the browser loads the URL, gives the cookie consent, clears the cache but keeps the cookies, and goes to a blank page.
+7. If you configured the video, the video starts to record the screen.
+8. We ask the browser to navigate to the URL (using JavaScript).
+9. Check if the URL in the browser has changed to the configured URL (check every 500 ms, time out after 50 s).
+10. Loop to 2. until the URL in the browser has changed.
+11. Check if the page has finished loading using the preconfigured **pageCompleteCheck** or <code>--pageCompleteCheck</code> or <code>--pageCompleteCheckInactivity</code>.
+12. Loop to 4 until the check is done (return true).
+13. Stop the video.
+14. Collect all the default metrics using JavaScript and your own configured scripts <code>--script</code>.
+15. If you configured a <code>--postScript</code> it runs next.
+16. The browser is closed.
+17. Start over in step 2 for the next run for that URL.
