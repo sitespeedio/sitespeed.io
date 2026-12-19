@@ -79,7 +79,7 @@ block content
       - let verdict
       - if (graded === 1) verdict = failing === 0 ? 'The page passes every check.' : (counts[2] > 0 ? 'The page is below the bar; the dots show where.' : 'The page needs work; the dots show where.')
       - else if (failing === 0) verdict = 'Every page passes every subject.'
-      - else verdict = h.plural(failing, 'page') + (counts[2] > 0 ? ' below the bar; the dots show which.' : ' need work; the dots show which.')
+      - else verdict = h.plural(failing, 'page') + (counts[2] > 0 ? ' below the bar; the dots show which.' : (failing === 1 ? ' needs' : ' need') + ' work; the dots show which.')
 
       //- URLs that errored and produced no data never reach scorecardPages
       //- (getWorkingUrls filters them out), so they would silently shrink
