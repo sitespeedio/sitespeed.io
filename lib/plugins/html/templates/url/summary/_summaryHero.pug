@@ -196,7 +196,8 @@ if psvHasFilmstrip
             b #{psvLabel}
             span #{i === 0 ? 'start' : h.time.ms(psvMs)}
     +phaseTimeline(psvSegments, psvFlags, psvAxisEnd)
-else
+//- A page that failed to load has nothing to show here
+else if psvVitals.length || fullyLoaded || totalTransferSize
   .summary-stage
     .summary-stage-head
       h3.listing-card-title How it scored

@@ -90,6 +90,7 @@ block content
       - const testedUrls = new Set(pupils.filter(x => x.rank !== null).map(x => x.p.url))
       - const errorMap = headers.errors ? headers.errors.errors : undefined
       - const failedPages = errorMap ? Object.keys(errorMap).filter(u => u !== 'generic' && !testedUrls.has(u)).length : 0
+      - const errorStatusPages = (scorecardPages || []).filter(p => p.documentStatus >= 400).length
 
       .reportcard(class=graded > 0 ? undefined : 'reportcard--noverdict')
         if graded > 0
@@ -118,6 +119,10 @@ block content
               .verdictcard-failed
                 i.bullet.bullet--poor
                 a(href='errors.html') #{h.plural(failedPages, 'page')} could not be tested
+            if errorStatusPages > 0
+              .verdictcard-failed
+                i.bullet.bullet--poor
+                a(href='#pagebypage') #{h.plural(errorStatusPages, 'page')} answered with an HTTP error
             //- The call to action is the report's standard .button so it
             //- matches every other button in the report.
             if pupils.length === 1
@@ -242,6 +247,8 @@ block content
                 span.pupil-verdict(class='pupil-verdict--' + RANK_CLASS[x.rank])= RANK_WORD[x.rank]
               span.pupil-path
                 a(href=p.href)= h.short(decodeURIComponent(p.displayName), 60)
+                if p.documentStatus >= 400
+                  |  #[span.pupil-verdict.pupil-verdict--poor HTTP #{p.documentStatus}]
               span.pupil-m
                 if p.lcp === undefined
                   | –

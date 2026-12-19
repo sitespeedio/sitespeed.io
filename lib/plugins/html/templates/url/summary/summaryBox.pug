@@ -132,9 +132,11 @@ mixin timingsGroup(title)
 
 if btStatistics
   a#browsertime-timing-statistics
-  p.summary-section-label Timings summary
   - timingMetrics = ['firstPaint', 'loadEventEnd']
-  - const hasMoreMetrics = timingMetrics.some((t) => { const v = h.get(pageInfo.data, 'browsertime.pageSummary.statistics.timings.' + t + '.min'); return v || v === 0 })
+  - const hasMoreMetrics = timingMetrics.some((t) => { const v = h.get(pageInfo.data, 'browsertime.pageSummary.statistics.timings.' + t + '.min', undefined); return v || v === 0 })
+  //- A page that failed to load has statistics without values
+  if hasMoreMetrics || (btStatistics.timings && (btStatistics.timings.pageTimings || btStatistics.timings.userTimings)) || btStatistics.visualMetrics || btStatistics.cpu || btStatistics.server
+    p.summary-section-label Timings summary
 
   if btStatistics.timings && btStatistics.timings.pageTimings
     +timingsGroup('Google Web Vitals')
