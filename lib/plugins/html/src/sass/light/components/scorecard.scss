@@ -415,6 +415,11 @@ $verdict--bullet-poor: $color--error-border;
     color: $color--text-muted;
     font-variant-numeric: tabular-nums;
   }
+
+  // Keep the value and its unit together: "31.0 MB", not "31.0" and "MB"
+  .subject-worst {
+    white-space: nowrap;
+  }
 }
 
 // Page by page — every tested page as a grid row, worst first.
