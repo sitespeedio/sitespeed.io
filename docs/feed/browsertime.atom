@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>browsertime-release-feed</id>
     <title>browsertime release feed</title>
-    <updated>2026-12-18T10:37:57.392Z</updated>
+    <updated>2026-12-19T16:03:37.996Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,56 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.11.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.11.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.11.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-19T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Accept or reject the cookie consent before the test with <code>--consent accept</code> or <code>--consent reject</code>. Most sites in Europe show a consent dialog on the first visit, so a test measured the dialog and not the page, and a page without consent loads fewer third parties than for most returning visitors. Browsertime now loads the URL, gives the consent, clears the cache but keeps the cookies, and then tests the URL. It uses the API of OneTrust, Didomi, Cookiebot, Usercentrics and Cookie Information, the buttons of Complianz, CookieYes, Consentmanager, TrustArc, Quantcast and Google Funding Choices, the dialogs in an iframe (Sourcepoint), and else a button with a common text in English, Swedish, German or French (this is how CookieTractor, Termly and many WordPress plugins work). The log tells which one it used. It works for Chrome and Edge. In a script, use <code>commands.consent.accept()</code> or <code>commands.consent.reject()</code> <a href="https://github.com/sitespeedio/browsertime/pull/2709">#2709</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The style recalculation time before the first paint could be NaN, and the report said &quot;NaN s of restyling before the page painted&quot;. Chrome can also log the style recalculation as an event without a duration, and it was added to the total. Now it is skipped <a href="https://github.com/sitespeedio/browsertime/pull/2708">#2708</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.10.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.1"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-19T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
+- A page that could not load now tells why. The error only said &quot;Failed to load&quot; and the URL, and the reason from the browser was lost, so you had to run again with the log to see it. Now the error has it, for example <code>Could not load https://example.com/: ERR_NAME_NOT_RESOLVED</code> or <code>ERR_CONNECTION_REFUSED</code>. The error also no longer points to a line in the code of the tool that started Browsertime, such as <code>analyzer.js line 358</code> in sitespeed.io, as if it was a line in your script <a href="https://github.com/sitespeedio/browsertime/pull/2706">#2706</a>.<br>
+- The LCP phase breakdown could show a negative element render delay, for example -82 ms. A video can paint its first frame before it is downloaded, and the delay was the time from the end of the download to the paint. Now the download is counted up to the paint, so the render delay is 0 and the phases add up to the LCP <a href="https://github.com/sitespeedio/browsertime/pull/2706">#2706</a>.<br>
+- The effective FPS in the frame stability data could be far above the refresh rate of the screen, for example 180 FPS on a page that was mostly static. Chrome can show more than one frame at the same screen refresh, and each one was counted. Now the screen updates are counted <a href="https://github.com/sitespeedio/browsertime/pull/2707">#2707</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.10.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-18T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Long animation frames now have the style and the layout time apart, in Chrome 157 and later. The frame had only <code>styleAndLayoutStart</code>, so the time between that and the end of the frame was style, layout and paint together, and you could not tell which one made a frame slow. Each frame in <code>pageinfo.loaf</code> now has <code>styleDuration</code> and <code>layoutDuration</code>, and each script has <code>forcedStyleDuration</code> and <code>forcedLayoutDuration</code>, the time a script made the browser calculate style or layout before it was ready (layout thrashing) <a href="https://github.com/sitespeedio/browsertime/pull/2702">#2702</a>.<br>
+- The INP details (<code>pageinfo.interactionToNextPaintInfo</code>) now have <code>contentfulPaint</code> in Chrome 151 and later: when the largest content that the INP interaction painted was on the screen (ms after the interaction), its size, its URL if it is an image and its element. INP ends at the next paint, but the content that the interaction shows, like a new list or an opened menu, can paint later. Browsers without Interaction Contentful Paint give no value <a href="https://github.com/sitespeedio/browsertime/pull/2703">#2703</a>.<br>
+- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and <code>timings.containerTimings</code> gets the first and the last paint in it, the painted area and the last painted element. The API is not on by default in the browsers yet, so Browsertime turns it on in Chrome and Edge (<code>--enable-blink-features=ContainerTiming</code>) and in Firefox (<code>dom.enable_container_timing</code>). If you give your own <code>--chrome.args=enable-blink-features=...</code>, Browsertime adds <code>ContainerTiming</code> to it, because Chrome only uses the last copy of a switch. Pages without the attribute get no container timings <a href="https://github.com/sitespeedio/browsertime/pull/2704">#2704</a>.<br>
+- The Google Web Vitals (<code>googleWebVitals</code>) now have INP for Firefox and Safari 26.2 and later, and TTFB for Firefox. Browsertime already collected the values, but only Chrome copied them there, so the tools that read the Web Vitals, like budgets, Graphite and compare, had no INP for Firefox and Safari <a href="https://github.com/sitespeedio/browsertime/pull/2705">#2705</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[browsertime 29.9.0]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.9.0</id>
@@ -133,58 +183,6 @@
 <br>
 <strong>Fixed</strong><br>
 - The Firefox window recorder video moved every frame to a 40 ms grid, because ffmpeg read the PNG frames at its default 25 fps. That added up to 40 ms of noise to every Visual Metric, and the same page could jump 40 ms between runs. The video now keeps the exact frame times, so Visual Metrics from the window recorder change a little after you upgrade. ffmpeg before 5.1 keeps the old behaviour. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2640">#2640</a> <a href="https://github.com/sitespeedio/browsertime/pull/2669">#2669</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.4.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.4.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.4.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-11-18T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- <code>--scriptInput.visualElements</code> selectors now also find elements inside open shadow roots. Pages built with web components keep their elements there, so before you could not get Visual Metrics for those elements. Browsertime only looks in shadow roots when the normal lookup finds nothing, so selectors that worked before give the same result. Closed shadow roots cannot be reached from the page. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2653">#2653</a> <a href="https://github.com/sitespeedio/browsertime/pull/2664">#2664</a>.<br>
-- Visual elements and Element Timing now also work inside iframes from the same origin, also nested ones. Before, apps built from iframes got no visual elements and no Element Timing entries from them. An element in an iframe gets its position on the page, and the Element Timing entries get times from when the page started, like the other metrics. Iframes from another origin cannot be reached, because the browser does not allow it. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2652">#2652</a> <a href="https://github.com/sitespeedio/browsertime/pull/2665">#2665</a>.<br>
-- Use <code>--sensitiveHeader</code> to clean more headers in the HAR file than the ones <code>--cleanSensitiveHeaders</code> cleans, for example your own auth header. Add it more than once to clean more headers. It turns on <code>--cleanSensitiveHeaders</code> <a href="https://github.com/sitespeedio/browsertime/pull/2663">#2663</a>.<br>
-- Updated the Docker image to Chrome 158 and bumped <code>chromedriver</code> to 158 <a href="https://github.com/sitespeedio/browsertime/pull/2666">#2666</a> <a href="https://github.com/sitespeedio/browsertime/pull/2667">#2667</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- <code>--cleanSensitiveHeaders</code> replaced the whole value of the Cookie and Set-Cookie headers, also the cookie names and the Domain attribute. PageXray and the Coach read them from these headers, so every cookie was counted as first party and the third party cookie advice passed for every page. Now only the cookie values are removed. The cookie lists in the HAR also kept the cookie values, so the secrets were still in the file. Those values are now removed too <a href="https://github.com/sitespeedio/browsertime/pull/2662">#2662</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.3.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.3.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.3.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-11-18T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- A pre or post script now gets the URL that is tested as <code>context.url</code>. Before, a script had no way to know which page it ran for, so when it failed you could not log which page had the problem. With scripting the value is undefined, because there your script decides the URLs. Fixes <a href="https://github.com/sitespeedio/sitespeed.io/issues/4274">sitespeed.io #4274</a> <a href="https://github.com/sitespeedio/browsertime/pull/2660">#2660</a>.<br>
-- Tools that use the engine can now stop a test after the iteration that runs with <code>stopAfterCurrentIteration()</code>. Before, the only way to end a long test early was to kill it, and that threw away every iteration that had finished. The remaining iterations are skipped and the result, including the HAR, is built from the iterations that finished. The first iteration always runs, so the result is never empty. sitespeed.io uses this to stop a test on SIGTERM/SIGINT and still make the report (<a href="https://github.com/sitespeedio/sitespeed.io/issues/3808">sitespeed.io #3808</a>) <a href="https://github.com/sitespeedio/browsertime/pull/2659">#2659</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- <code>--firefox.powerConsumption</code> failed on machines where Firefox has no power counters, for example most virtual machines and containers. The power calculation threw an error, and that also stopped the Gecko profile from being gzipped. Browsertime now logs that there are no power counters and continues, and it does not report 0 Wh as if it was measured <a href="https://github.com/sitespeedio/browsertime/pull/2661">#2661</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.2.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.2.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.2.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-11-12T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Updated the Docker image to Chrome 157 / Firefox 160 / Edge 157 and bumped <code>chromedriver</code> and <code>edgedriver</code> to 157 <a href="https://github.com/sitespeedio/browsertime/pull/2655">#2655</a> <a href="https://github.com/sitespeedio/browsertime/pull/2656">#2656</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>sitespeed.io-release-feed</id>
     <title>sitespeed.io release feed</title>
-    <updated>2026-12-18T10:38:26.535Z</updated>
+    <updated>2026-12-19T16:04:01.615Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,35 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[sitespeed.io 44.5.0]]></title>
+        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.5.0</id>
+        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.5.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
+        <updated>2026-12-19T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Accept or reject the cookie consent before the test with <code>--consent accept</code> or <code>--consent reject</code>. Most sites in Europe show a consent dialog on the first visit, so the test measured the dialog and not the page, and with fewer third parties than most returning visitors get. Browsertime 29.11.0 loads the URL, gives the consent, clears the cache but keeps the cookies, and then tests the URL. It knows the most common consent platforms (OneTrust, Didomi, Cookiebot, Usercentrics, Complianz, CookieYes, Sourcepoint and more) and else clicks a button with a common text in English, Swedish, German or French. The log tells what it used. It works for Chrome and Edge. In a script, use <code>commands.consent.accept()</code> or <code>commands.consent.reject()</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5145">#5145</a>.<br>
+- The CPU tab tells style from layout. A long task was mostly &quot;style and layout&quot;, but those have different causes and fixes. With Chrome 157 and later, the long task cards, the frame bar and the script details show style, layout and paint one by one, also the style and layout that a script forced (layout thrashing), and the advice names the larger part. Before, the style and layout time of a frame also had paint in it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5129">#5129</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and the Metrics tab gets a card with the first and the last paint in it, and Graphite gets the values. Browsertime turns the API on in Chrome, Edge and Firefox <a href="https://github.com/sitespeedio/sitespeed.io/pull/5130">#5130</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- The INP card shows when the content of the interaction painted, with the element that painted. INP ends at the next paint, but the content that the user waits for, like a new list or an opened menu, can paint later. This needs Chrome 151 and later <a href="https://github.com/sitespeedio/sitespeed.io/pull/5131">#5131</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- INP for Firefox and Safari, and TTFB for Firefox, in the Google Web Vitals, so budgets, Graphite and compare get them. Browsertime already collected the values, but only for Chrome did it copy them there <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- The Trend tab shows how much a metric normally moves: a band with the middle 80 % of the tests before, and the median before and of the last tests. Each chart says in a sentence if the last tests are in the normal noise. The tab also compares the last tests with the oldest tests in the history, so a page that gets a little slower with each test, and never alerts, is now in the headline <a href="https://github.com/sitespeedio/sitespeed.io/pull/5137">#5137</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5138">#5138</a>.<br>
+- The loading timeline on the summary page has a legend with the time of each phase, and a striped part for the time the page still changed on the screen until it was visually complete. The phases used red and amber, the colours that the report uses for bad and warning, so a fast network looked like a problem. They now use colours that do not grade, also in the LCP phase breakdown on the Metrics tab <a href="https://github.com/sitespeedio/sitespeed.io/pull/5133">#5133</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5134">#5134</a>.<br>
+- The overview tells how many pages could not be tested, and how many pages answered with an HTTP error, like 404, 503 or a Cloudflare 522. The report graded an error page as if it was the real page, so a Cloudflare timeout page could be the worst LCP of the run, and a 503 page &quot;fast to paint&quot;. The page summary and the page list now mark those pages <a href="https://github.com/sitespeedio/sitespeed.io/pull/5141">#5141</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5142">#5142</a>.<br>
+- A test of a file with URLs is named after the file, not after the first URL in it. A run of six different sites said &quot;6 pages analysed for <a href="https://www.aftonbladet.se">https://www.aftonbladet.se</a>&quot; <a href="https://github.com/sitespeedio/sitespeed.io/pull/5140">#5140</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Browsertime 29.10.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5144">#5144</a>. A page that could not load tells why, for example <code>ERR_NAME_NOT_RESOLVED</code>, and the error no longer points to a line in sitespeed.io as if it was in your script. The LCP phase breakdown no longer shows a negative render delay for a video, and the effective FPS is no longer above the refresh rate of the screen.<br>
+- Coach core 9.4.2 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5143">#5143</a>. The advice texts use the right singular and plural, not &quot;1 request that are missing a cache time&quot;, and the viewport advice no longer calls a fixed viewport width a fallback.<br>
+- Several numbers and labels on the result pages were wrong or did not agree with each other. The summary timeline said the page loaded in 11 seconds while its bar went to 13, the CPU tab said a long task was not in TBT but marked it red as blocking, the LCP size was an area labelled as width × height, and the filmstrip could put &quot;Largest paint&quot; on a frame a second after LCP. The Trend tab no longer tells about noise as news when one of the last tests is outside the band by chance. All tabs fit on one line with the Compare tab, and there are no half bytes, no −0.0 % and no &quot;1 pages&quot; <a href="https://github.com/sitespeedio/sitespeed.io/pull/5139">#5139</a>.<br>
+- A page that failed to load showed a broken screenshot, a tip about <code>--video</code> and an empty metrics table under its error. Those parts only show when there is data for them. A storage size that the Coach could not read showed as &quot;NaN MB&quot;, a &quot;pages flagged&quot; pill was green when the median was good, and a value on the overview cards could break between the number and its unit <a href="https://github.com/sitespeedio/sitespeed.io/pull/5140">#5140</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5141">#5141</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5142">#5142</a>.<br>
+- The style recalculation time before the first paint could be NaN, and the report said &quot;NaN s of restyling before the page painted&quot; (Browsertime 29.11.0) <a href="https://github.com/sitespeedio/sitespeed.io/pull/5145">#5145</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[sitespeed.io 44.4.0]]></title>
         <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.4.0</id>
@@ -254,20 +283,6 @@
 <strong>Fixed</strong><br>
 - Browsertime 28.3.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/4905">#4905</a>. With WebPageReplay, Chrome sent HTTP requests on port 80 to the internet. Now the replay server gets them. Pages with <code>http://</code> resources can show different metrics. Chrome does not connect to <code>mtalk.google.com</code> and <code>clients2.google.com</code> during tests anymore. Chrome 153 does not know <code>iPhone 6</code> for <code>--chrome.mobileEmulation.deviceName</code>. Use a newer device, for example <code>iPhone 12 Pro</code>. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
 - Result page URLs use the <code>URL</code> API. Node deprecated <code>url.parse</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4904">#4904</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[sitespeed.io 42.7.0]]></title>
-        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.7.0</id>
-        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.7.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
-        <updated>2026-09-11T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Chrome 152, Firefox 154 and Edge 151 in the Docker container <a href="https://github.com/sitespeedio/sitespeed.io/pull/4891">#4891</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
