@@ -87,8 +87,9 @@ if timings.largestContentfulPaint
             dd
               code= lcp.id
           if lcp.size
-            dt Size (w × h)
-            dd #{lcp.size}
+            //- The LCP API gives the painted area, not the width and height
+            dt Painted area
+            dd #{Number(lcp.size).toLocaleString('en-US')} px²
           if lcp.url
             dt URL
             dd

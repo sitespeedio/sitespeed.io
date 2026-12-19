@@ -56,11 +56,17 @@
 - if (lcp != null) psvFlags.push({t: lcp, tag: 'LCP', hi: true})
 - if (psvHasFilmstrip && lastVisualChange) psvFlags.push({t: lastVisualChange, tag: 'Visually complete', hi: false})
 - else if (fullyLoaded) psvFlags.push({t: fullyLoaded, tag: 'Fully loaded', hi: false})
+//- The tail goes on to fully loaded, also when that is after the last
+//- visual change. Then mark where the tail ends.
+- if (psvHasFilmstrip && lastVisualChange && fullyLoaded > lastVisualChange && psvSegments.length) psvFlags.push({t: fullyLoaded, tag: 'Fully loaded', hi: false})
 
 //- Representative filmstrip frames: up to six evenly spaced, first and
 //- last always kept, with the two closest to FCP / LCP tagged.
 - const psvFrames = []
-- if (psvHasFilmstrip) { const n = filmstrip.length; const want = Math.min(6, n); for (let i = 0; i < want; i++) { psvFrames.push(filmstrip[Math.round(i * (n - 1) / (want - 1 || 1))]) } }
+//- The first frame at or after FCP and LCP replaces the nearest evenly
+//- spaced frame. Else the frame tagged "Largest paint" can be a second
+//- after LCP.
+- if (psvHasFilmstrip) { const n = filmstrip.length; const want = Math.min(6, n); const picks = []; for (let i = 0; i < want; i++) picks.push(Math.round(i * (n - 1) / (want - 1 || 1))); const locked = []; for (const t of [fcp, lcp]) { if (t == null) continue; const hit = filmstrip.findIndex((f, i) => i > 0 && Math.round(f.time * 1000) >= t); if (hit < 1 || picks.includes(hit)) { locked.push(hit); continue; } let best = -1; for (let j = 1; j < picks.length - 1; j++) { if (!locked.includes(picks[j]) && (best === -1 || Math.abs(picks[j] - hit) < Math.abs(picks[best] - hit))) best = j } if (best !== -1) { picks[best] = hit; locked.push(hit) } } for (const i of [...new Set(picks)].sort((a, b) => a - b)) psvFrames.push(filmstrip[i]) }
 //- Tag the first frame AT OR AFTER each paint milestone (i >= 1, so the
 //- blank start frame is never a paint milestone). "Nearest" landed the
 //- label on a pre-paint frame when the milestone fell between two sparse
@@ -140,7 +146,7 @@ mixin verdictList(items)
 //- janky to interact with." Only paint + interactivity are always
 //- judged; the rest join in when their data is present or notable.
 - const psvJudged = []
-- if (lcp !== undefined) psvJudged.push({ok: lcp < 2500, txt: lcp < 2500 ? 'fast to paint' : 'slow to paint', tone: lcp < 2500 ? 'is-ok' : 'is-error'})
+- if (lcp !== undefined) psvJudged.push({ok: lcp < 2500, txt: lcp < 2500 ? 'fast to paint' : (lcp < 4000 ? 'a little slow to paint' : 'slow to paint'), tone: lcp < 2500 ? 'is-ok' : (lcp < 4000 ? 'is-warning' : 'is-error')})
 - if (tbt !== undefined) psvJudged.push({ok: tbt < 200, txt: tbt < 200 ? 'snappy to interact with' : (tbt < 600 ? 'a little janky to interact with' : 'janky to interact with'), tone: tbt < 200 ? 'is-ok' : (tbt < 600 ? 'is-warning' : 'is-error')})
 - if (cls !== undefined) psvJudged.push({ok: cls < 0.1, txt: cls < 0.1 ? 'visually stable' : 'prone to layout shifts', tone: cls < 0.1 ? 'is-ok' : (cls < 0.25 ? 'is-warning' : 'is-error')})
 - if (psvAxe) psvJudged.push({ok: psvAxeHigh === 0, txt: psvAxeHigh === 0 ? 'accessible' : 'missing some accessibility basics', tone: psvAxeHigh === 0 ? 'is-ok' : 'is-error'})
@@ -177,7 +183,8 @@ if psvHasFilmstrip
       h3.listing-card-title
         a.summary-stage-link(href='#rendering', onclick='const renderingTab = document.querySelector("#tabs #rendering"); if (renderingTab) selectTab(renderingTab, false)') How it loaded →
       if lastVisualChange
-        span.listing-card-meta 0 → #{h.time.ms(lastVisualChange.toFixed ? lastVisualChange.toFixed(0) : lastVisualChange)} · median run
+        - const psvHeadEnd = Math.max(lastVisualChange, psvAxisEnd || 0)
+        span.listing-card-meta 0 → #{h.time.ms(psvHeadEnd.toFixed ? psvHeadEnd.toFixed(0) : psvHeadEnd)} · median run
     .summary-film
       each f, i in psvFrames
         - const psvMs = Math.round(f.time * 1000)

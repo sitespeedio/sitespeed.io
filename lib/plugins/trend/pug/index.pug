@@ -9,9 +9,9 @@
 - const isSize = metric => /^pagexray\..*Size$/.test(metric)
 - const isCLS = metric => /cumulativeLayoutShift/.test(metric)
 - const isTime = metric => !isCLS(metric) && !isSize(metric)
-- const format = (metric, value) => value === undefined ? '–' : isSize(metric) ? h.size.format(value) : isTime(metric) ? h.time.ms(Math.round(value)) : h.decimals(value)
+- const format = (metric, value) => value === undefined ? '–' : isSize(metric) ? h.size.format(Math.round(value)) : isTime(metric) ? h.time.ms(Math.round(value)) : h.decimals(value)
 - const signed = (metric, value) => (value < 0 ? '−' : '+') + format(metric, Math.abs(value))
-- const percent = value => (value < 0 ? '−' : '+') + Math.abs(value).toFixed(Math.abs(value) < 10 ? 1 : 0) + ' %'
+- const percent = value => { const shown = Math.abs(value).toFixed(Math.abs(value) < 10 ? 1 : 0); return Number(shown) === 0 ? '0 %' : (value < 0 ? '−' : '+') + shown + ' %' }
 - const parties = { firstParty: 'First-party', thirdParty: 'Third-party' }
 - const pagexrayLabel = parts => [parties[parts[0]], parts.includes('contentTypes') ? parts.at(-2).replace('javascript', 'JavaScript').replace('css', 'CSS') : undefined, h.metricName(parts.at(-1)).toLowerCase()].filter(Boolean).join(' ')
 - const label = metric => metric.startsWith('pagexray.') ? h.cap(pagexrayLabel(metric.split('.').slice(1))) : h.metricName(metric.split('.').pop())
@@ -134,6 +134,10 @@ if tests.length > 0
       - const baselineSorted = enough ? row.values.slice(tests.length - required, tests.length - currentCount).filter(value => value !== undefined).sort((a, b) => a - b) : []
       - const lastValues = enough ? row.values.slice(tests.length - currentCount).filter(value => value !== undefined) : []
       - const band = baselineSorted.length > 0 ? { low: baselineSorted[Math.floor((baselineSorted.length - 1) * 0.1)], high: baselineSorted[Math.ceil((baselineSorted.length - 1) * 0.9)] } : undefined
+      //- A metric that is almost the same in each test gives a band with no
+      //- height, and then each small difference is outside of it.
+      - const bandMinimum = band ? Math.max(Math.abs(median(baselineSorted)) * 0.01, (minChangeOf(row.metric) || 0) / 10) : 0
+      - if (band && band.high - band.low < bandMinimum) { const middle = (band.high + band.low) / 2; band.low = middle - bandMinimum / 2; band.high = middle + bandMinimum / 2 }
       .cmp-metric(class=tone)
         .cmp-metric-name(title=row.metric)
           b= label(row.metric)
@@ -181,14 +185,17 @@ if tests.length > 0
           if verdict && band && lastValues.length > 0
             - const above = lastValues.filter(value => value > band.high).length
             - const below = lastValues.filter(value => value < band.low).length
-            - const ofLast = count => count === lastValues.length ? `All the last ${count} tests are` : `${count} of the last ${lastValues.length} tests ${count === 1 ? 'is' : 'are'}`
+            - const ofLast = count => count === lastValues.length ? `All the last ${count} tests are` : `${count} of the last ${lastValues.length} tests are`
+            //- One test in ten is outside the band by chance, so one test out
+            //- of the last four often is. Tell only when most of them are.
+            - const most = Math.ceil(lastValues.length * 0.75)
             p.trend-note
-              if above === 0 && below === 0
-                | The last #{lastValues.length} tests are in the normal noise.
-              else if above > 0
-                | #{ofLast(above)} above the normal noise#{below > 0 ? `, ${below} below` : ''}.
-              else
+              if above >= most
+                | #{ofLast(above)} above the normal noise.
+              else if below >= most
                 | #{ofLast(below)} below the normal noise.
+              else
+                | The last #{lastValues.length} tests are in the normal noise.
               if row.creep
                 |
                 |

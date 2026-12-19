@@ -34,7 +34,11 @@ if ltTasks.length > 0
         .loaf-rank
           | Long task ##{taskIndex + 1} · #{ltFmt(task.duration)}
           span.loaf-when at #{ltFmt(task.startTime)}#{phase ? ` · ${phase}` : ''}
-        span.label(class=task.duration - 50 >= 200 ? 'error' : task.duration - 50 >= 100 ? 'warning' : 'ok') blocking #{ltFmt(Math.max(task.duration - 50, 0))}
+        //- TBT starts at FCP, so a task before FCP does not block in TBT
+        if ltFcp && task.startTime < ltFcp
+          span.label.info would block #{ltFmt(Math.max(task.duration - 50, 0))}
+        else
+          span.label(class=task.duration - 50 >= 200 ? 'error' : task.duration - 50 >= 100 ? 'warning' : 'ok') blocking #{ltFmt(Math.max(task.duration - 50, 0))}
       if frame
         - const forced = (frame.scripts || []).reduce((sum, script) => sum + (script.forcedStyleAndLayoutDuration || 0), 0)
         //- Newer Chrome versions split style from layout. The fix for
