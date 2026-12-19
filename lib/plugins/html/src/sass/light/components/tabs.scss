@@ -18,7 +18,8 @@ section {
  a {
   display: inline-block;
   margin: 0 0 -1px;
-  padding: 12px 18px;
+  // Narrow enough that 11 tabs (with Compare) fit on one line
+  padding: 12px 13px;
   font-weight: $font--weight--medium;
   text-align: center;
   color: $color--text-muted;

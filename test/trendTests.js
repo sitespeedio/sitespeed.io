@@ -814,3 +814,61 @@ test('The Trend tab tells when the last tests are in the normal noise', t => {
   // The history is not longer than the windows, so there is no older test
   t.notRegex(html, /trend-note-creep/);
 });
+
+function noiseTab(lastValues, valueOf = index => 1000 + (index % 5) * 10) {
+  const values = [
+    ...Array.from({ length: 28 }, (_, index) => valueOf(index)),
+    ...lastValues
+  ];
+  return renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: getVerdict(
+          values.slice(0, 28),
+          values.slice(28),
+          0.5,
+          10,
+          100
+        )
+      }
+    },
+    tests: values.map((value, index) => ({
+      timestamp: new Date(
+        Date.UTC(2026, 10, 1) + index * 6 * 3_600_000
+      ).toISOString(),
+      values: { [LCP]: value }
+    })),
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+}
+
+test('One test outside the normal noise is still noise', t => {
+  t.regex(
+    noiseTab([1010, 1500, 1020, 1010]),
+    /The last 4 tests are in the normal noise/
+  );
+});
+
+test('Most of the last tests outside the normal noise is told', t => {
+  t.regex(
+    noiseTab([1500, 1500, 1500, 1010]),
+    /3 of the last 4 tests are above the normal noise/
+  );
+});
+
+test('A small difference in a metric that never changes is noise', t => {
+  t.regex(
+    noiseTab([1002, 1003, 998, 1001], () => 1000),
+    /The last 4 tests are in the normal noise/
+  );
+});
+
+test('The Trend tab shows no minus on a change of 0 %', t => {
+  // The median of the tests before is 1020 ms, of the last tests 1019.5 ms
+  const html = noiseTab([1019, 1019, 1020, 1020]);
+  t.regex(html, /\(0 %\)/);
+  t.notRegex(html, /−0\.0 %/);
+});
