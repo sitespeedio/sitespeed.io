@@ -174,7 +174,7 @@ block content
               span.subject-val
                 b= s.fmtMedian
                 if fmtWorst !== undefined && fmtWorst !== s.fmtMedian
-                  small median · worst #{fmtWorst}
+                  small median · worst #[span.subject-worst= fmtWorst]
                 else
                   small median
           if (scorecardPages || []).length === 1
