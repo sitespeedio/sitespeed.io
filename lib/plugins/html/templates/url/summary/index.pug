@@ -24,6 +24,12 @@ block content
         each failureMessage in d.browsertime.pageSummary.failureMessages
           li #{failureMessage}
 
+  - const documentStatus = h.documentStatus(d.pagexray && d.pagexray.pageSummary)
+  if documentStatus >= 400
+    .errors
+      b The page answered with HTTP #{documentStatus}.
+      p The metrics below are for the error page that the server sent, not for the page that you wanted to test.
+
   //- Run navigation: number-only chips so tests with 20+ runs stay on
   //- one line, plus the side-by-side comparison page. Keep the
   //- #pageNavigation id — tabScripts.js forwards the active tab hash
