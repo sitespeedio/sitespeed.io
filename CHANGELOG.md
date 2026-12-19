@@ -1,6 +1,14 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.6.0 - 2026-12-19
+
+### Added
+* Browsertime 29.12.0: `--consent accept` and `--consent reject` now work in Firefox too. After the consent, the cache must be cleared but the cookies kept, and before only Chrome and Edge could do that. `commands.cache.clearKeepCookies()` also works in Firefox, so a script can do the same [#5146](https://github.com/sitespeedio/sitespeed.io/pull/5146).
+
+### Fixed
+* The example for `commands.consent` went to a `data:` URL before the measurement. Firefox does not let a page navigate to a `data:` URL, so the video started with the page from before. The example now uses `about:blank`, which works in all browsers (Browsertime 29.12.0) [#5146](https://github.com/sitespeedio/sitespeed.io/pull/5146).
+
 ## 44.5.0 - 2026-12-19
 
 ### Added
