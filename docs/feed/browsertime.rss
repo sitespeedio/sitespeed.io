@@ -4,7 +4,7 @@
         <title>browsertime release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of browsertime</description>
-        <lastBuildDate>Sat, 19 Dec 2026 16:03:37 GMT</lastBuildDate>
+        <lastBuildDate>Sat, 19 Dec 2026 20:58:12 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -16,6 +16,20 @@
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/browsertime.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[browsertime 29.12.0]]></title>
+            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.0</guid>
+            <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- <code>--consent accept</code> and <code>--consent reject</code> now work in Firefox too. After the consent, Browsertime must clear the cache but keep the cookies, and before only Chrome and Edge could do that. Firefox now clears its network, image, style and script caches, so the test has the consent and a cold cache. <code>commands.cache.clearKeepCookies()</code> also works in Firefox, so a script can do the same <a href="https://github.com/sitespeedio/browsertime/pull/2710">#2710</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The example for <code>commands.consent</code> went to a <code>data:</code> URL before the measurement. Firefox does not let a page navigate to a <code>data:</code> URL, so the video started with the page from before. The example now uses <code>about:blank</code>, which works in all browsers <a href="https://github.com/sitespeedio/browsertime/pull/2710">#2710</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
+        </item>
         <item>
             <title><![CDATA[browsertime 29.11.0]]></title>
             <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.11.0</link>
@@ -137,24 +151,6 @@
             <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Fixed</strong><br>
 - On Linux machines that do not report thermal throttling, Browsertime logged <code>Unhandled value type undefined found when adding data for server,cpuStability,throttleCount</code> as an error in every iteration. Most virtual machines and every CPU that is not Intel lack the throttling counters, so almost every cloud test on Linux got the error, and it looked like the test was broken. Now the throttle count is left out when the CPU does not report it. The stored result is the same as before <a href="https://github.com/sitespeedio/browsertime/pull/2677">#2677</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[browsertime 29.5.0]]></title>
-            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.0</guid>
-            <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Safari now reports LCP, FCP and TTFB in <code>googleWebVitals</code>, like Chrome and Firefox already do. Before, everything that reads <code>googleWebVitals</code> got nothing for Safari: the Graphite keys and dashboards, and the sitespeed.io trend plugin, so it could never compare a Safari test. The values include the corrections Safari already does for TTFB on iOS and for pages that send <code>Cross-Origin-Opener-Policy</code> <a href="https://github.com/sitespeedio/browsertime/pull/2671">#2671</a>.<br>
-- On Linux, Browsertime now reads steal time and thermal throttling events from the kernel while the page is measured, stores them for each iteration in <code>server.cpuStability</code>, and warns when the CPU was not stable. On cloud machines noisy neighbours and throttling are the usual causes of timings that vary between runs, and the CPU benchmark cannot see them. Now you can tell a slow page from a slow machine <a href="https://github.com/sitespeedio/browsertime/pull/2673">#2673</a>.<br>
-- The visual elements now list the LCP element as skipped, with the reason (<code>noElement</code>, <code>notVisible</code> or <code>outsideViewport</code>), when Visual Metrics cannot measure it. Visual Metrics uses the position of the element at the end of the test, so when a layout shift moved the LCP element out of the viewport, for example a banner that pushes the page down, the visual LCP disappeared from the result and nothing told you why <a href="https://github.com/sitespeedio/browsertime/pull/2668">#2668</a>.<br>
-- You can turn off the Firefox Glean CPU time with <code>--firefox.cpuTime false</code>. To get the CPU time, Browsertime flushes and resets the Glean data before each URL, and in user journeys that adds an extra Glean flush to each navigation. It is still on by default. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2654">#2654</a> <a href="https://github.com/sitespeedio/browsertime/pull/2657">#2657</a>.<br>
-- Updated the Docker image to Firefox 161 and Edge 158 <a href="https://github.com/sitespeedio/browsertime/pull/2670">#2670</a> <a href="https://github.com/sitespeedio/browsertime/pull/2672">#2672</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The Firefox window recorder video moved every frame to a 40 ms grid, because ffmpeg read the PNG frames at its default 25 fps. That added up to 40 ms of noise to every Visual Metric, and the same page could jump 40 ms between runs. The video now keeps the exact frame times, so Visual Metrics from the window recorder change a little after you upgrade. ffmpeg before 5.1 keeps the old behaviour. Fixes <a href="https://github.com/sitespeedio/browsertime/issues/2640">#2640</a> <a href="https://github.com/sitespeedio/browsertime/pull/2669">#2669</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>

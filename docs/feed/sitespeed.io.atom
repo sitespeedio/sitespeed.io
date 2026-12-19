@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>sitespeed.io-release-feed</id>
     <title>sitespeed.io release feed</title>
-    <updated>2026-12-19T16:04:01.615Z</updated>
+    <updated>2026-12-19T20:58:42.635Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,23 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[sitespeed.io 44.6.0]]></title>
+        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.6.0</id>
+        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.6.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
+        <updated>2026-12-19T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Browsertime 29.12.0: <code>--consent accept</code> and <code>--consent reject</code> now work in Firefox too. After the consent, the cache must be cleared but the cookies kept, and before only Chrome and Edge could do that. <code>commands.cache.clearKeepCookies()</code> also works in Firefox, so a script can do the same <a href="https://github.com/sitespeedio/sitespeed.io/pull/5146">#5146</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The example for <code>commands.consent</code> went to a <code>data:</code> URL before the measurement. Firefox does not let a page navigate to a <code>data:</code> URL, so the video started with the page from before. The example now uses <code>about:blank</code>, which works in all browsers (Browsertime 29.12.0) <a href="https://github.com/sitespeedio/sitespeed.io/pull/5146">#5146</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[sitespeed.io 44.5.0]]></title>
         <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.5.0</id>
@@ -264,25 +281,6 @@
 <br>
 <strong>Fixed</strong><br>
 - Updated WebPageReplay to the latest version from its new repository, together with its new inject script. The inject script changes the replayed HTML a little, so replay metrics can change after you upgrade <a href="https://github.com/sitespeedio/sitespeed.io/pull/4907">#4907</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[sitespeed.io 42.8.0]]></title>
-        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.8.0</id>
-        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.8.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
-        <updated>2026-10-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Chrome 154, Firefox 156 and Edge 153 in the Docker container <a href="https://github.com/sitespeedio/sitespeed.io/pull/4893">#4893</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4903">#4903</a>.<br>
-- New <a href="https://www.sitespeed.io/llms.txt">llms.txt</a> and a guide for AI coding agents. Agents often use old flags and APIs. The guide shows the current way to do it <a href="https://github.com/sitespeedio/sitespeed.io/pull/4901">#4901</a>. The scripting docs do not show fixed sleeps or CommonJS anymore <a href="https://github.com/sitespeedio/sitespeed.io/pull/4900">#4900</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Browsertime 28.3.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/4905">#4905</a>. With WebPageReplay, Chrome sent HTTP requests on port 80 to the internet. Now the replay server gets them. Pages with <code>http://</code> resources can show different metrics. Chrome does not connect to <code>mtalk.google.com</code> and <code>clients2.google.com</code> during tests anymore. Chrome 153 does not know <code>iPhone 6</code> for <code>--chrome.mobileEmulation.deviceName</code>. Use a newer device, for example <code>iPhone 12 Pro</code>. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
-- Result page URLs use the <code>URL</code> API. Node deprecated <code>url.parse</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4904">#4904</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
