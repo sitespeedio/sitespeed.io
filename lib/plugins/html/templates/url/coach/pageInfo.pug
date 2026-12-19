@@ -75,9 +75,10 @@ mixin piMetric(label, hint, opts)
             p.pi-section-note What the page stored on the client, and the network it was tested on.
           .pi-rows
             +piMetric('Local storage', 'Data the page saved in localStorage, kept across visits.')
-              = h.size.format(info.localStorageSize)
+              //- The Coach gives a text when it could not read the storage
+              = typeof info.localStorageSize === 'number' ? h.size.format(info.localStorageSize) : '–'
             +piMetric('Session storage', 'Data kept in sessionStorage for this tab session only.')
-              = h.size.format(info.sessionStorageSize)
+              = typeof info.sessionStorageSize === 'number' ? h.size.format(info.sessionStorageSize) : '–'
             +piMetric('Connection type', 'What the Network Information API reported for the test connection.')
               = info.networkConnectionType ? info.networkConnectionType.toUpperCase() : 'Unknown'
     if advice.info && advice.info.resourceHints

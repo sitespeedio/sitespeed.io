@@ -86,7 +86,8 @@ block content
       //- the verdict. headers.errors carries the same per-URL error map the
       //- Errors tab renders; anything in there that is not a tested page
       //- failed completely. 'generic' holds non-URL errors — skip it.
-      - const testedUrls = new Set((scorecardPages || []).map(p => p.url))
+      //- A page that failed to load still has a page, but no grade.
+      - const testedUrls = new Set(pupils.filter(x => x.rank !== null).map(x => x.p.url))
       - const errorMap = headers.errors ? headers.errors.errors : undefined
       - const failedPages = errorMap ? Object.keys(errorMap).filter(u => u !== 'generic' && !testedUrls.has(u)).length : 0
 
@@ -150,7 +151,8 @@ block content
                 a(href='help.html#' + s.anchor)= s.name
                 small= s.small
                 if pill
-                  span.subject-status(class='subject-status--' + sg)= pill
+                  //- A green pill that says "flagged" reads as good news
+                  span.subject-status(class='subject-status--' + (flagged === 0 ? 'good' : (sg === 'poor' ? 'poor' : 'warn')))= pill
               span.trackwrap
                 //- track--flip mirrors the zones for higher-is-better
                 //- subjects: poor sits on the LEFT, good on the RIGHT.
