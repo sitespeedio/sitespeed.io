@@ -24,7 +24,7 @@ We publish containers for AMD and ARM. The AMD containers contain the latest Chr
 
 We have three ready-made containers:
 * One slim container that contains only Firefox. You run Firefox headless. Use the container `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}-slim`. The container does not have FFmpeg or ImageMagick, so you cannot get any Visual Metrics with this container.
-* One with [Chrome, Firefox and Edge](https://hub.docker.com/r/sitespeedio/sitespeed.io/). It also contains FFmpeg and ImageMagick, so we can record a video and get metrics like Speed Index using [VisualMetrics](https://github.com/WPO-Foundation/visualmetrics). This is the default container, use it with `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}`. If you use the *arm64* version, the container will have Firefox and Chromium installed.
+* One with [Chrome, Firefox and Edge](https://hub.docker.com/r/sitespeedio/sitespeed.io/). It also contains FFmpeg and ImageMagick, so we can record a video and get metrics like Speed Index using [VisualMetrics](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics). This is the default container, use it with `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}`. If you use the *arm64* version, the container will have Firefox and Chromium installed.
 * One container that is based on the default container and includes the [Google Page Speed Insights](https://github.com/sitespeedio/plugin-gpsi) and [Lighthouse plugin](https://github.com/sitespeedio/plugin-lighthouse). Use it with `sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}-plus1`.
 
 
@@ -34,7 +34,7 @@ The Docker structure in the default container looks like this:
 
 [Node.js + VisualMetrics deps + Firefox/Chrome/Edge/xvfb](https://github.com/sitespeedio/docker-webbrowsers) -> [sitespeed.io](https://github.com/sitespeedio/sitespeed.io/blob/main/Dockerfile)
 
-The base container ([sitespeedio/webbrowsers](https://hub.docker.com/r/sitespeedio/webbrowsers)) bundles Node.js, the dependencies (FFmpeg, ImageMagick and some Python libraries) needed to run [VisualMetrics](https://github.com/WPO-Foundation/visualmetrics), specific versions of Firefox, Chrome, and Edge, and xvfb. In the last step, we add sitespeed.io and tag it with the sitespeed.io version number.
+The base container ([sitespeedio/webbrowsers](https://hub.docker.com/r/sitespeedio/webbrowsers)) bundles Node.js, the dependencies (FFmpeg, ImageMagick and some Python libraries) needed to run [VisualMetrics](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics), specific versions of Firefox, Chrome, and Edge, and xvfb. In the last step, we add sitespeed.io and tag it with the sitespeed.io version number.
 
 The [slim container](https://github.com/sitespeedio/sitespeed.io/blob/main/Dockerfile-slim) is based on the official [Node.js Debian slim image](https://hub.docker.com/_/node).
 
