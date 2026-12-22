@@ -33,11 +33,10 @@ jobs:
         key: windows-npm-sitespeed-${{ github.run_id }}
         restore-keys: |
           windows-npm-sitespeed-
-    # The test uses only Chrome, so install only Chromedriver, as the Docker image does
+    # Test the latest release. With --prefer-offline, npm installed an old
+    # version from the cache. The driver downloads on the first test.
     - name: Install sitespeed.io
-      run: |
-        npm install --ignore-scripts sitespeed.io -g --prefer-offline --no-audit --no-fund
-        node "$(npm root -g)/sitespeed.io/node_modules/@sitespeed.io/chromedriver/install.js"
+      run: npm install --ignore-scripts sitespeed.io@latest -g --no-audit --no-fund
       shell: bash
     - name: Install ffmpeg
       # The action downloads the Windows build from BtbN/FFmpeg-Builds'
