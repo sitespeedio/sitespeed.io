@@ -14,6 +14,13 @@ updates:
         update-types: ['version-update:semver-major']
     groups:
       npm:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      # Security updates from the Dependabot alerts come in one pull request,
+      # not one for each package
+      npm-security:
+        applies-to: security-updates
         patterns:
           - '*'
   - package-ecosystem: github-actions
