@@ -202,7 +202,7 @@ These are the settings that you most likely want to change. The first column is 
 | `ALLOWLABELEDIT` | `allowLabelEdit` | `true` | Everyone can change the label of a test on the search page. Turn it off on a public server. |
 | `HTML_USEWEBPAGEREPLAY` | `html.useWebPageReplay` | `true` | Shows the *Replay* tab, see [Test against a recording](#test-against-a-recording-webpagereplay). |
 | `DISABLEGUI` | `disableGUI` | `false` | Turns off the web GUI, so that only the API can add tests. |
-| `DISABLESEARCHGUI` | `disableSearchGUI` | `false` | Turns off the search page. |
+| `DISABLESEARCHGUI` | `disableSearchGUI` | `false` | Turns off the search page. Admins can still search on the [admin page](#tests). |
 | `API_KEY` | `api.key` | none | The key for the API. Without a key, the API does not accept tests. |
 | `API_KEYS_<NAME>` | `api.keys.<name>` | none | A key for each user. |
 | `API_PROTECTREADS` | `api.protectReads` | `false` | The HAR and the browsertime result from the API also need the key. |
@@ -463,10 +463,34 @@ Serve the result pages with the header `Content-Security-Policy: sandbox allow-s
 
 ## The admin page
 
-`/admin/` shows the activity of the last 24 hours, the connected testrunners, the tests that run now, the latest failed tests and the size of each queue. You can also empty a queue there. The page has its own login: `ADMIN_BASICAUTH_LOGIN` and `ADMIN_BASICAUTH_PASSWORD` in `.env`.
+`/admin/` has its own login: `ADMIN_BASICAUTH_LOGIN` and `ADMIN_BASICAUTH_PASSWORD` in `.env`. Without them, everyone who can open the server can use the admin page. From onlinetest 7.18.0, the admin page has four tabs: *Overview*, *Tests*, *Usage* and *Settings*.
 
 ![The admin page]({{site.baseurl}}/img/onlineadmin.png)
 {: .img-thumbnail}
+
+### Overview
+
+The overview shows the activity of the last 24 hours, the tests that run now, the latest failed tests and the size of each queue. You can empty a queue there. The page updates itself every 15 seconds.
+
+For each connected testrunner, you see its location and setup, the version of the testrunner and its sitespeed.io image, when its location last completed a test, and when the testrunner last sent its heartbeat. A testrunner version that is not the same as the version of the server shows in orange. When tests failed because they had no valid signature, the testrunner shows how many in the last 24 hours. Then the server and the testrunner do not have the same `QUEUE_SECRET`.
+
+### Tests
+
+The *Tests* tab has the same search as the [search page](#introduction), also when you turned off the search page with `DISABLESEARCHGUI`. For each test you can:
+
+* **Cancel** a test that waits or runs. A test that waits is removed from the queue. The testrunner stops a test that runs, if the testrunner has onlinetest 7.18.0 or later. An older testrunner runs the test to the end. A cancelled test gets the status failed, with the reason *Cancelled by an admin*.
+* **Delete** a test. The test is removed from the database. The result pages stay in the result storage until the retention removes them. You cannot delete a test that runs: cancel it first.
+* **Run again** a test from the web GUI. You cannot run a test from the API again here.
+
+### Usage
+
+The *Usage* tab shows the URLs and scripts with the most tests in each location, for the last 24 hours and the last 7 days: the number of tests, how many failed and when the last test was added. Each URL links to its tests on the *Tests* tab, so you can see who tests a site often and cancel or delete the tests.
+
+### Settings
+
+The *Settings* tab shows each setting in the server configuration file, its value, its name in `.env` and where the value comes from: the default, `server.local.yaml` or `.env`. It does not show secrets: for passwords, keys and `QUEUE_SECRET` it shows only if they are set, and it does not show the sitespeed.io configuration. Use the tab to see which value the server uses when you set a setting in more than one place.
+
+The tab also warns when you set a location both in `.env` and in `server.local.yaml`. The server uses only one of them, so set each location in one place.
 
 ## Monitor the server
 
