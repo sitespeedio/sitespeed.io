@@ -6,6 +6,9 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-15
@@ -24,9 +27,9 @@ jobs:
     - name: Install dependencies
       run: |
         sudo safaridriver --enable
-        npm ci
+        npm ci --ignore-scripts
     - name: Install local HTTP server
-      run: npm install serve -g
+      run: npm install --ignore-scripts serve -g
     - name: Start local HTTP server
       run: (serve test/data/html/ -l 3001&)
     - name: Run test

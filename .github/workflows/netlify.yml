@@ -9,6 +9,9 @@ on:
   # the push branch above.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check-docs-changes:
     runs-on: ubuntu-latest

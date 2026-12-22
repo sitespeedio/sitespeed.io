@@ -6,6 +6,9 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,6 +25,6 @@ jobs:
         node-version: '24.x'
         cache: 'npm'
     - name: Install sitespeed.io
-      run: npm ci
+      run: npm ci --ignore-scripts
     - name: Run tests with CruX
       run: bin/sitespeed.js -b chrome -n 1 --crux.key ${{ secrets.CRUX_KEY }} https://en.wikipedia.org/wiki/Main_Page --plugins.remove browsertime

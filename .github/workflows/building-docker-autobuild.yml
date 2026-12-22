@@ -7,6 +7,9 @@ on:
   # because that commit is pushed with GITHUB_TOKEN and so doesn't trigger
   # push-based workflows on its own.
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   # Each platform builds on a native runner and pushes by digest. The publish job adds the tag.
   docker:

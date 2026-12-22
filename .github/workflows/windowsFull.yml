@@ -6,6 +6,9 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-2025
@@ -24,17 +27,17 @@ jobs:
       run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
       shell: bash
     - name: Cache npm tarballs
-      uses: actions/cache@v4
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ steps.npm-cache-dir.outputs.dir }}
         key: windows-npm-sitespeed-${{ github.run_id }}
         restore-keys: |
           windows-npm-sitespeed-
+    # Test the latest release. With --prefer-offline, npm installed an old
+    # version from the cache. The driver downloads on the first test.
     - name: Install sitespeed.io
-      run: npm install sitespeed.io -g --prefer-offline --no-audit --no-fund
+      run: npm install --ignore-scripts sitespeed.io@latest -g --no-audit --no-fund
       shell: bash
-      env:
-        GECKODRIVER_SKIP_DOWNLOAD: true
     - name: Install ffmpeg
       # The action downloads the Windows build from BtbN/FFmpeg-Builds'
       # rolling "latest" release, which only keeps the two newest release
