@@ -25,7 +25,7 @@ RUN apt-get update && \
 WORKDIR /usr/src/app
 COPY . /usr/src/app
 # The driver packages have no install script. The slim image only has Firefox, so install only Geckodriver.
-RUN npm ci --omit=dev --omit=optional && \
+RUN npm ci --omit=dev --omit=optional --ignore-scripts && \
     node node_modules/@sitespeed.io/geckodriver/install.js && \
     npm cache clean --force && \
     rm -fR /usr/src/app/node_modules/selenium-webdriver/bin

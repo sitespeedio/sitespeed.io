@@ -5,6 +5,9 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build

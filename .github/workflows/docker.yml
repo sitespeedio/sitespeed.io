@@ -6,6 +6,9 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ${{ matrix.arch.runner }}
@@ -37,7 +40,7 @@ jobs:
         cache-to: type=gha,scope=${{ matrix.image.name }}-${{ matrix.arch.platform }},mode=max
         outputs: type=docker,dest=/tmp/${{ matrix.image.name }}.tar
     - name: Upload image artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: docker-${{ matrix.image.name }}-${{ matrix.arch.platform }}
         path: /tmp/${{ matrix.image.name }}.tar
@@ -60,7 +63,7 @@ jobs:
         egress-policy: audit
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
     - name: Download images
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
       with:
         path: /tmp
         pattern: docker-*-${{ matrix.arch.platform }}
@@ -70,7 +73,7 @@ jobs:
         docker load --input /tmp/full.tar
         docker load --input /tmp/slim.tar
     - name: Install local HTTP server
-      run: npm install serve -g
+      run: npm install --ignore-scripts serve -g
     - name: Start local HTTP server
       run: (serve test/data/html/ -l 3001&)
     - name: Run test on default container for Chrome
@@ -105,7 +108,7 @@ jobs:
         egress-policy: audit
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
     - name: Download full image
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
       with:
         name: docker-full-${{ matrix.arch.platform }}
         path: /tmp
@@ -132,7 +135,7 @@ jobs:
         egress-policy: audit
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
     - name: Download full image
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
       with:
         name: docker-full-${{ matrix.arch.platform }}
         path: /tmp
