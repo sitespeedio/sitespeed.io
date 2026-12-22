@@ -13,6 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     if: ${{ !contains(github.event.head_commit.message, 'docs:') }}
+    env:
+      CRUX_KEY: ${{ secrets.CRUX_KEY }}
     steps:
     - name: Harden Runner
       uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
@@ -26,5 +28,7 @@ jobs:
         cache: 'npm'
     - name: Install sitespeed.io
       run: npm ci --ignore-scripts
+    # Dependabot and fork pull requests get no secrets, so they skip the test
     - name: Run tests with CruX
-      run: bin/sitespeed.js -b chrome -n 1 --crux.key ${{ secrets.CRUX_KEY }} https://en.wikipedia.org/wiki/Main_Page --plugins.remove browsertime
+      if: env.CRUX_KEY != ''
+      run: bin/sitespeed.js -b chrome -n 1 --crux.key "$CRUX_KEY" https://en.wikipedia.org/wiki/Main_Page --plugins.remove browsertime
