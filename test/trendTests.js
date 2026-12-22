@@ -15,6 +15,12 @@ import {
   addTest,
   getWindows,
   getVerdict,
+  getCauses,
+  getCauseLabel,
+  getCauseUnit,
+  getCauseWindows,
+  getSetupChanges,
+  getUnseenCauses,
   BASELINE_TESTS,
   CURRENT_TESTS
 } from '../lib/plugins/trend/trend.js';
@@ -871,4 +877,245 @@ test('The Trend tab shows no minus on a change of 0 %', t => {
   const html = noiseTab([1019, 1019, 1020, 1020]);
   t.regex(html, /\(0 %\)/);
   t.notRegex(html, /−0\.0 %/);
+});
+
+const STYLE_COUNT = 'renderBlocking.recalculateStyle.beforeFCP.count';
+
+function historyWithCauses(before, after, setupAfter = {}) {
+  let history = { tests: [] };
+  for (let index = 0; index < BASELINE_TESTS + CURRENT_TESTS; index++) {
+    const current = index >= BASELINE_TESTS;
+    history = addTest(
+      history,
+      index,
+      { [LCP]: current ? 1200 : 1000 },
+      undefined,
+      current ? after : before,
+      { browser: 'Chrome 159', ...(current && setupAfter) }
+    );
+  }
+  return history;
+}
+
+test('Each test saves the possible causes', t => {
+  const causes = getCauses(
+    {
+      googleWebVitals: { ttfb: { median: 300 } },
+      renderBlocking: {
+        recalculateStyle: { beforeFCP: { count: { median: 17 } } }
+      },
+      timings: {
+        userTimings: {
+          marks: { 'mw.startup': { median: 733 } },
+          measures: {}
+        }
+      }
+    },
+    {
+      requests: { median: 9 },
+      firstParty: {
+        requests: { median: 8 },
+        contentTypes: { javascript: { transferSize: { median: 417_000 } } }
+      }
+    }
+  );
+  t.is(causes['googleWebVitals.ttfb'], 300);
+  t.is(causes[STYLE_COUNT], 17);
+  // A name with a dot stays one name
+  t.is(causes['userTimings.marks.mw.startup'], 733);
+  t.is(
+    causes['pagexray.firstParty.contentTypes.javascript.transferSize'],
+    417_000
+  );
+  // A page without third parties has 0 bytes of them
+  t.is(causes['pagexray.thirdParty.contentTypes.javascript.transferSize'], 0);
+});
+
+test('The history keeps at most 10 marks', t => {
+  const marks = Object.fromEntries(
+    Array.from({ length: 15 }, (_, index) => [
+      `mark${index}`,
+      { median: index }
+    ])
+  );
+  const causes = getCauses({ timings: { userTimings: { marks } } });
+  t.is(Object.keys(causes).length, 10);
+});
+
+test('Each cause has a label and a unit', t => {
+  t.is(getCauseLabel(STYLE_COUNT), 'Style recalculations before FCP');
+  t.is(getCauseUnit(STYLE_COUNT), 'count');
+  t.is(
+    getCauseLabel('userTimings.marks.mw.startup'),
+    'User timing mark mw.startup'
+  );
+  t.is(getCauseUnit('userTimings.marks.mw.startup'), 'ms');
+  t.is(
+    getCauseLabel('pagexray.thirdParty.contentTypes.css.transferSize'),
+    'Third-party CSS transfer size'
+  );
+  t.is(
+    getCauseUnit('pagexray.thirdParty.contentTypes.css.transferSize'),
+    'bytes'
+  );
+});
+
+test('A cause has windows only when enough tests saved it', t => {
+  const history = historyWithCauses(
+    { [STYLE_COUNT]: 7 },
+    { [STYLE_COUNT]: 17 }
+  );
+  t.deepEqual(getCauseWindows(history, STYLE_COUNT).current, [17, 17, 17, 17]);
+  // Tests from before this version have no causes
+  t.is(getCauseWindows(historyOf([1000, 1000]), STYLE_COUNT), undefined);
+});
+
+test('A new browser in the last tests is a setup change', t => {
+  const history = historyWithCauses({}, {}, { browser: 'Chrome 160' });
+  t.deepEqual(getSetupChanges(history), [
+    { field: 'browser', from: 'Chrome 159', to: 'Chrome 160' }
+  ]);
+  t.deepEqual(getSetupChanges(historyWithCauses({}, {})), []);
+});
+
+test('The trend tells what it could not check', t => {
+  t.deepEqual(
+    getUnseenCauses({
+      [STYLE_COUNT]: 7,
+      'cpu.longTasks.beforeFirstContentfulPaint.tasks': 1
+    }),
+    [
+      'CPU time (Chrome with --cpu, Firefox with --browsertime.firefox.perfStats)'
+    ]
+  );
+});
+
+test.serial(
+  'A slower metric lists the causes that changed with it',
+  async t => {
+    process.env.FAKE_P_VALUE = '0.001';
+    try {
+      const plugin = new TrendPlugin(
+        { trend: { minChangePercent: 2 } },
+        { messageMaker: () => ({ make: () => {} }), getLogger: () => {} },
+        { postMessage: async () => {} }
+      );
+      plugin.trendOptions = { minChangePercent: 2 };
+      const history = historyWithCauses(
+        { [STYLE_COUNT]: 7, 'googleWebVitals.ttfb': 300 },
+        { [STYLE_COUNT]: 17, 'googleWebVitals.ttfb': 300 },
+        { browser: 'Chrome 160' }
+      );
+      const causes = await plugin.explain(history, history.tests.at(-1).causes);
+      t.deepEqual(
+        causes.changed.map(cause => cause.cause),
+        [STYLE_COUNT]
+      );
+      t.is(causes.changed[0].baselineMedian, 7);
+      t.is(causes.changed[0].currentMedian, 17);
+      t.is(causes.setup[0].to, 'Chrome 160');
+    } finally {
+      delete process.env.FAKE_P_VALUE;
+    }
+  }
+);
+
+test('The history saves the causes but the page gets only the values', async t => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'trend-'));
+  const messages = [];
+  const options = {
+    browser: 'chrome',
+    browsertime: { connectivity: {} },
+    trend: { path: folder, metrics: [LCP] }
+  };
+  const context = {
+    messageMaker: () => ({ make: (type, data) => ({ type, data }) }),
+    getLogger: () => {},
+    filterRegistry: { registerFilterForType: () => {} }
+  };
+  const plugin = new TrendPlugin(options, context, {
+    postMessage: async message => messages.push(message)
+  });
+  await plugin.open(context, options);
+  await plugin.processMessage({
+    type: 'browsertime.pageSummary',
+    url: 'https://www.sitespeed.io/',
+    group: 'www.sitespeed.io',
+    data: {
+      info: {
+        timestamp: 0,
+        browser: { name: 'Chrome', version: '159' },
+        connectivity: { profile: 'native' }
+      },
+      statistics: {
+        googleWebVitals: {
+          largestContentfulPaint: { median: 1000 },
+          ttfb: { median: 300 }
+        }
+      }
+    }
+  });
+  await plugin.processMessage({ type: 'sitespeedio.summarize' });
+  const history = JSON.parse(
+    readFileSync(path.join(folder, 'www.sitespeed.io-chrome-trend.json'))
+  );
+  t.is(history.tests[0].causes['googleWebVitals.ttfb'], 300);
+  t.is(history.tests[0].setup.browser, 'Chrome 159');
+  t.is(history.tests[0].setup.connectivity, 'native');
+  const sent = messages.find(message => message.type === 'trend.pageSummary');
+  t.is(sent.data.tests[0].causes, undefined);
+  t.is(sent.data.tests[0].values[LCP], 1000);
+});
+
+function slowerTab(causes) {
+  const tests = Array.from({ length: 32 }, (_, index) => ({
+    timestamp: `2026-11-${String(10 + Math.floor(index / 4)).padStart(2, '0')}T10:00:00+01:00`,
+    values: { [LCP]: index < 28 ? 1000 : 1200 }
+  }));
+  return renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: {
+          isSlower: 1,
+          change: 20,
+          pValue: 0.0001,
+          baselineMedian: 1000,
+          currentMedian: 1200,
+          limit: 1100
+        }
+      }
+    },
+    tests,
+    causes,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: CURRENT_TESTS
+  });
+}
+
+test('The Trend tab lists what changed at the same time', t => {
+  const html = slowerTab({
+    changed: [
+      {
+        cause: STYLE_COUNT,
+        label: 'Style recalculations before FCP',
+        unit: 'count',
+        baselineMedian: 7,
+        currentMedian: 17,
+        change: 142.9
+      }
+    ],
+    setup: [{ field: 'browser', from: 'Chrome 159', to: 'Chrome 160' }],
+    unseen: ['long tasks (Chrome)']
+  });
+  t.regex(html, /What changed at the same time/);
+  t.regex(html, /Style recalculations before FCP: 7 → 17 \(\+143 %\)/);
+  t.regex(html, /Browser Chrome 159 → Chrome 160/);
+  t.regex(html, /could not check long tasks \(Chrome\)/);
+});
+
+test('The Trend tab tells when no cause changed', t => {
+  const html = slowerTab({ changed: [], setup: [], unseen: [] });
+  t.regex(html, /None of the possible causes that the trend saves changed/);
 });

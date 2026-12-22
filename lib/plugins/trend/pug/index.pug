@@ -51,6 +51,10 @@
 - const baselineStart = enough ? day(tests[tests.length - required].timestamp) : undefined
 - const currentStart = enough ? day(tests[tests.length - currentCount].timestamp) : undefined
 - const windowLine = `The last ${currentCount} tests (from ${currentStart}) compared with the ${baselineCount} tests before (from ${baselineStart}).`
+- const causes = trend.causes
+- const causeValue = (cause, value) => cause.unit === 'bytes' ? h.size.format(Math.round(value)) : cause.unit === 'count' ? String(Math.round(value)) : h.time.ms(Math.round(value))
+- const causeText = cause => `${cause.label}: ${causeValue(cause, cause.baselineMedian)} → ${causeValue(cause, cause.currentMedian)}` + (cause.baselineMedian > 0 ? ` (${percent(cause.change)})` : '')
+- const setupNames = { browser: 'Browser', sitespeedio: 'sitespeed.io', connectivity: 'Connectivity' }
 
 .cmp-verdict
   if tests.length === 0
@@ -69,6 +73,23 @@
     .cmp-verdict-line
       b #{slower.map(slowerText).join(', ')}
     .cmp-verdict-sub= windowLine
+    //- Facts that changed in the same tests. They point at the cause, but
+    //- do not prove it.
+    if causes
+      if causes.setup.length > 0
+        .cmp-verdict-sub
+          b The setup changed:
+          |  #{causes.setup.map(change => `${setupNames[change.field] || change.field} ${change.from} → ${change.to}`).join(', ')}. That can explain the change by itself.
+      if causes.changed.length > 0
+        .cmp-verdict-sub
+          b What changed at the same time:
+        ul.trend-causes
+          each cause in causes.changed
+            li= causeText(cause)
+      else if causes.setup.length === 0
+        .cmp-verdict-sub None of the possible causes that the trend saves changed at the same time.
+      if causes.unseen.length > 0
+        .cmp-verdict-sub The trend could not check #{causes.unseen.join(', ')}.
   else
     .cmp-verdict-line
       b= smallRows.length > 0 ? 'No metric reached the alert limit' : 'No metric got slower'

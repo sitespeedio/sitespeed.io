@@ -215,3 +215,11 @@ a.trend-dot {
 }
 
 .cmp-metric-delta small.trend-limit { color: $color--error; }
+
+// The list of possible causes has the same text as the lines around it
+.trend-causes {
+  font-size: 0.85rem;
+  color: $color--text-secondary;
+  margin: 2px 0 0;
+  padding-left: 20px;
+}
