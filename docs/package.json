@@ -15,7 +15,7 @@
   "devDependencies": {
     "@11ty/eleventy": "3.2.0",
     "html-minifier-terser": "7.2.0",
-    "markdown-it": "14.1.1",
+    "markdown-it": "14.4.0",
     "markdown-it-anchor": "9.2.0",
     "markdown-it-attrs": "4.3.1",
     "markdown-it-toc-done-right": "4.2.0",
@@ -23,7 +23,7 @@
     "pagefind": "1.5.2"
   },
   "dependencies": {
-    "@11ty/eleventy-img": "6.0.4",
+    "@11ty/eleventy-img": "7.1.1",
     "@11ty/eleventy-plugin-syntaxhighlight": "5.0.2",
     "lightningcss": "1.32.0"
   }
