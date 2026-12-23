@@ -15,7 +15,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'docs:') }}
     steps:
     - name: Harden Runner
-      uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
       with:
         egress-policy: block
         allowed-endpoints: >
@@ -71,7 +71,7 @@ jobs:
           python -m pip install --user scipy
           python -m pip show scipy
     - name: Install Firefox
-      uses: browser-actions/setup-firefox@fcf821c621167805dd63a29662bd7cb5676c81a8 # latest
+      uses: browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795 # latest
       #with:
       #  firefox-version: '94.0'
     - name: Setup environment
