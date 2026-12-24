@@ -1,6 +1,18 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.7.0 - 2026-12-24
+
+### Added
+* The Trend tab tells what changed at the same time when a metric got slower. Each test now saves the possible causes in the trend history: TTFB, style recalculation and long tasks before FCP and LCP, CPU time per category, your user timings, the first and third party transfer size per content type, the Firefox PerfStats, and the browser, sitespeed.io version and connectivity. When a metric gets slower, the same statistics run on them, and the tab lists the ones that changed, for example "Style recalculations before FCP: 7 → 17". A cause is a hint, not a proof, so it never alerts by itself. The causes start to compare when the history has 32 tests with them [#5154](https://github.com/sitespeedio/sitespeed.io/pull/5154).
+* Statistics for the most important Firefox PerfStats counters, when you test with `--browsertime.firefox.perfStats`: the time for styling, reflow, frame building, display lists, rasterizing, compositing and garbage collection. Graphite gets them as `statistics.geckoPerfStats.*`, and the trend can use them. Firefox has no style recalculation data like Chrome, and these counters are its closest view of the rendering work [#5153](https://github.com/sitespeedio/sitespeed.io/pull/5153).
+* Updated `axios`, `lodash`, `ws`, `follow-redirects`, `fast-xml-parser`, `fast-xml-builder`, `jws`, `brace-expansion` and `@tootallnate/once` to versions with security fixes [#5177](https://github.com/sitespeedio/sitespeed.io/pull/5177).
+
+### Fixed
+* The Coach advice in the HTML came from the first run, while the other tabs show the median run. The advice could then tell about a long task that the CPU tab did not have. The Coach tab, the page list and the CSV now use the median run [#5152](https://github.com/sitespeedio/sitespeed.io/pull/5152).
+* Running sitespeed.io without a URL printed the full help with almost 400 options, and the error that the URL is missing was at the bottom. It now prints the short help, like `--help` [#5148](https://github.com/sitespeedio/sitespeed.io/pull/5148).
+* Browsertime 29.12.1 [#5181](https://github.com/sitespeedio/sitespeed.io/pull/5181). With `--browsertime.firefox.perfStats`, a test no longer fails when Firefox cannot start PerfStats, and the time until the content of the INP interaction painted is counted from the start of the interaction.
+
 ## 44.6.0 - 2026-12-19
 
 ### Added
