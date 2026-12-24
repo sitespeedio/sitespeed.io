@@ -198,7 +198,7 @@ Mobile testing is always best on actual mobile devices. You can [test on Android
 {: .note .note-warning}
 
 ### Visual metrics and video
-Sitespeed.io records a video of the browser screen and uses that to calculate visual metrics like Speed Index. This is one of the main benefits of using our Docker images, since it makes for an easy setup. Without Docker, you would need to install all the [dependencies](https://github.com/WPO-Foundation/visualmetrics).
+Sitespeed.io records a video of the browser screen and uses that to calculate visual metrics like Speed Index. This is one of the main benefits of using our Docker images, since it makes for an easy setup. Without Docker, you would need to install all the [dependencies](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics).
 
 Video and Visual Metrics are on by default. To turn them off:
 

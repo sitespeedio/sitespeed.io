@@ -18,7 +18,7 @@ twitterdescription: Use the video in sitespeed.io
 ## The stack (easy with Docker)
 We use FFmpeg to record a video at 30 fps of the screen (you can configure the number of frames per second). The easiest way is to use our Docker container with pre-installed FFmpeg, but if you use the npm version, you can record a video too. Video works on Linux and OS X at the moment.
 
-Once we have the video we use [Visual Metrics](https://github.com/WPO-Foundation/visualmetrics) (built by Pat Meenan) to analyse it and get SpeedIndex and other visual metrics. If you use our Docker container you get that for free, otherwise you need to install FFmpeg, ImageMagick and a few Python libraries (`pyssim`, `opencv-python`, `numpy`, `scipy`) — see the [installation instructions](/documentation/sitespeed.io/installation/) for your OS.
+Once we have the video we use [Visual Metrics](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics) (built by Pat Meenan) to analyse it and get SpeedIndex and other visual metrics. If you use our Docker container you get that for free, otherwise you need to install FFmpeg, ImageMagick and a few Python libraries (`pyssim`, `opencv-python`, `numpy`, `scipy`) — see the [installation instructions](/documentation/sitespeed.io/installation/) for your OS.
 
 We record the video in two steps. First we turn the background orange (this is used by VisualMetrics to know when the navigation starts), set the background to white, and let the browser go to the URL. The video is recorded lossless. Then, when the video has been analysed, we remove the orange frames and convert the video to a compressed mp4.
 
@@ -57,7 +57,7 @@ Before it is converted, the video is recorded in a raw, lossless format. If you 
 The video will by default include a timer and show when visual metrics happen. If you want the video without any text/timer, just add <code>--browsertime.videoParams.addTimer false</code>.
 
 ### Filmstrip parameters
-When the video is analysed with [VisualMetrics](https://github.com/WPO-Foundation/visualmetrics) screenshots for a filmstrip are also created, and shown on the Rendering tab in the HTML report (on the page summary and on each per-iteration page) together with the video: clicking a frame seeks the video to that moment, and if you test without `--video` the filmstrip drives a large frame preview instead.
+When the video is analysed with [VisualMetrics](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics) screenshots for a filmstrip are also created, and shown on the Rendering tab in the HTML report (on the page summary and on each per-iteration page) together with the video: clicking a frame seeks the video to that moment, and if you test without `--video` the filmstrip drives a large frame preview instead.
 
 ![Page to page]({{site.baseurl}}/img/filmstrip-multiple-pages.jpg){:loading="lazy"}
 {: .img-thumbnail}
