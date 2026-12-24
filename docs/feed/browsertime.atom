@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>browsertime-release-feed</id>
     <title>browsertime release feed</title>
-    <updated>2026-12-19T20:58:12.857Z</updated>
+    <updated>2026-12-24T05:56:50.912Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,24 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.12.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.1"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-24T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Updated selenium-webdriver to 4.55.0, and <code>ws</code>, <code>cross-spawn</code> and <code>brace-expansion</code> to versions with security fixes <a href="https://github.com/sitespeedio/browsertime/pull/2718">#2718</a> <a href="https://github.com/sitespeedio/browsertime/pull/2720">#2720</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- With <code>--firefox.perfStats</code>, a test failed when Firefox could not start PerfStats. Now the log has a warning and the test runs without the PerfStats data <a href="https://github.com/sitespeedio/browsertime/pull/2712">#2712</a>.<br>
+- The time until the content of the INP interaction painted (<code>contentfulPaint</code> in <code>pageinfo.interactionToNextPaintInfo</code>) was counted from the start of the longest event of the interaction, not from the start of the interaction. For a click they are the same in Chrome, but an interaction where another event was the longest got a time that was too short <a href="https://github.com/sitespeedio/browsertime/pull/2711">#2711</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[browsertime 29.12.0]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.0</id>
@@ -165,20 +183,6 @@
 <br>
 <strong>Fixed</strong><br>
 - Clicking on a link or element by its text failed when the text had an apostrophe, for example <code>commands.click.byLinkText(&quot;Don&#39;t miss&quot;)</code>. The text was put in an XPath between single quotes, so the XPath was not valid. This applies to the <code>byLinkText</code>, <code>byPartialLinkText</code> and <code>byText</code> commands in <code>click</code> and <code>mouse.singleClick</code> (also the <code>AndWait</code> versions) and to the <code>link:</code> and <code>text:</code> selectors. Text without an apostrophe gives the same XPath as before. The iOS Simulator video recording also broke when the result directory had a space in its path, because <code>xcrun</code> was started through a shell. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2678">#2678</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.5.1]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.1</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.5.1"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-11-26T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- On Linux machines that do not report thermal throttling, Browsertime logged <code>Unhandled value type undefined found when adding data for server,cpuStability,throttleCount</code> as an error in every iteration. Most virtual machines and every CPU that is not Intel lack the throttling counters, so almost every cloud test on Linux got the error, and it looked like the test was broken. Now the throttle count is left out when the CPU does not report it. The stored result is the same as before <a href="https://github.com/sitespeedio/browsertime/pull/2677">#2677</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

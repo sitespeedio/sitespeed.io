@@ -4,7 +4,7 @@
         <title>sitespeed.io release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of sitespeed.io</description>
-        <lastBuildDate>Sat, 19 Dec 2026 20:58:42 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 24 Dec 2026 05:57:13 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -16,6 +16,24 @@
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/rss.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[sitespeed.io 44.7.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.7.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.7.0</guid>
+            <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The Trend tab tells what changed at the same time when a metric got slower. Each test now saves the possible causes in the trend history: TTFB, style recalculation and long tasks before FCP and LCP, CPU time per category, your user timings, the first and third party transfer size per content type, the Firefox PerfStats, and the browser, sitespeed.io version and connectivity. When a metric gets slower, the same statistics run on them, and the tab lists the ones that changed, for example &quot;Style recalculations before FCP: 7 → 17&quot;. A cause is a hint, not a proof, so it never alerts by itself. The causes start to compare when the history has 32 tests with them <a href="https://github.com/sitespeedio/sitespeed.io/pull/5154">#5154</a>.<br>
+- Statistics for the most important Firefox PerfStats counters, when you test with <code>--browsertime.firefox.perfStats</code>: the time for styling, reflow, frame building, display lists, rasterizing, compositing and garbage collection. Graphite gets them as <code>statistics.geckoPerfStats.*</code>, and the trend can use them. Firefox has no style recalculation data like Chrome, and these counters are its closest view of the rendering work <a href="https://github.com/sitespeedio/sitespeed.io/pull/5153">#5153</a>.<br>
+- Updated <code>axios</code>, <code>lodash</code>, <code>ws</code>, <code>follow-redirects</code>, <code>fast-xml-parser</code>, <code>fast-xml-builder</code>, <code>jws</code>, <code>brace-expansion</code> and <code>@tootallnate/once</code> to versions with security fixes <a href="https://github.com/sitespeedio/sitespeed.io/pull/5177">#5177</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The Coach advice in the HTML came from the first run, while the other tabs show the median run. The advice could then tell about a long task that the CPU tab did not have. The Coach tab, the page list and the CSV now use the median run <a href="https://github.com/sitespeedio/sitespeed.io/pull/5152">#5152</a>.<br>
+- Running sitespeed.io without a URL printed the full help with almost 400 options, and the error that the URL is missing was at the bottom. It now prints the short help, like <code>--help</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5148">#5148</a>.<br>
+- Browsertime 29.12.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5181">#5181</a>. With <code>--browsertime.firefox.perfStats</code>, a test no longer fails when Firefox cannot start PerfStats, and the time until the content of the INP interaction painted is counted from the start of the interaction.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
         <item>
             <title><![CDATA[sitespeed.io 44.6.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.6.0</link>
@@ -239,20 +257,6 @@
 - When the coach was on (the default), the scripts that other plugins add with <code>browsertime.scripts</code> were lost, so third-party plugins did not get their data <a href="https://github.com/sitespeedio/sitespeed.io/pull/4908">#4908</a>.<br>
 - <code>--open</code> failed when the result path had spaces, and the shell interpreted special characters in the path <a href="https://github.com/sitespeedio/sitespeed.io/pull/4912">#4912</a>.<br>
 - The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test <a href="https://github.com/sitespeedio/sitespeed.io/pull/4909">#4909</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 42.9.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.9.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.9.0</guid>
-            <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Browsertime 28.4.0. On Linux, <code>--connectivity.throttle.localhost</code> now also sets a download limit. Use it for WebPageReplay tests, for example <code>--connectivity.engine throttle --connectivity.throttle.localhost --connectivity.rtt 100 --connectivity.down 5000</code>. A ready-made profile like <code>--connectivity.profile 3g</code> also uses its download limit. Throttle 6.2.0 sets the loopback MTU to 1500, like a real network. With the old MTU, WebPageReplay metrics were a full round trip apart from run to run. Localhost metrics can become lower and more stable after you upgrade. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Updated WebPageReplay to the latest version from its new repository, together with its new inject script. The inject script changes the replayed HTML a little, so replay metrics can change after you upgrade <a href="https://github.com/sitespeedio/sitespeed.io/pull/4907">#4907</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
