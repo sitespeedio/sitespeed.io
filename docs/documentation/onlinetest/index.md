@@ -130,11 +130,13 @@ git checkout <new-release-tag>
 
 The script pulls the new images, restarts the containers, shows their status and the log for 10 seconds. It also warns when the new `.env.example` has settings that your `.env` does not have. You can add them to get the new features; without them, the defaults are used.
 
-The server and the testrunner follow the major version of the release, so every update gets the newest 7.x image. To use one exact version, give it with `--version`, for example `./deploy/update.sh --mode server --version 7.16.0`. That writes `SITESPEED_IO_SERVER_VERSION` and `SITESPEED_IO_TESTRUNNER_VERSION` in `.env`; remove them to follow the releases again.
+The server and the testrunner follow the major version of the release, so every update gets the newest image of that major, for example the newest 8.x. To use one exact version, give it with `--version`, for example `./deploy/update.sh --mode server --version 8.0.0`. That writes `SITESPEED_IO_SERVER_VERSION` and `SITESPEED_IO_TESTRUNNER_VERSION` in `.env`; remove them to follow the releases again.
 
 You can update a testrunner while it runs a test (onlinetest 7.15.0 and later). The testrunner stops taking new tests, finishes the running test and then exits. Docker waits up to 65 minutes for it, longer than the default `TEST_TIMEOUT` of 60 minutes. With a longer `TEST_TIMEOUT`, set `TESTRUNNER_STOP_GRACE_PERIOD` (for example `125m`) in `.env`. Press Ctrl+C a second time to stop at once.
 
 With many servers, update the server first and then each testrunner. Run the same major version on the server and on all testrunners.
+
+Some releases change the database, and the changelog then tells you. The new server does not start until the change is in the database, and its log tells you what to run. Apply the change before you run `update.sh`, from the directory of your checkout, for example `COMPOSE_FILE=deploy/docker-compose.production.yml ./server/database/migrations/003-test-owner.sh apply`. The previous server works with the changed database, so you can apply it while the server runs. Read the [README of the migrations](https://github.com/sitespeedio/onlinetest/blob/main/server/database/migrations/README.md) for the other steps (backup, dry-run, verify).
 
 ### Update to a new major version
 
@@ -244,6 +246,30 @@ If other people can open your server, limit what they can do:
 * Keep the *Command line args* tab off (`ALLOWCOMMANDLINE=false`, the default). The options can make the testrunner open URLs that do not match `VALID_TEST_DOMAINS`. Even when it is on, the testrunner removes options that can run code or change the browser, for example `--preScript` and `--chrome.args`.
 * Set `MAXITERATIONS` and `MAXQUEUESIZE`, so that one user cannot use your testrunners for a long time.
 * Add a login with `BASICAUTH_LOGIN` and `BASICAUTH_PASSWORD`. It applies to all pages except `/api/` and `/admin/`.
+* Ask users to sign in with GitHub or another provider before they add tests, see [Ask users to sign in](#ask-users-to-sign-in).
+
+### Ask users to sign in
+
+On a public server anyone can add tests. You can ask users to sign in first, with GitHub or with any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others). [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) does the login, and the reverse proxy asks it when a user adds, re-runs or changes a test. Users who did not sign in can still open the start page and fill in the form. When they click *Analyse*, they get a sign-in page, and after they sign in they come back to the start page. Results, search and the API stay open, so links to results still work. A signed-in user sees the user name and a *Sign out* link at the top of each page.
+
+To use GitHub, [create an OAuth app](https://github.com/settings/developers) with the callback URL `https://<your domain>/oauth2/callback` and add to `.env`:
+
+```
+COMPOSE_PROFILES=login
+OAUTH2_PROXY_CLIENT_ID=<client ID of the app>
+OAUTH2_PROXY_CLIENT_SECRET=<client secret of the app>
+OAUTH2_PROXY_COOKIE_SECRET=<output of: openssl rand -hex 16>
+```
+
+Then run `update.sh` again. To let only the members of a GitHub organization in, set `OAUTH2_PROXY_GITHUB_ORG`. For an OpenID Connect provider, set `OAUTH2_PROXY_PROVIDER=oidc` and `OAUTH2_PROXY_OIDC_ISSUER_URL`, and use `OAUTH2_PROXY_EMAIL_DOMAINS` to let only the users of your company in.
+
+With the login on, you can also set:
+
+* `MAXTESTSPERUSERPERHOUR`: how many tests one user can add in one hour.
+* `MINGITHUBACCOUNTAGEDAYS`: how old, in days, the GitHub account of a user must be to add tests, for example `30`. A new GitHub account is free, so a user that you block could make a new one. The server asks GitHub when the account was made and keeps the answer for a day. When GitHub does not answer, the test is refused and the user can try again later. It works only with the GitHub login: with another provider, all tests are refused.
+* `SEARCH_ONLYOWNTESTS=true`: search shows users only the tests that they added, and all tests from the API, for example your monitoring tests. Users who did not sign in see only the tests from the API. Admin shows all tests, and a result page stays open for everyone who has its link. Tests from the web GUI that were added before you turned on the login have no user, so only admin shows them. The server saves the user name with each test, and removes it with the test after `RETENTION_DAYS`.
+
+The single-server setup (`./deploy/update.sh --domain example.com`) does all of this with its Caddy. With `--mode server`, `COMPOSE_PROFILES=login` starts oauth2-proxy on `127.0.0.1:4180`, and your own reverse proxy must ask it. The [production guide](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md#ask-users-to-sign-in) has an example for nginx. The server trusts the headers from oauth2-proxy (`X-Auth-Request-User`, `X-Auth-Request-Email` and `X-Auth-Request-Access-Token`), so your proxy must remove them when a client sends them. Otherwise anyone can say that they are another user.
 
 ### Settings per location and supporters
 
@@ -590,3 +616,4 @@ npm install --prefix testrunner && npm start --prefix testrunner
 8. Back up PostgreSQL.
 9. Block `/metrics` in your proxy (Caddy on one server does it for you), and let Prometheus or another monitoring tell you when no testrunner is connected.
 10. On a public server, turn off `ALLOWLABELEDIT`.
+11. On a public server, think about [asking users to sign in](#ask-users-to-sign-in).
