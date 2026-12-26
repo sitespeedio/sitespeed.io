@@ -115,8 +115,15 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
         // (div#toppanorama, main#content) — the full opening tag of an ad
         // slot runs to hundreds of chars and reads badly inline. Fall back
         // to the clipped tag when there is no selector.
+        // A text node has no name of its own (#text), so name the element
+        // that holds the text
+        function isTextNode(element) {
+          return !!element.path && element.path.split('>').pop().trim().startsWith('#text');
+        }
         function elementLabel(element) {
-          return element.path ? element.path.split('>').pop().trim() : clip(element.tag);
+          if (!element.path) return clip(element.tag);
+          const parts = element.path.split('>').map(part => part.trim());
+          return isTextNode(element) && parts.length > 1 ? parts.at(-2) : parts.at(-1);
         }
         function moveText(move) {
           const parts = [];
@@ -156,7 +163,10 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
               |  The worst, #{topWhat.toLowerCase()}#{topAt}, gives #{topShare}%.
             if topCause
               - const causeSize = topCause.isHeight ? `${topCause.element.previous.height} to ${topCause.element.current.height} px high` : `${topCause.element.previous.width} to ${topCause.element.current.width} px wide`
-              |  #{elementLabel(topCause.element)} likely caused it: it changed from #{causeSize}. Reserve its space before it shows, or animate it with transform, so the content around it does not move.
+              if isTextNode(topCause.element)
+                |  The text in #{elementLabel(topCause.element)} likely caused it: it changed from #{causeSize}, probably when a web font loaded. Use font-display: optional, or give the fallback font the size of the web font with size-adjust, so the text does not change size.
+              else
+                |  #{elementLabel(topCause.element)} likely caused it: it changed from #{causeSize}. Reserve its space before it shows, or animate it with transform, so the content around it does not move.
             else if topMove && moveText(topMove)
               - const others = topElements.length - 1
               |  #{elementLabel(topMove.element)}#{others > 0 ? ` and ${others} more ${others === 1 ? 'element' : 'elements'}` : ''} moved #{moveText(topMove)}. Chrome does not report what pushed them: something above or before them took that room. Reserve the space for it before it shows.
@@ -206,7 +216,7 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
               //- The frame before can be from long before the burst, when
               //- nothing changed in between, so name the burst time
               if isBefore
-                figcaption Just before the burst, at #{h.time.ms(Math.round(top.start))}
+                figcaption Before the burst at #{h.time.ms(Math.round(top.start))}, the frame at #{h.time.ms(Math.round(frame.time * 1000))}
               else
                 figcaption After the burst, at #{h.time.ms(Math.round(frame.time * 1000))}
         ol.cls-frame-legend
@@ -222,8 +232,9 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
       //- screenshot uses to highlight a moved element (the note below the
       //- image), so the list and the highlighted screenshot show the same
       //- set. Smaller shifts stay counted in the CLS total but are too
-      //- small to single out or act on.
-      - const visibleBursts = bursts.filter(burst => burst.score >= 0.01)
+      //- small to single out or act on. Compare the rounded score, so a
+      //- burst that shows as 0.010 is in the list.
+      - const visibleBursts = bursts.filter(burst => Number(burst.score.toFixed(3)) >= 0.01)
       .row
         .one-half.column
           h4.cls-section-heading Bursts of shifts
@@ -264,11 +275,16 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
                       p.cls-shift-more #{elements.length - 5} more elements moved in this burst.
                   else
                     p.cls-shift-unattributed Chrome could not tie this shift to an element. The node left the page before the shift was recorded, so only its position and score are known. Check the screenshot or filmstrip to see what moved.
-          else
+          else if bursts.length > 1
             p.cls-no-shifts The shift is spread across many movements below 0.01, none large enough to single out. Check the video or filmstrip to see what moved.
-        .one-half.column
-          - const screenshotNo = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
-          - const screenshotName = 'data/screenshots/' + screenshotNo + '/layoutShift.' + screenShotType
-          a(href=screenshotName)
-            img.screenshot.cls-screenshot(src=screenshotName, alt='Layout shift')
-          p.small Elements that shifted by more than 0.01 are highlighted in the screenshot. If an element shifted outside the viewport, it won't appear here. Check the video or filmstrip to see the shift.
+          else
+            p.cls-no-shifts The only burst is below 0.01, too small to single out. Check the video or filmstrip to see what moved.
+        //- browsertime highlights an element when its shifts add up to more
+        //- than 0.01, which they cannot do when the CLS is not above 0.01
+        if clsValue > 0.01
+          .one-half.column
+            - const screenshotNo = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
+            - const screenshotName = 'data/screenshots/' + screenshotNo + '/layoutShift.' + screenShotType
+            a(href=screenshotName)
+              img.screenshot.cls-screenshot(src=screenshotName, alt='Layout shift')
+            p.small Elements that shifted by more than 0.01 are highlighted in the screenshot. If an element shifted outside the viewport, it won't appear here. Check the video or filmstrip to see the shift.
