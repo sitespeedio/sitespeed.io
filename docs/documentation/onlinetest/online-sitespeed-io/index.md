@@ -34,7 +34,6 @@ Anyone can use the server, so it has limits:
 * You can test any page, but you must sign in with a GitHub account that is at least 30 days old before you add a test. Do not test sites with adult content, gambling or malware, because everybody with the link can see the results. Peter Hedenskog, who runs the server, can remove a test at any time, without giving a reason.
 * A test has at most 3 runs.
 * Scripting tests and command line options are turned off.
-* At most 30 tests can wait in the queue. When the queue is full, try again later.
 * The API needs an API key.
 
 With the *Cookie banner* choice you can [accept or reject the cookie banner](/documentation/onlinetest/#cookie-banner) before the test, to test the page that a returning visitor sees.
