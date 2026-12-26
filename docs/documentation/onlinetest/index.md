@@ -41,7 +41,7 @@ You can try onlinetest on [online.sitespeed.io](https://online.sitespeed.io). It
 
 The server has limits, because anyone can use it:
 
-* You can only test pages on the web sites that we have added, for example wikipedia.org and sitespeed.io. The start page lists them under *Which sites can I test?*, and you can ask us to add your site.
+* You sign in with a GitHub account that is at least 30 days old before you add a test. Search shows you the tests that you added.
 * A test has at most 3 runs.
 * Scripting tests and command line options are turned off.
 * The API needs an API key.
@@ -49,7 +49,7 @@ The server has limits, because anyone can use it:
 
 You can also run a test against a [WebPageReplay](#test-against-a-recording-webpagereplay) recording of the page on the *Replay* tab.
 
-To test your own web site, set up your own server. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio). A company can also [support a test location](/sponsor/#support-a-test-location): more locations, and locations that can test more web sites.
+To test your own web site, set up your own server. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio). A company can also [support a test location](/sponsor/#support-a-test-location), so that there are more locations to test from.
 
 ## Try it on your own machine
 
@@ -250,7 +250,7 @@ If other people can open your server, limit what they can do:
 
 ### Ask users to sign in
 
-On a public server anyone can add tests. You can ask users to sign in first, with GitHub or with any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others). [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) does the login, and the reverse proxy asks it when a user adds, re-runs or changes a test. Users who did not sign in can still open the start page and fill in the form. When they click *Analyse*, they get a sign-in page, and after they sign in they come back to the start page. Results, search and the API stay open, so links to results still work. A signed-in user sees the user name and a *Sign out* link at the top of each page.
+On a public server anyone can add tests. You can ask users to sign in first, with GitHub or with any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others). [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) does the login, and the reverse proxy asks it when a user adds, re-runs or changes a test. Users who did not sign in can still open the start page and fill in the form. When they click *Analyze*, they get a sign-in page, and the test starts when they have signed in (onlinetest 8.1.0 and later). Results, search and the API stay open, so links to results still work. A signed-in user sees the user name and a *Sign out* link at the top of each page.
 
 To use GitHub, [create an OAuth app](https://github.com/settings/developers) with the callback URL `https://<your domain>/oauth2/callback` and add to `.env`:
 
@@ -464,6 +464,10 @@ Some things to know:
 ### A location only for API tests
 
 Set `LOCATION_API_ONLY=true` in the `.env` of a testrunner to keep it for your own tests, for example monitoring tests that send metrics to Graphite. The web GUI does not show the location, and tests from the API use it with `--api.location <its LOCATION_NAME>`. The tests from the web GUI then do not wait for your monitoring tests or change their measurements.
+
+### Cookie banner
+
+Most sites in Europe show a cookie banner on the first visit, so a test measures the banner, and a page with fewer third parties than most returning visitors get. The *Cookie banner* choice on the start page (onlinetest 8.1.0 and later) sets what the test does with it. *Leave it* tests the first visit. With *Accept it* or *Reject it*, the browser gives the consent before the test, so you test the page that a returning visitor sees. See [Accept or reject the cookie consent](/documentation/sitespeed.io/browsers/#accept-or-reject-the-cookie-consent) for how it works. It works in Chrome, Edge and Firefox, and the testrunner needs sitespeed.io 44.5.0 or later.
 
 ### Lighthouse
 
