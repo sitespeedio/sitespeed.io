@@ -31,11 +31,13 @@ It is a test server, not a service you can depend on. It can be slow, stop for a
 ## What you can test
 Anyone can use the server, so it has limits:
 
-* You can only test pages on the web sites that we have added, today sitespeed.io, wikipedia.org, mozilla.org and firefox.com (and their subdomains). The start page lists them under *Which sites can I test?*. To test your own site here, [ask us to add it](https://github.com/sitespeedio/onlinetest/issues/new?template=add-domain.yml). Tell us what you want to test. We do not add sites with adult content, gambling or malware, because everybody can see the results. Peter Hedenskog, who runs the server, decides which sites to add, and can say no to a site or remove it at any time, without giving a reason.
+* You can test any page, but you must sign in with a GitHub account that is at least 30 days old before you add a test. Do not test sites with adult content, gambling or malware, because everybody with the link can see the results. Peter Hedenskog, who runs the server, can remove a test at any time, without giving a reason.
 * A test has at most 3 runs.
 * Scripting tests and command line options are turned off.
 * At most 30 tests can wait in the queue. When the queue is full, try again later.
 * The API needs an API key.
+
+With the *Cookie banner* choice you can [accept or reject the cookie banner](/documentation/onlinetest/#cookie-banner) before the test, to test the page that a returning visitor sees.
 
 On the *Replay* tab you can test against a [WebPageReplay](/documentation/onlinetest/#test-against-a-recording-webpagereplay) recording of the page. A replay takes away most of the noise from the network and the server, so it is easier to see a change in the page itself.
 
@@ -59,7 +61,9 @@ The tests behind [dashboard.sitespeed.io](https://dashboard.sitespeed.io) also g
 The monitoring tests use the same unreleased sitespeed.io as the tests you add, but the test machine gets the newest build when a round of tests is done, not every night. So a change in sitespeed.io shows up on dashboard.sitespeed.io within a few hours, and that is often how we find a bug before a release.
 
 ## Your results are public
-Everybody can see every test on online.sitespeed.io: the search page lists all tests, and anyone with the link can open a result. Do not test a page that has something secret in the URL.
+Anyone with the link can open a result on online.sitespeed.io. Search shows you only the tests that you added, and the monitoring tests for dashboard.sitespeed.io, but a link to a result is not a secret. Do not test a page that has something secret in the URL.
+
+We save your GitHub user name with each test that you add, and delete it with the test.
 
 We keep a test and its result for 7 days, and then we delete them. Save the HAR file or the result page if you want to keep it.
 
@@ -68,7 +72,7 @@ The result pages are on their own domain, onlinedata.sitespeed.io, and the brows
 online.sitespeed.io does not use tracking or third-party scripts, the same as the rest of [our sites](/privacy-policy/).
 
 ## Who pays for it
-We pay for the servers ourselves. If you use online.sitespeed.io or any other sitespeed.io tool, [support us on Open Collective](https://opencollective.com/sitespeedio): with more money we can add servers and open the server up to more web sites.
+We pay for the servers ourselves. If you use online.sitespeed.io or any other sitespeed.io tool, [support us on Open Collective](https://opencollective.com/sitespeedio): with more money we can add servers and test locations.
 
 ## Found a bug?
 * Something wrong in a test result (a metric, the result page, the Coach): [open an issue for sitespeed.io](https://github.com/sitespeedio/sitespeed.io/issues/new/choose).

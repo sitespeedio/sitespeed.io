@@ -11,6 +11,8 @@ nav: blog
 
 # Try sitespeed.io online
 
+**Update, 26 December 2026:** you can now test any page on online.sitespeed.io. Before you add a test, you sign in with a GitHub account that is at least 30 days old, and search shows you the tests that you added. The limits on which sites you can test, below, are gone. Read [how online.sitespeed.io is set up]({{site.baseurl}}/documentation/onlinetest/online-sitespeed-io/) for how it works now.
+
 For years, the first step with sitespeed.io has been to install Docker or Node.js. That is fine for developers but for managers it's been a little bit hard. So now you can try it in your browser: go to [online.sitespeed.io](https://online.sitespeed.io), add a URL, and in a minute or two you get the sitespeed.io report. There's a couple of domains you can test.
 
 ![The start page of online.sitespeed.io]({{site.baseurl}}/img/onlinestartscreen.png)
