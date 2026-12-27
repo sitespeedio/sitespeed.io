@@ -1,6 +1,22 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.8.0 - 2026-12-27
+
+### Added
+* The screenshots in the timeline on the summary page link to the full image, so you can look closer at what the page showed at that time [#5192](https://github.com/sitespeedio/sitespeed.io/pull/5192).
+
+### Fixed
+* Coach core 9.4.7 [#5186](https://github.com/sitespeedio/sitespeed.io/pull/5186) [#5188](https://github.com/sitespeedio/sitespeed.io/pull/5188) [#5189](https://github.com/sitespeedio/sitespeed.io/pull/5189) [#5190](https://github.com/sitespeedio/sitespeed.io/pull/5190) [#5193](https://github.com/sitespeedio/sitespeed.io/pull/5193). Many advice texts are easier to understand and many offender lists more useful:
+  * The long task advice tells long tasks before the first contentful paint from the ones after it, and lists the script behind each long task from the Long Animation Frame data, not only "self".
+  * The privacy advice names the services: the session replay tool, the company and the Google product (Google Ads, Google Analytics, Google Tag Manager) and the third parties with their number of requests. The session replay advice tells when Microsoft Clarity or Hotjar is loaded with two project IDs.
+  * Fewer wrong warnings: the private header advice checks only first party responses, the MIME type advice skips `fetch()` and JSON responses, the CSS size advice checks only render blocking CSS, a third party cookie is counted one time, the cache advice skips redirects, and the image format advice skips favicons.
+  * The JavaScript, CSS, image and page size offenders are sorted by size, the image size advice lists the images, and the long headers advice is a short summary instead of one sentence for each header.
+  * A page title longer than 60 characters gives the score 90 instead of 50, and the page size and JavaScript size advice use the December 2026 median from the HTTP Archive.
+* The CLS section on the Metrics tab agrees with itself: it shows only the layout shift bursts that count, says when the only burst is too small to single out, has no screenshots when CLS is 0.01 or less, names the element instead of `#text` when text moved, and tells how to fix a shift from a web font [#5187](https://github.com/sitespeedio/sitespeed.io/pull/5187).
+* The upload to Google Cloud Storage used the default Google credentials of the machine also when you gave a key with `--gcs.key`. It now uses the key. Updated `@google-cloud/storage` to 9.1.0, which removes `uuid` 9.0.1 that had a security alert [#5191](https://github.com/sitespeedio/sitespeed.io/pull/5191).
+* Updated `@aws-sdk/client-s3`, `@slack/webhook`, `pug`, `yargs` and the build and lint tools [#5182](https://github.com/sitespeedio/sitespeed.io/pull/5182).
+
 ## 44.7.0 - 2026-12-24
 
 ### Added
