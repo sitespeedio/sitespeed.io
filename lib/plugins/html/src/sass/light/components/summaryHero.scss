@@ -130,6 +130,7 @@
     // cropping it into a fixed box — frames of one run share an aspect,
     // so the thumbnails still line up.
     img { display: block; width: 100%; height: auto; }
+    a { display: block; }
   }
 
   figcaption {
