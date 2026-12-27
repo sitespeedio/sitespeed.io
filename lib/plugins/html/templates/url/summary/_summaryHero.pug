@@ -63,17 +63,21 @@
 //- Representative filmstrip frames: up to six evenly spaced, first and
 //- last always kept, with the two closest to FCP / LCP tagged.
 - const psvFrames = []
+//- The frame for a paint milestone is the first frame at or after it that
+//- differs from the start frame. The video shows a paint some ms after
+//- Chrome reports it, so the first frame after FCP can still be blank.
+- const psvAtOrAfter = (list, t) => { const at = (f, i) => i > 0 && Math.round(f.time * 1000) >= t; const painted = list.findIndex((f, i) => at(f, i) && f.file !== list[0].file); return painted === -1 ? list.findIndex(at) : painted }
 //- The first frame at or after FCP and LCP replaces the nearest evenly
 //- spaced frame. Else the frame tagged "Largest paint" can be a second
 //- after LCP.
-- if (psvHasFilmstrip) { const n = filmstrip.length; const want = Math.min(6, n); const picks = []; for (let i = 0; i < want; i++) picks.push(Math.round(i * (n - 1) / (want - 1 || 1))); const locked = []; for (const t of [fcp, lcp]) { if (t == null) continue; const hit = filmstrip.findIndex((f, i) => i > 0 && Math.round(f.time * 1000) >= t); if (hit < 1 || picks.includes(hit)) { locked.push(hit); continue; } let best = -1; for (let j = 1; j < picks.length - 1; j++) { if (!locked.includes(picks[j]) && (best === -1 || Math.abs(picks[j] - hit) < Math.abs(picks[best] - hit))) best = j } if (best !== -1) { picks[best] = hit; locked.push(hit) } } for (const i of [...new Set(picks)].sort((a, b) => a - b)) psvFrames.push(filmstrip[i]) }
+- if (psvHasFilmstrip) { const n = filmstrip.length; const want = Math.min(6, n); const picks = []; for (let i = 0; i < want; i++) picks.push(Math.round(i * (n - 1) / (want - 1 || 1))); const locked = []; for (const t of [fcp, lcp]) { if (t == null) continue; const hit = psvAtOrAfter(filmstrip, t); if (hit < 1 || picks.includes(hit)) { locked.push(hit); continue; } let best = -1; for (let j = 1; j < picks.length - 1; j++) { if (!locked.includes(picks[j]) && (best === -1 || Math.abs(picks[j] - hit) < Math.abs(picks[best] - hit))) best = j } if (best !== -1) { picks[best] = hit; locked.push(hit) } } for (const i of [...new Set(picks)].sort((a, b) => a - b)) psvFrames.push(filmstrip[i]) }
 //- Tag the first frame AT OR AFTER each paint milestone (i >= 1, so the
 //- blank start frame is never a paint milestone). "Nearest" landed the
 //- label on a pre-paint frame when the milestone fell between two sparse
 //- samples — an early LCP (564 ms) sat closer to the 0 ms start than to
 //- the first content frame, so the white start got tagged "Largest paint".
 - let psvFcpIdx = -1, psvLcpIdx = -1
-- if (psvFrames.length) { for (let i = 1; i < psvFrames.length; i++) { const ms = Math.round(psvFrames[i].time * 1000); if (psvFcpIdx === -1 && fcp !== undefined && ms >= fcp) psvFcpIdx = i; if (psvLcpIdx === -1 && lcp !== undefined && ms >= lcp) psvLcpIdx = i } }
+- if (psvFrames.length) { if (fcp !== undefined) psvFcpIdx = psvAtOrAfter(psvFrames, fcp); if (lcp !== undefined) psvLcpIdx = psvAtOrAfter(psvFrames, lcp) }
 
 //- Coach report card + top performance fixes.
 - const psvCoach = h.get(d, 'coach.pageSummary.advice')
