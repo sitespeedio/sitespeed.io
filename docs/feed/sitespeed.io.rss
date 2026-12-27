@@ -4,7 +4,7 @@
         <title>sitespeed.io release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of sitespeed.io</description>
-        <lastBuildDate>Thu, 24 Dec 2026 05:57:13 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 27 Dec 2026 07:00:50 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -16,6 +16,23 @@
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/rss.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[sitespeed.io 44.8.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.8.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.8.0</guid>
+            <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The screenshots in the timeline on the summary page link to the full image, so you can look closer at what the page showed at that time <a href="https://github.com/sitespeedio/sitespeed.io/pull/5192">#5192</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Coach core 9.4.7 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5186">#5186</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5188">#5188</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5189">#5189</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5190">#5190</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5193">#5193</a>. Many advice texts are easier to understand and many offender lists more useful:<br>
+- The CLS section on the Metrics tab agrees with itself: it shows only the layout shift bursts that count, says when the only burst is too small to single out, has no screenshots when CLS is 0.01 or less, names the element instead of <code>#text</code> when text moved, and tells how to fix a shift from a web font <a href="https://github.com/sitespeedio/sitespeed.io/pull/5187">#5187</a>.<br>
+- The upload to Google Cloud Storage used the default Google credentials of the machine also when you gave a key with <code>--gcs.key</code>. It now uses the key. Updated <code>@google-cloud/storage</code> to 9.1.0, which removes <code>uuid</code> 9.0.1 that had a security alert <a href="https://github.com/sitespeedio/sitespeed.io/pull/5191">#5191</a>.<br>
+- Updated <code>@aws-sdk/client-s3</code>, <code>@slack/webhook</code>, <code>pug</code>, <code>yargs</code> and the build and lint tools <a href="https://github.com/sitespeedio/sitespeed.io/pull/5182">#5182</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
         <item>
             <title><![CDATA[sitespeed.io 44.7.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.7.0</link>
@@ -240,23 +257,6 @@
 - When a script failed after <code>measure.start()</code> but before the page had a URL, for example when a click did not find its element, the report lost all pages with &quot;TypeError: Invalid URL&quot;, also the steps that were measured. That measurement is now skipped, and its errors are reported on the page that was measured before it. Fixes <a href="https://github.com/sitespeedio/sitespeed.io/issues/4078">#4078</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/4925">#4925</a>.<br>
 - When the browser could not start (for example a sandbox problem, a crashed Chrome or a driver that does not match), the log showed a TypeError from sitespeed.io after the real browser error. It looked like a sitespeed.io bug and hid the real cause. The report and error notifications got the same TypeError as a second error. Now you only get the browser error <a href="https://github.com/sitespeedio/sitespeed.io/pull/4944">#4944</a>.<br>
 - The Docker image no longer has build-essential. Nothing is compiled during the install anymore, so the image is smaller <a href="https://github.com/sitespeedio/sitespeed.io/pull/4930">#4930</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 42.10.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.10.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.10.0</guid>
-            <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Chrome 156, Firefox 158 and Edge 156 in the Docker container, and Browsertime 28.5.0 with Chromedriver and Edgedriver 156 <a href="https://github.com/sitespeedio/sitespeed.io/pull/4913">#4913</a>. In Browsertime, the URL under test is now escaped in the navigation script, so a URL with a quote, a backslash or a line break works. Loading a <code>.js</code> script does not overwrite an existing <code>package.json</code> in the folder of the script anymore. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- First Contentful Paint was missing from the Pages table, the summary box and the run page, and the run page lost its render-phase breakdown. Metric paths with bracket notation, like <code>paintTiming[&#39;first-contentful-paint&#39;]</code>, did not match anything after lodash.get was replaced. Configuration paths in the lodash style broke the same way <a href="https://github.com/sitespeedio/sitespeed.io/pull/4910">#4910</a>.<br>
-- When the coach was on (the default), the scripts that other plugins add with <code>browsertime.scripts</code> were lost, so third-party plugins did not get their data <a href="https://github.com/sitespeedio/sitespeed.io/pull/4908">#4908</a>.<br>
-- <code>--open</code> failed when the result path had spaces, and the shell interpreted special characters in the path <a href="https://github.com/sitespeedio/sitespeed.io/pull/4912">#4912</a>.<br>
-- The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test <a href="https://github.com/sitespeedio/sitespeed.io/pull/4909">#4909</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>

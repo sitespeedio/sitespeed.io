@@ -4,7 +4,7 @@
         <title>sitespeed.io release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of sitespeed.io</description>
-        <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 27 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -15,6 +15,56 @@
         </image>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <atom:link href="https://www.sitespeed.io/feed/rss.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[sitespeed.io 44.8.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.8.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.8.0</guid>
+            <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The screenshots in the timeline on the summary page link to the full image, so you can look closer at what the page showed at that time <a href="https://github.com/sitespeedio/sitespeed.io/pull/5192">#5192</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Coach core 9.4.7 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5186">#5186</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5188">#5188</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5189">#5189</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5190">#5190</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5193">#5193</a>. Many advice texts are easier to understand and many offender lists more useful:<br>
+- The CLS section on the Metrics tab agrees with itself: it shows only the layout shift bursts that count, says when the only burst is too small to single out, has no screenshots when CLS is 0.01 or less, names the element instead of <code>#text</code> when text moved, and tells how to fix a shift from a web font <a href="https://github.com/sitespeedio/sitespeed.io/pull/5187">#5187</a>.<br>
+- The upload to Google Cloud Storage used the default Google credentials of the machine also when you gave a key with <code>--gcs.key</code>. It now uses the key. Updated <code>@google-cloud/storage</code> to 9.1.0, which removes <code>uuid</code> 9.0.1 that had a security alert <a href="https://github.com/sitespeedio/sitespeed.io/pull/5191">#5191</a>.<br>
+- Updated <code>@aws-sdk/client-s3</code>, <code>@slack/webhook</code>, <code>pug</code>, <code>yargs</code> and the build and lint tools <a href="https://github.com/sitespeedio/sitespeed.io/pull/5182">#5182</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 8.2.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.2.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.2.0</guid>
+            <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- While a test waits, the running page tells how many tests are before it in the queue, or that it runs next. Before, the page showed the place only from the second place on, so a test that would run next showed only the time in the queue, and users could not tell if they waited for one test or for many. The tab title says <em>Next</em> when the test runs next. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/413">#413</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 8.1.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.1.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.1.0</guid>
+            <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- With the login on, a user who clicks <em>Analyze</em> without a login now gets a sign-in page in the design of onlinetest, and the test starts after the sign-in. Before, the user got the plain sign-in page of oauth2-proxy and came back to an empty start page, so the test had to be added again. The start page keeps the form in the browser tab during the sign-in and sends it when the user comes back. The sign-in page tells why the server asks for a sign-in, how old a GitHub account must be (<code>MINGITHUBACCOUNTAGEDAYS</code>) and that the user name is saved with the tests. Update the server and run <code>update.sh</code> from the new release, which has the new Caddy configuration. With your own reverse proxy (<code>--mode server</code>), change the redirect of a POST without a login from <code>/oauth2/sign_in?rd=/</code> to <code>/signin/</code>, see the nginx example in the <a href="deploy/PRODUCTION.md#login-with-your-own-reverse-proxy---mode-server">production guide</a>. The old redirect still works, but then the test must be added again <a href="https://github.com/sitespeedio/onlinetest/pull/410">#410</a>.<br>
+- Accept or reject the cookie banner before a test, with the new <em>Cookie banner</em> choice on the start page. Most sites in Europe show a cookie banner on the first visit, so a test measured the banner, and a page with fewer third parties than most returning visitors get. <em>Leave it</em> tests the first visit, as before. <em>Accept it</em> and <em>Reject it</em> let Browsertime give the consent before the test, so you test the page that a returning visitor sees. The testrunner needs sitespeed.io 44.5.0 or later, which <code>update.sh</code> gets: an older version runs the test without the consent. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/411">#411</a>.<br>
+- The admin pages link back to the start page, so an admin does not have to edit the address to add a test. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/412">#412</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 8.0.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.0.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.0.0</guid>
+            <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Ask users to sign in with GitHub, or with any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others), before they add, re-run or change a test. On a public server, limits per IP address do not stop someone who changes address, and with a login, abuse costs an account. oauth2-proxy does the login, and it is off until you set <code>COMPOSE_PROFILES=login</code> and the keys of your OAuth app in <code>.env</code>. The start page, the results, search and the API stay open: a user who did not sign in can fill in the form, and <em>Analyse</em> shows the sign-in page first. Signed-in users see their user name and can sign out. <code>MAXTESTSPERUSERPERHOUR</code> limits how many tests one user can add in an hour. <code>MINGITHUBACCOUNTAGEDAYS</code> refuses tests from GitHub accounts younger than that number of days, so a user that you block cannot just make a new account; when GitHub does not answer, the test is refused. The single-server setup does it all with its Caddy. With <code>--mode server</code>, oauth2-proxy runs on <code>127.0.0.1:4180</code> and your own reverse proxy must ask it: the production guide has an example for nginx. Your proxy must remove the <code>X-Auth-Request-*</code> headers when a client sends them, or anyone can say that they are another user. Update the server and run <code>update.sh</code> from the new release, which has the new compose files and Caddy configuration <a href="https://github.com/sitespeedio/onlinetest/pull/408">#408</a>.<br>
+- With the login on, <code>SEARCH_ONLYOWNTESTS=true</code> makes search show signed-in users only the tests that they added, and the tests from the API, for example your monitoring tests. Before, everyone could see which sites other users test. Users who did not sign in see only the tests from the API, admin still shows all tests, and a result page stays open for everyone who has its link. Tests from the web GUI that were added before the migration have no user, so only admin shows them. Needs migration 003. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/409">#409</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
         <item>
             <title><![CDATA[sitespeed.io 44.7.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.7.0</link>
@@ -183,20 +233,6 @@
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[browsertime 29.10.0]]></title>
-            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</guid>
-            <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Long animation frames now have the style and the layout time apart, in Chrome 157 and later. The frame had only <code>styleAndLayoutStart</code>, so the time between that and the end of the frame was style, layout and paint together, and you could not tell which one made a frame slow. Each frame in <code>pageinfo.loaf</code> now has <code>styleDuration</code> and <code>layoutDuration</code>, and each script has <code>forcedStyleDuration</code> and <code>forcedLayoutDuration</code>, the time a script made the browser calculate style or layout before it was ready (layout thrashing) <a href="https://github.com/sitespeedio/browsertime/pull/2702">#2702</a>.<br>
-- The INP details (<code>pageinfo.interactionToNextPaintInfo</code>) now have <code>contentfulPaint</code> in Chrome 151 and later: when the largest content that the INP interaction painted was on the screen (ms after the interaction), its size, its URL if it is an image and its element. INP ends at the next paint, but the content that the interaction shows, like a new list or an opened menu, can paint later. Browsers without Interaction Contentful Paint give no value <a href="https://github.com/sitespeedio/browsertime/pull/2703">#2703</a>.<br>
-- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and <code>timings.containerTimings</code> gets the first and the last paint in it, the painted area and the last painted element. The API is not on by default in the browsers yet, so Browsertime turns it on in Chrome and Edge (<code>--enable-blink-features=ContainerTiming</code>) and in Firefox (<code>dom.enable_container_timing</code>). If you give your own <code>--chrome.args=enable-blink-features=...</code>, Browsertime adds <code>ContainerTiming</code> to it, because Chrome only uses the last copy of a switch. Pages without the attribute get no container timings <a href="https://github.com/sitespeedio/browsertime/pull/2704">#2704</a>.<br>
-- The Google Web Vitals (<code>googleWebVitals</code>) now have INP for Firefox and Safari 26.2 and later, and TTFB for Firefox. Browsertime already collected the values, but only Chrome copied them there, so the tools that read the Web Vitals, like budgets, Graphite and compare, had no INP for Firefox and Safari <a href="https://github.com/sitespeedio/browsertime/pull/2705">#2705</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
             <title><![CDATA[onlinetest 7.17.1]]></title>
             <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.17.1</link>
             <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.17.1</guid>
@@ -219,6 +255,20 @@
 - The menu links show on phones. On a phone, Home and Search were behind a hamburger button, so it took two taps to get to the search, and users had to guess what the button hides. Both links fit next to the logo, or on the line below it on a narrow phone <a href="https://github.com/sitespeedio/onlinetest/pull/383">#383</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[browsertime 29.10.0]]></title>
+            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</guid>
+            <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Long animation frames now have the style and the layout time apart, in Chrome 157 and later. The frame had only <code>styleAndLayoutStart</code>, so the time between that and the end of the frame was style, layout and paint together, and you could not tell which one made a frame slow. Each frame in <code>pageinfo.loaf</code> now has <code>styleDuration</code> and <code>layoutDuration</code>, and each script has <code>forcedStyleDuration</code> and <code>forcedLayoutDuration</code>, the time a script made the browser calculate style or layout before it was ready (layout thrashing) <a href="https://github.com/sitespeedio/browsertime/pull/2702">#2702</a>.<br>
+- The INP details (<code>pageinfo.interactionToNextPaintInfo</code>) now have <code>contentfulPaint</code> in Chrome 151 and later: when the largest content that the INP interaction painted was on the screen (ms after the interaction), its size, its URL if it is an image and its element. INP ends at the next paint, but the content that the interaction shows, like a new list or an opened menu, can paint later. Browsers without Interaction Contentful Paint give no value <a href="https://github.com/sitespeedio/browsertime/pull/2703">#2703</a>.<br>
+- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and <code>timings.containerTimings</code> gets the first and the last paint in it, the painted area and the last painted element. The API is not on by default in the browsers yet, so Browsertime turns it on in Chrome and Edge (<code>--enable-blink-features=ContainerTiming</code>) and in Firefox (<code>dom.enable_container_timing</code>). If you give your own <code>--chrome.args=enable-blink-features=...</code>, Browsertime adds <code>ContainerTiming</code> to it, because Chrome only uses the last copy of a switch. Pages without the attribute get no container timings <a href="https://github.com/sitespeedio/browsertime/pull/2704">#2704</a>.<br>
+- The Google Web Vitals (<code>googleWebVitals</code>) now have INP for Firefox and Safari 26.2 and later, and TTFB for Firefox. Browsertime already collected the values, but only Chrome copied them there, so the tools that read the Web Vitals, like budgets, Graphite and compare, had no INP for Firefox and Safari <a href="https://github.com/sitespeedio/browsertime/pull/2705">#2705</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
         </item>
         <item>
             <title><![CDATA[browsertime 29.9.0]]></title>
@@ -303,6 +353,20 @@
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
+            <title><![CDATA[onlinetest 7.14.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</guid>
+            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The <code>date:</code>, <code>before:</code> and <code>after:</code> filters still use the day of the database <a href="https://github.com/sitespeedio/onlinetest/pull/376">#376</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status <a href="https://github.com/sitespeedio/onlinetest/pull/377">#377</a>.<br>
+- A script test sent through the sitespeed.io API ran with a double file extension, for example <code>loginWikipedia.js.mjs</code>, and that name showed up in the result. The API sends the file name of the script and the testrunner added <code>.mjs</code> or <code>.cjs</code> to it. The testrunner now removes an existing <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> first, and the content of the script still decides if it runs as an ES module or CommonJS. The same happened when a name typed in the web GUI ended with <code>.js</code>. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/378">#378</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
             <title><![CDATA[browsertime 29.8.0]]></title>
             <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0</link>
             <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0</guid>
@@ -317,20 +381,6 @@
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.14.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</guid>
-            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The <code>date:</code>, <code>before:</code> and <code>after:</code> filters still use the day of the database <a href="https://github.com/sitespeedio/onlinetest/pull/376">#376</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status <a href="https://github.com/sitespeedio/onlinetest/pull/377">#377</a>.<br>
-- A script test sent through the sitespeed.io API ran with a double file extension, for example <code>loginWikipedia.js.mjs</code>, and that name showed up in the result. The API sends the file name of the script and the testrunner added <code>.mjs</code> or <code>.cjs</code> to it. The testrunner now removes an existing <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> first, and the content of the script still decides if it runs as an ES module or CommonJS. The same happened when a name typed in the web GUI ended with <code>.js</code>. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/378">#378</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
         </item>
         <item>
             <title><![CDATA[sitespeed.io 44.1.0]]></title>
@@ -363,6 +413,16 @@
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
+            <title><![CDATA[chrome-har 2.0.1]]></title>
+            <link>https://github.com/sitespeedio/chrome-har/blob/main/CHANGELOG.md#2.0.1</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/chrome-har/blob/main/CHANGELOG.md#2.0.1</guid>
+            <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Fixed</strong><br>
+- Keep a JSON request body as text in <code>postData</code>, like a HAR saved from Chrome. Before, a JSON body was changed to name/value params, and data was lost: an empty array disappeared, an array became one param for each item, and a nested object became a value that is not a string. Now you can get the body that was sent from the HAR. URL-encoded forms still get params <a href="https://github.com/sitespeedio/chrome-har/pull/177">#177</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
             <title><![CDATA[browsertime 29.7.0]]></title>
             <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0</link>
             <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0</guid>
@@ -377,84 +437,6 @@
 - The elements in <code>cumulativeLayoutShiftInfo</code> were named by their position, like <code>div:eq(3)</code>, which is hard to find in the page. They now use the id, then the first class, like <code>div.mw-page-container</code>, and the position only when the element has neither <a href="https://github.com/sitespeedio/browsertime/pull/2690">#2690</a>.<br>
 - The Firefox window recorder made no video when the result directory had an apostrophe in its path, for example <code>/Users/o&#39;brien/</code>, because the frame paths for ffmpeg were not quoted. And when the frame list file could not be opened, the error was not handled and the video step never finished. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2686">#2686</a>.<br>
 - Updated chrome-har to 2.0.1. A JSON request body is now kept as text in the HAR <code>postData</code>, like in a HAR saved from Chrome. Before, it was changed to name/value params and data was lost: an empty array disappeared and a nested object became a value that is not a string <a href="https://github.com/sitespeedio/browsertime/pull/2691">#2691</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[chrome-har 2.0.1]]></title>
-            <link>https://github.com/sitespeedio/chrome-har/blob/main/CHANGELOG.md#2.0.1</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/chrome-har/blob/main/CHANGELOG.md#2.0.1</guid>
-            <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Fixed</strong><br>
-- Keep a JSON request body as text in <code>postData</code>, like a HAR saved from Chrome. Before, a JSON body was changed to name/value params, and data was lost: an empty array disappeared, an array became one param for each item, and a nested object became a value that is not a string. Now you can get the body that was sent from the HAR. URL-encoded forms still get params <a href="https://github.com/sitespeedio/chrome-har/pull/177">#177</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.13.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.13.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.13.0</guid>
-            <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- The page of a running test has 71 tips instead of 16, so a user who waits for a few tests does not see the same tips again and again. The new tips are about how to choose what to test, how to see when the numbers come from the test setup and not from the page, and how to make the page faster. A new group, <em>Get more out of sitespeed.io</em>, names one sitespeed.io option at a time and what you get from it. The Coach shows a new tip every 15 seconds instead of every 30, because many tests finish in a minute or two <a href="https://github.com/sitespeedio/onlinetest/pull/373">#373</a> <a href="https://github.com/sitespeedio/onlinetest/pull/374">#374</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Script tests could not be added through the API. The sitespeed.io CLI sends the file name of the script where a URL test sends the URL, and the server checked that file name as a URL and answered that the URL is not valid. A script test from the API now skips the URL check and is stored without a URL, like a script test from the web GUI. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/375">#375</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.12.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.12.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.12.0</guid>
-            <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- The page of a running test shows the URL that it tests. The log is folded away since 7.11.0, and the URL was only in the log, so the page did not show what it tested. The page also shows a tip from the Coach about how to make a page faster or how to run performance tests that you can trust, and another tip every 30 seconds. The tips are in <code>server/config/tips.yaml</code>; to add a tip, add a line <a href="https://github.com/sitespeedio/onlinetest/pull/372">#372</a>.<br>
-- <code>./deploy/update.sh --mode server --testrunner-env</code> prints the lines that the <code>.env</code> of a testrunner machine needs. Before, you copied six values from the <code>.env</code> of the server by hand, and a missing <code>QUEUE_SECRET</code> made the testrunner skip every test. A server machine of a multi-server setup now installs in one step like the single-server setup, with <code>--domain</code> <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a> <a href="https://github.com/sitespeedio/onlinetest/pull/370">#370</a>.<br>
-- <code>LOCATION_CONNECTIVITY</code> in the <code>.env</code> of a testrunner sets the connectivity profiles that users can choose, for example <code>native</code>. Docker on macOS cannot throttle, but the web GUI offered 3g, 4g and cable, so a user got native without knowing it. <code>./deploy/update.sh --mode local</code> sets it to native on a Mac. On Linux, <code>update.sh</code> warns when the <code>ifb</code> module that throttling needs is not loaded <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a> <a href="https://github.com/sitespeedio/onlinetest/pull/370">#370</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- An update of onlinetest did not update the versions of what it runs. Each onlinetest release now sets the versions of Redis, PostgreSQL, SeaweedFS, the server, the testrunner and the sitespeed.io image that runs the tests. Before, they were in <code>.env</code>, and <code>update.sh</code> never changes an existing <code>.env</code>, so an install kept the versions of the day it was installed: an install from May still ran sitespeed.io 41. <code>.env.example</code> now has only the passwords and the real choices. A version in your <code>.env</code> still pins that version, and <code>update.sh</code> warns for each pinned version that is not the version of the release. Remove the lines from <code>.env</code> to follow the releases <a href="https://github.com/sitespeedio/onlinetest/pull/370">#370</a>.<br>
-- The server and the testrunner images could change without a test. They are now built on <a href="https://hub.docker.com/r/sitespeedio/node">sitespeedio/node</a>, pinned to a tag, instead of the floating <code>node:26-trixie-slim</code>, so every build could get another base image. Now a pull request updates the base image, in the same way as the browsers in sitespeed.io. It is the same Node build as in sitespeed.io and the image is about the same size <a href="https://github.com/sitespeedio/onlinetest/pull/371">#371</a>.<br>
-- The Android replay used a <code>deterministic.js</code> from 2017. It now uses the <code>deterministic.js</code> from the same WebPageReplay build as the sitespeed.io binaries. It makes <code>navigator.onLine</code> and <code>navigator.connection</code> the same in every run, so pages that adapt to the network behave the same, and works in workers. It needs a <code>wpr</code> from November 2026 or later on the testrunner machine, so update <code>wpr</code> at the same time <a href="https://github.com/sitespeedio/onlinetest/pull/367">#367</a>.<br>
-- A one-server install published the Prometheus metrics to everyone, although the documentation says to block them. The metrics show the versions and the load of the machines. Caddy now answers <code>/metrics</code> with 404; Prometheus still reads them inside the Docker network <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a>.<br>
-- A first install with a domain turns off label editing (<code>ALLOWLABELEDIT=false</code>). Before, every visitor of a public server could change the labels of the tests of other people <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a>.<br>
-- <code>update.sh</code> names a testrunner after the machine when <code>LOCATION_HOSTNAME</code> is not set. A testrunner in Docker used the container ID, which changes on each update <a href="https://github.com/sitespeedio/onlinetest/pull/369">#369</a>.<br>
-- The Replay tab said that a replay makes the metrics much more stable. How much a replay helps depends on the page, so the text now says that the runs usually differ less from each other <a href="https://github.com/sitespeedio/onlinetest/pull/368">#368</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.11.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.11.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.11.0</guid>
-            <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- A <em>Replay</em> tab runs the test against a <a href="https://www.sitespeed.io/documentation/sitespeed.io/webpagereplay/">WebPageReplay</a> recording of the page. A test against a live site also measures the network and the servers of the site, so the metrics change from run to run and a change to the page itself is hard to see. The testrunner first records the page and then runs every iteration against the recording. The replay uses the connectivity from the Settings tab (native, cable, 4g or 3g) for the latency, and on Linux the download speed, between the browser and the recording. Before, the web GUI could only turn replay on through the command line tab. The tab is shown by default; only testrunners that run tests in Docker, and Android phones, can replay, and the tab says so for other testrunners. Set <code>html.useWebPageReplay: false</code> to hide it. Texts that a language does not have yet are now shown in English instead of as the name of the key <a href="https://github.com/sitespeedio/onlinetest/pull/360">#360</a> <a href="https://github.com/sitespeedio/onlinetest/pull/361">#361</a>.<br>
-- A replay from the API uses the connectivity of the test, in the same way as the Replay tab: a profile like <code>-c 3g</code>, or <code>-c custom --latency 120</code> (and <code>--downstreamKbps</code>) for your own values. Before, an API replay always had 100 ms latency, so you could not compare it with a replay from the web GUI or replay on a slow network. A test without a connectivity still gets 100 ms. Update the testrunners <a href="https://github.com/sitespeedio/onlinetest/pull/364">#364</a>.<br>
-- The search marks tests that ran against a recording with a <em>replay</em> tag that shows the connectivity, for example <em>replay 3g</em>. Click the tag, or use <code>replay:</code> in the search, to find the replays; <code>replay:3g</code> finds the replays with that connectivity <a href="https://github.com/sitespeedio/onlinetest/pull/365">#365</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The running page of a replay shows a <em>Recording</em> step before <em>Testing</em>. Before, the recording looked like a test with one iteration, and then the count jumped to the real iterations, so the test seemed to start over. The log is folded away by default, because the steps tell the progress <a href="https://github.com/sitespeedio/onlinetest/pull/365">#365</a>.<br>
-- The start page and search are calmer and more consistent. The device dropdown only shows for Android, the URL field shows an example URL instead of a regular expression when <code>html.urlPlaceholder</code> is not set, links in texts use the color of the theme, the Analyze button has the same place on every tab, the search filters are light chips, Previous and Next only show when there are more pages, and a search without results says what to try <a href="https://github.com/sitespeedio/onlinetest/pull/363">#363</a>.<br>
-- The web GUI did not fit a phone screen. The URL field grew to a box about 300 px tall, the tabs wrapped onto two rows, the search table was wider than the screen and broke URLs after every few characters, and in the memphis theme the logo was wider than the screen. On a phone, each test in the search is now a card with the URL, the date, the status and the compare box <a href="https://github.com/sitespeedio/onlinetest/pull/362">#362</a>.<br>
-- The running page counted the time from when you opened the page, so a test that had run for a minute could say 0:02. The time now comes from the server: the time in the queue while the test waits, then the time since it started <a href="https://github.com/sitespeedio/onlinetest/pull/365">#365</a>.<br>
-- Links in the start page text (<code>html.intro</code>) and in the supporter text had the default blue and purple of the browser in the console theme. They now have the color of the theme, in light and dark.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[browsertime 29.6.0]]></title>
-            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.6.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.6.0</guid>
-            <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- With <code>--videoParams.filmstripDiff</code>, each frame diff with changes now also has a <code>box</code>: where on the screen the changed pixels are, in percent of the frame. A change of a few pixels is almost impossible to find in the diff image, but it still sets Last Visual Change, sometimes seconds after the page looked done. On Wikipedia articles, a pulsing dot under the watchlist icon moves Last Visual Change to the end of the recording. Now a report can point at the spot that changed <a href="https://github.com/sitespeedio/browsertime/pull/2681">#2681</a>.<br>
-- Updated the Docker image to Ubuntu noble-20261120.1 and Node.js 26.14.0 <a href="https://github.com/sitespeedio/browsertime/pull/2679">#2679</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- Clicking on a link or element by its text failed when the text had an apostrophe, for example <code>commands.click.byLinkText(&quot;Don&#39;t miss&quot;)</code>. The text was put in an XPath between single quotes, so the XPath was not valid. This applies to the <code>byLinkText</code>, <code>byPartialLinkText</code> and <code>byText</code> commands in <code>click</code> and <code>mouse.singleClick</code> (also the <code>AndWait</code> versions) and to the <code>link:</code> and <code>text:</code> selectors. Text without an apostrophe gives the same XPath as before. The iOS Simulator video recording also broke when the result directory had a space in its path, because <code>xcrun</code> was started through a shell. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2678">#2678</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
@@ -482,6 +464,21 @@
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/pagexray.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[browsertime 29.6.0]]></title>
+            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.6.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.6.0</guid>
+            <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- With <code>--videoParams.filmstripDiff</code>, each frame diff with changes now also has a <code>box</code>: where on the screen the changed pixels are, in percent of the frame. A change of a few pixels is almost impossible to find in the diff image, but it still sets Last Visual Change, sometimes seconds after the page looked done. On Wikipedia articles, a pulsing dot under the watchlist icon moves Last Visual Change to the end of the recording. Now a report can point at the spot that changed <a href="https://github.com/sitespeedio/browsertime/pull/2681">#2681</a>.<br>
+- Updated the Docker image to Ubuntu noble-20261120.1 and Node.js 26.14.0 <a href="https://github.com/sitespeedio/browsertime/pull/2679">#2679</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- Clicking on a link or element by its text failed when the text had an apostrophe, for example <code>commands.click.byLinkText(&quot;Don&#39;t miss&quot;)</code>. The text was put in an XPath between single quotes, so the XPath was not valid. This applies to the <code>byLinkText</code>, <code>byPartialLinkText</code> and <code>byText</code> commands in <code>click</code> and <code>mouse.singleClick</code> (also the <code>AndWait</code> versions) and to the <code>link:</code> and <code>text:</code> selectors. Text without an apostrophe gives the same XPath as before. The iOS Simulator video recording also broke when the result directory had a space in its path, because <code>xcrun</code> was started through a shell. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2678">#2678</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
         </item>
         <item>
             <title><![CDATA[sitespeed.io 44.0.0]]></title>
@@ -583,23 +580,6 @@
 - An iframe that Chrome did not report as attached could create an extra page in the HAR, and the requests after it ended up on that page. A frame that we do not know now gets a page only when it loads a document. See <a href="https://github.com/sitespeedio/sitespeed.io/issues/4124">sitespeed.io #4124</a> <a href="https://github.com/sitespeedio/chrome-har/pull/173">#173</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 42.10.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.10.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.10.0</guid>
-            <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Chrome 156, Firefox 158 and Edge 156 in the Docker container, and Browsertime 28.5.0 with Chromedriver and Edgedriver 156 <a href="https://github.com/sitespeedio/sitespeed.io/pull/4913">#4913</a>. In Browsertime, the URL under test is now escaped in the navigation script, so a URL with a quote, a backslash or a line break works. Loading a <code>.js</code> script does not overwrite an existing <code>package.json</code> in the folder of the script anymore. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- First Contentful Paint was missing from the Pages table, the summary box and the run page, and the run page lost its render-phase breakdown. Metric paths with bracket notation, like <code>paintTiming[&#39;first-contentful-paint&#39;]</code>, did not match anything after lodash.get was replaced. Configuration paths in the lodash style broke the same way <a href="https://github.com/sitespeedio/sitespeed.io/pull/4910">#4910</a>.<br>
-- When the coach was on (the default), the scripts that other plugins add with <code>browsertime.scripts</code> were lost, so third-party plugins did not get their data <a href="https://github.com/sitespeedio/sitespeed.io/pull/4908">#4908</a>.<br>
-- <code>--open</code> failed when the result path had spaces, and the shell interpreted special characters in the path <a href="https://github.com/sitespeedio/sitespeed.io/pull/4912">#4912</a>.<br>
-- The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test <a href="https://github.com/sitespeedio/sitespeed.io/pull/4909">#4909</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
             <title><![CDATA[throttle 6.2.0]]></title>
