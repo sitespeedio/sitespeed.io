@@ -191,7 +191,8 @@ if psvHasFilmstrip
         - const psvLabel = (i === psvFrames.length - 1) ? 'Complete' : (i === psvLcpIdx ? 'Largest paint' : (i === psvFcpIdx ? 'First paint' : ''))
         figure.summary-frame(class=psvLabel ? 'is-milestone' : '')
           .summary-frame-pic
-            img(src=psvFilmstripPath + f.file, alt='Frame at ' + psvMs + ' ms', loading='lazy')
+            a(href=psvFilmstripPath + f.file)
+              img(src=psvFilmstripPath + f.file, alt='Frame at ' + psvMs + ' ms', loading='lazy')
           figcaption
             b #{psvLabel}
             span #{i === 0 ? 'start' : h.time.ms(psvMs)}
