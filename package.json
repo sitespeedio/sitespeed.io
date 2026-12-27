@@ -95,7 +95,7 @@
   "exports": "./lib/sitespeed.js",
   "dependencies": {
     "@aws-sdk/client-s3": "3.1194.0",
-    "@google-cloud/storage": "7.22.0",
+    "@google-cloud/storage": "9.1.0",
     "@sitespeed.io/log": "2.0.0",
     "@sitespeed.io/plugin": "1.0.2",
     "@slack/webhook": "7.2.0",
