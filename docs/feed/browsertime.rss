@@ -4,7 +4,7 @@
         <title>browsertime release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of browsertime</description>
-        <lastBuildDate>Tue, 29 Dec 2026 13:08:12 GMT</lastBuildDate>
+        <lastBuildDate>Tue, 29 Dec 2026 18:34:20 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -16,6 +16,21 @@
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/browsertime.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[browsertime 29.13.0]]></title>
+            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.13.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.13.0</guid>
+            <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- <code>--consent</code> and <code>commands.consent</code> find the consent button in more languages: Norwegian, Danish, Finnish, Italian, Spanish, Portuguese, Dutch, Polish, Czech and Romanian, and more texts in German and French, for example <em>Godta alle</em>, <em>Accetta tutto</em> and <em>Aceptar todo</em>. Before, only English, Swedish, German and French worked, so a test of a site in another language measured the page under the consent dialog. The whole text of the button must match <a href="https://github.com/sitespeedio/browsertime/pull/2725">#2725</a>.<br>
+- The result tells if the cookie consent was given. With <code>--consent</code>, <code>info.consent</code> in the JSON has the mode and how the consent was given in each run, for example <code>{&quot;mode&quot;: &quot;accept&quot;, &quot;given&quot;: [&quot;button with the text \&quot;godta alle\&quot; in an iframe&quot;]}</code>. An empty string means that no consent was found in that run. Before, you had to read the log to know if a run measured the page or the consent dialog <a href="https://github.com/sitespeedio/browsertime/pull/2723">#2723</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- <code>--consent</code> did not work from the Browsertime command line: it always logged that it only works when you test a URL. sitespeed.io was not affected. With one URL, Browsertime now gives the consent <a href="https://github.com/sitespeedio/browsertime/pull/2724">#2724</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
+        </item>
         <item>
             <title><![CDATA[browsertime 29.12.2]]></title>
             <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.2</link>
@@ -132,25 +147,6 @@
 <strong>Fixed</strong><br>
 - The visual elements (the largest image, the largest heading and your own elements) are now read just before the video stops. They were read seconds later, so when the page changed in between, for example when a banner pushed the content down, Visual Metrics looked for an element at a place the video never showed. The metric was then 0 or the time of something else: on the Wikipedia Facebook page the largest image was 0 in about half of the runs, and it was the small wordmark instead of the infobox image <a href="https://github.com/sitespeedio/browsertime/pull/2693">#2693</a>.<br>
 - The layout shift screenshot is now taken after the scripts that read the CLS, like the LCP screenshot. It was taken before them, so a banner that showed in between counted in the CLS but the screenshot had no boxes for it: on the Wikipedia mobile Sweden page the CLS was 0.56 from the donation banner and the screenshot showed nothing. The scripts now run a little earlier, so a shift right at the end of the test can be left out of the CLS where it was counted before <a href="https://github.com/sitespeedio/browsertime/pull/2696">#2696</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[browsertime 29.7.0]]></title>
-            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.7.0</guid>
-            <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Each shift in <code>pageinfo.cumulativeLayoutShiftInfo</code> now has <code>rects</code>: where each element was and how big it was before and after the shift, in CSS pixels, in the same order as <code>domPath</code> and <code>tags</code>. Before, the list only told which elements moved, not where or how far. With the rectangles a report can show a shift on the video frames, and find an element that changed size and probably pushed the others down. sitespeed.io uses them to name the likely cause of the worst shift <a href="https://github.com/sitespeedio/browsertime/pull/2692">#2692</a>.<br>
-- Updated the Docker image to Firefox 162 and Edge 159 <a href="https://github.com/sitespeedio/browsertime/pull/2687">#2687</a> <a href="https://github.com/sitespeedio/browsertime/pull/2688">#2688</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The layout shift screenshot could be unreadable. Each rectangle was added to the same canvas path, so every fill painted all the earlier rectangles again, and a page with many shifts, for example an animated banner, became solid red with the labels on top of each other. Now each element gets one dashed box where it was before its first shift and one solid box where it was after its last shift, with one label in the top right corner. The limit for what to highlight is now for the sum of the shifts of an element, because an animation moves an element in many small shifts that are each below the limit <a href="https://github.com/sitespeedio/browsertime/pull/2689">#2689</a>.<br>
-- The layout shift screenshot and <code>cumulativeLayoutShiftInfo</code> could show other shifts than the ones that give the CLS score. When a session window ended, it was saved under the highest score so far, so a smaller later session could replace the worst one, and the report explained the score with the wrong shifts <a href="https://github.com/sitespeedio/browsertime/pull/2689">#2689</a> <a href="https://github.com/sitespeedio/browsertime/pull/2690">#2690</a>.<br>
-- The elements in <code>cumulativeLayoutShiftInfo</code> were named by their position, like <code>div:eq(3)</code>, which is hard to find in the page. They now use the id, then the first class, like <code>div.mw-page-container</code>, and the position only when the element has neither <a href="https://github.com/sitespeedio/browsertime/pull/2690">#2690</a>.<br>
-- The Firefox window recorder made no video when the result directory had an apostrophe in its path, for example <code>/Users/o&#39;brien/</code>, because the frame paths for ffmpeg were not quoted. And when the frame list file could not be opened, the error was not handled and the video step never finished. Thank you <a href="https://github.com/ofri-peretz">Ofri Peretz</a> for PR <a href="https://github.com/sitespeedio/browsertime/pull/2686">#2686</a>.<br>
-- Updated chrome-har to 2.0.1. A JSON request body is now kept as text in the HAR <code>postData</code>, like in a HAR saved from Chrome. Before, it was changed to name/value params and data was lost: an empty array disappeared and a nested object became a value that is not a string <a href="https://github.com/sitespeedio/browsertime/pull/2691">#2691</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>

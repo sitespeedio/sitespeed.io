@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>onlinetest-release-feed</id>
     <title>onlinetest release feed</title>
-    <updated>2026-12-29T13:08:12.513Z</updated>
+    <updated>2026-12-29T18:34:20.713Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -15,6 +15,32 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[onlinetest 8.5.1]]></title>
+        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.5.1</id>
+        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.5.1"/>
+        <updated>2026-12-29T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
+- The supporter of a location shows only on the page of a running test, not on the start page. On the start page the text stood between the intro and the test form, where the user wants to start a test. On the page of a running test the user waits anyway. To name a sponsor on the start page, use <code>html.intro</code>. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/425">#425</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[onlinetest 8.5.0]]></title>
+        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.5.0</id>
+        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.5.0"/>
+        <updated>2026-12-29T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- The text of a supporter in <code>locations</code> can be a list of texts. Before, a user who ran many tests saw the same text each time. Now each test shows one of the texts, and the page of the test keeps the same text while the test runs. The start page shows a random text from the list. A single text works as before. In <code>.env</code>, a list is a JSON array, for example <code>LOCATIONS_FRANKFURT_SUPPORTER_TEXT=&#39;[&quot;First text&quot;,&quot;Second text&quot;]&#39;</code>. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/424">#424</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[onlinetest 8.4.0]]></title>
         <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.4.0</id>
@@ -131,36 +157,6 @@
 - A test that went back to the queue because its testrunner stopped during the test, for example when an update replaced a testrunner older than 7.15.0, showed the iterations of the stopped run on the running page as if they were progress, and mixed them with the new run. Its time in the queue counted from the start of the stopped run, so a test that had waited a minute showed 14 minutes. While the test waits, the page now hides the old iterations, and it says that the test runs again instead of showing a queue time. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/393">#393</a>.<br>
 - The HTML minifier of the server, which ran on each page, has a regular expression that can use the CPU of the server for a long time, and pages can hold text from users. The package is abandoned, so it will never be fixed. The minifier is removed: gzip already removes nearly all of what it saved. Other packages with known vulnerabilities (path-to-regexp, lodash and some more) are updated in the server and the testrunner. Update the server and the testrunners <a href="https://github.com/sitespeedio/onlinetest/pull/397">#397</a>.<br>
 - The Docker images and the installs in CI no longer run the install scripts of the npm packages. An install script runs code from a package on the machine when it is installed, which is how a compromised package steals secrets, and no package of onlinetest needs one. If you install with Node.js, <code>npm ci</code> in <code>server</code> and <code>testrunner</code> also skips them <a href="https://github.com/sitespeedio/onlinetest/pull/396">#396</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[onlinetest 7.17.1]]></title>
-        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.17.1</id>
-        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.17.1"/>
-        <updated>2026-12-18T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- A testrunner that started while Redis was down gave up after one second and stayed down, because Docker does not start a container again when it stops that soon after its start. This happened after a reboot when the testrunner started before Redis, or when it started while the server machine was down or updated: the server then removed the testrunner, and the tests waited. The testrunner now waits until Redis is there, and still stops at once if you stop it while it waits. A new test restarts each part of the stack, and the whole machine, and checks that a test runs after each restart. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/390">#390</a> <a href="https://github.com/sitespeedio/onlinetest/pull/392">#392</a>.<br>
-- <code>./deploy/update.sh</code> with the wrong <code>--mode</code>, for example <code>--mode testrunner</code> in the folder of the server, removed the containers of the other mode, like the server, Redis and PostgreSQL. It now stops before it changes anything and tells how to go on. After an update it also tells which version the server and the testrunner run, and warns when it is not the version of the checkout: the images of a new release are published some minutes after the release, and an update before that got the previous release without telling you <a href="https://github.com/sitespeedio/onlinetest/pull/391">#391</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[onlinetest 7.17.0]]></title>
-        <id>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.17.0</id>
-        <link href="https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.17.0"/>
-        <updated>2026-12-18T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New connectivity <code>wifi</code> in the connectivity list, for tests and for replays: 240 Mbps down, 120 Mbps up and 1 ms RTT. There was no choice between <code>cable</code> (5 Mbps) and <code>native</code>, and <code>native</code> on a server in a data centre is much faster than the connection of any user. The testrunners need sitespeed.io 44.4.0 or later, which <code>./deploy/update.sh</code> gets: with an older version a test with <code>wifi</code> fails. If you pin <code>SITESPEED_IO_CONTAINER</code> to an older version, update it. If you set the connectivity list of a location yourself, add <code>wifi</code> to it to offer it. Update the server and the testrunners <a href="https://github.com/sitespeedio/onlinetest/pull/388">#388</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The menu links show on phones. On a phone, Home and Search were behind a hamburger button, so it took two taps to get to the search, and users had to guess what the button hides. Both links fit next to the logo, or on the line below it on a narrow phone <a href="https://github.com/sitespeedio/onlinetest/pull/383">#383</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
