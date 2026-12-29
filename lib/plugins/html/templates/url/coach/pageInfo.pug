@@ -1,6 +1,6 @@
 a#page-info
 h2 Page info
-p.small A snapshot of what the browser actually built for this page: the document, how big and deep the DOM tree is and what it kept in storage. Big, deep trees are slower to style and lay out, so the counts Chrome warns about carry a flag.
+p.small A snapshot of what the browser actually built for this page: the document, how big and deep the DOM tree is and what it kept in storage. Big, deep trees are slower to style and lay out, so the counts above the Lighthouse limits carry a flag.
 
 //- Metric tile with a plain-language explainer under the value. `opts`
 //- carries the optional bits (tone class + flag text for the counts that
@@ -23,11 +23,12 @@ mixin piMetric(label, hint, opts)
 - const info = advice.info
 - const nf = n => typeof n === 'number' ? n.toLocaleString('en-US') : n
 //- Lighthouse DOM-size thresholds: large trees cost more style & layout.
+//- The coach domSize rule uses the same limits.
 - const domTone = info.domElements > 1400 ? 'error' : (info.domElements > 800 ? 'warning' : null)
 - const domFlag = info.domElements > 1400 ? 'Very large, slows layout and style' : (info.domElements > 800 ? 'Large, watch layout cost' : null)
 - const depthMax = info.domDepth ? info.domDepth.max : undefined
-- const depthTone = depthMax > 32 ? 'error' : (depthMax > 24 ? 'warning' : null)
-- const depthFlag = depthMax > 32 ? 'Very deep tree' : (depthMax > 24 ? 'Deep tree' : null)
+- const depthTone = depthMax > 32 ? 'warning' : null
+- const depthFlag = depthMax > 32 ? 'Deep tree' : null
 
 .row
   .one-half.column
