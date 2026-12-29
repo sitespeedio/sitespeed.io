@@ -1,6 +1,25 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.9.0 - 2026-12-29
+
+### Added
+* Coach core 9.5.0 to 9.7.0 [#5197](https://github.com/sitespeedio/sitespeed.io/pull/5197) [#5198](https://github.com/sitespeedio/sitespeed.io/pull/5198) [#5201](https://github.com/sitespeedio/sitespeed.io/pull/5201):
+  * A new performance advice for a large or deep DOM: it warns above 800 elements, takes more score above 1400 and 3000 elements, and flags a depth of more than 32.
+  * Ad networks count as companies that make money from data about users, so the privacy score is lower for many pages with ads. Before, only services with Google, Facebook, AMP or YouTube in the name counted.
+  * Removed the NEL, Reporting-Endpoints, Cross-Origin-Embedder-Policy, Cross-Origin-Resource-Policy and decoding async advice. They were on almost every page but gave little to act on. If you have a budget for them, remove it.
+
+### Fixed
+* Coach core 9.4.8 to 9.7.0 [#5194](https://github.com/sitespeedio/sitespeed.io/pull/5194) [#5197](https://github.com/sitespeedio/sitespeed.io/pull/5197) [#5198](https://github.com/sitespeedio/sitespeed.io/pull/5198) [#5201](https://github.com/sitespeedio/sitespeed.io/pull/5201). We went through the advice on many real sites and fixed what was wrong or not useful:
+  * The size advice for JavaScript, CSS, images and the page takes score step by step, so a page just over a limit no longer gets the same score as a page far over it. The long task advice scores the total blocking time and not the number of tasks.
+  * Fewer wrong warnings: module and `nomodule` scripts, style sheets that load without blocking and files from the site's own subdomains are no longer a SPOF. Inline `data:` images do not need lazy loading, and subtitles (`text/vtt`) and beacon responses do not get a content type warning.
+  * The cache, header and compression advice count only first party responses, because you cannot change the headers of a third party. Prefetches for other pages and responses with `no-store` do not need a cache time.
+  * The render blocking advice finds a blocking style sheet that the page also preloads in its `Link` header. The HSTS advice reads the directives in any case and order, and a redirect from the address without www gets advice to link to the final URL instead of a score of 0.
+  * Updated PageXray to 5.2.1: the default first party no longer matches the name of the site in a host of another site, so some first and third party numbers can change.
+* Chrome: a request in an iframe was reported as blocking the first render of the page. A video player or an ad in an iframe blocks only the iframe (Browsertime 29.12.2 and chrome-har 2.0.2) [#5200](https://github.com/sitespeedio/sitespeed.io/pull/5200).
+* The summary could show the blank start frame as First paint when the paint was just before a filmstrip step. It now shows the first frame that differs from the start frame [#5195](https://github.com/sitespeedio/sitespeed.io/pull/5195).
+* The Page info flags the DOM depth only above 32, the same limit as the coach advice, and the text says that the flags use the limits of the coach [#5196](https://github.com/sitespeedio/sitespeed.io/pull/5196) [#5199](https://github.com/sitespeedio/sitespeed.io/pull/5199).
+
 ## 44.8.0 - 2026-12-27
 
 ### Added
