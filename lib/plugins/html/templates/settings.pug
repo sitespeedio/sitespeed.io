@@ -162,7 +162,7 @@ block content
           span.settings-tile-label Connectivity
           span.settings-tile-value #{ get(connectivity, 'profile') === 'native' ? 'No connectivity settings' : ` ${get(connectivity, 'profile')} using ${get(connectivity, 'engine')} (Down: ${get(connectivity, 'settings.down', '')} Up: ${get(connectivity, 'settings.up', '')} RTT: ${get(connectivity, 'settings.rtt', '')})`}
 
-    if options.replay || options.webpagereplay || options.multi || options.preURL || get(options, 'browsertime.enableProfileRun') !== undefined
+    if options.replay || options.webpagereplay || options.multi || options.preURL || get(options, 'browsertime.enableProfileRun') !== undefined || consents.length > 0
       details.iter-group(open)
         summary.iter-group-summary
           span.iter-group-title Modes
@@ -183,6 +183,18 @@ block content
             .settings-tile
               span.settings-tile-label Profile run
               span.settings-tile-value Yes
+          //- Tells if the test measured the page or the consent dialog
+          each consent in consents
+            - const found = consent.given.filter(Boolean)
+            .settings-tile.settings-tile--wide
+              span.settings-tile-label Cookie consent (#{consent.mode})
+              span.settings-tile-value
+                if consents.length > 1
+                  | #{h.short(consent.url, 60)}:#{' '}
+                if found.length === 0
+                  | Not found in any run, so the test measured the page with the consent dialog
+                else
+                  | Given in #{found.length} of #{consent.given.length} runs with the #{[...new Set(found)].join(', ')}
 
     details.iter-group(open)
       summary.iter-group-summary
