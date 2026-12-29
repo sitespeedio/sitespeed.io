@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>pagexray-release-feed</id>
     <title>pagexray release feed</title>
-    <updated>2026-12-27T07:00:23.825Z</updated>
+    <updated>2026-12-29T13:08:12.513Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,39 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[pagexray 5.2.1]]></title>
+        <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.2.1</id>
+        <link href="https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.2.1"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/pagexray.png" type="image/png"/>
+        <updated>2026-12-29T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
+- The default first party matches the main domain only in the domain of the host, not in a subdomain of another site. On svt.se, <code>(^|[.-])svt([.-]|$)</code> also matched the tracker host se-svt-endpoint.2cnt.net, so its requests and cookies were first party. Hosts like <a href="http://www.svt.se">www.svt.se</a>, cdn.svt.se, svt-static.se and svt.co.uk still match. If you do not set <code>--firstParty</code>, the first and third party numbers can change after the update. <a href="https://github.com/sitespeedio/pagexray/pull/150">#150</a><br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[pagexray 5.2.0]]></title>
+        <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.2.0</id>
+        <link href="https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.2.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/pagexray.png" type="image/png"/>
+        <updated>2026-12-27T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- Each asset from a Chrome HAR now has <code>resourceType</code>, from <code>_resourceType</code> in the HAR: how the page asked for the response, for example <code>script</code>, <code>fetch</code> or <code>xhr</code>. Chrome sets it also when the HAR has only the first request headers, so you can find the responses that a script fetched. <a href="https://github.com/sitespeedio/pagexray/pull/146">#146</a><br>
+<br>
+<strong>Fixed</strong><br>
+- The default first party now matches the main domain only as a whole part of the host name: <code>(^|[.-])sitespeed([.-]|$)</code> instead of <code>.*sitespeed.*</code>. A short domain matched unrelated hosts, for example <code>.*di.*</code> for di.se matched media.example.com and doubleclick.net, so the first and third party sizes, requests and cookies were wrong. If you do not set <code>--firstParty</code>, the first and third party numbers can change after the update. <a href="https://github.com/sitespeedio/pagexray/pull/147">#147</a><br>
+- Each third party cookie is now counted once per page in <code>cookieNamesThirdParties</code> and <code>thirdParty.cookies</code>. A third party that set the same cookie in many responses was counted once for each response. A cookie without a <code>Domain</code> attribute now belongs to the host that set it, so a host-only cookie from a third party is a third party cookie and not a first party cookie. <a href="https://github.com/sitespeedio/pagexray/pull/148">#148</a><br>
+- Responses with a <code>+json</code> type, like <code>application/manifest+json</code> and <code>application/ld+json</code>, are now <code>json</code> instead of <code>other</code>. MIME types are matched in any case, so <code>Text/HTML</code> is <code>html</code>. <a href="https://github.com/sitespeedio/pagexray/pull/149">#149</a><br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[pagexray 5.1.0]]></title>
         <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#5.1.0</id>
@@ -156,34 +189,6 @@
         <updated>2022-02-04T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
 - Fallback if mime types aren&#39;t mapped and use file endings. At the moment we fallback for some of the font types <a href="https://github.com/sitespeedio/pagexray/pull/109">#109</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[pagexray 4.3.1]]></title>
-        <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.3.1</id>
-        <link href="https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.3.1"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/pagexray.png" type="image/png"/>
-        <updated>2021-07-21T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Added missing in_body_parser_blocking render blocking info for Chrome.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[pagexray 4.3.0]]></title>
-        <id>https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.3.0</id>
-        <link href="https://github.com/sitespeedio/pagexray/blob/main/CHANGELOG.md#4.3.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/pagexray.png" type="image/png"/>
-        <updated>2021-06-02T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Include request method per asset <a href="https://github.com/sitespeedio/pagexray/pull/105">#105</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

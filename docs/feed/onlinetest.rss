@@ -4,13 +4,48 @@
         <title>onlinetest release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of onlinetest</description>
-        <lastBuildDate>Sun, 27 Dec 2026 07:00:23 GMT</lastBuildDate>
+        <lastBuildDate>Tue, 29 Dec 2026 13:08:12 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/onlinetest.rss" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[onlinetest 8.4.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.4.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.4.0</guid>
+            <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The <em>Tests</em> tab of the admin page shows the user who added each test from the web GUI, under the URL. Before, you could see that a test came from the web GUI but not from whom, so you had to look in the database to find the user behind a test that you want to stop. Tests from the API, and tests from before the login, have no user. Only admin shows the user: the search page does not. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/420">#420</a>.<br>
+- The <em>Tests</em> tab of the admin page has an <em>Auto-refresh</em> switch, like the search page. It updates the list every 15 seconds and pauses when the tab is hidden, so you can watch the queue without reloading the page. It is off by default, and the browser remembers your choice. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/417">#417</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The <em>Tests</em> tab of the admin page shows the time in the time zone of the browser, as the search page does. Before, it showed UTC, so the same test had two different times on the two pages. Hold the mouse over a time to see it in UTC. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/416">#416</a> and <a href="https://github.com/sitespeedio/onlinetest/pull/417">#417</a>.<br>
+- The buttons of a test that waits or runs on the <em>Tests</em> tab of the admin page no longer cover the time the test was added. The three buttons did not fit, and now go on two lines. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/422">#422</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 8.3.1]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.3.1</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.3.1</guid>
+            <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Fixed</strong><br>
+- With <code>MINGITHUBACCOUNTAGEDAYS</code>, a user whose GitHub token no longer works now gets &quot;Your GitHub sign-in does not work anymore. Sign out and sign in again.&quot; and a link to sign out. Before, the test was refused with &quot;Try again later&quot;, but to try again never helped. GitHub revokes a token, for example the oldest one after 10 sign-ins with the same app, while the sign-in cookie still has it, and only a new sign-in gives a new token. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/415">#415</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
+        <item>
+            <title><![CDATA[onlinetest 8.3.0]]></title>
+            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.3.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.3.0</guid>
+            <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Show your own text while a test waits in the queue, with <code>html.queueText</code> in <code>server.local.yaml</code> (<code>HTML_QUEUETEXT</code> in <code>.env</code>), for example how users can help you run more testrunners. When the queue is long, users look at the waiting page for a while, and that is a good place to ask for support. The text shows only while the test waits. HTML is allowed, and its links open in a new window, so the user keeps the page of the test. Without the setting nothing changes. Update the server <a href="https://github.com/sitespeedio/onlinetest/pull/414">#414</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+        </item>
         <item>
             <title><![CDATA[onlinetest 8.2.0]]></title>
             <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#8.2.0</link>
@@ -95,45 +130,6 @@
 <br>
 <strong>Fixed</strong><br>
 - The menu links show on phones. On a phone, Home and Search were behind a hamburger button, so it took two taps to get to the search, and users had to guess what the button hides. Both links fit next to the logo, or on the line below it on a narrow phone <a href="https://github.com/sitespeedio/onlinetest/pull/383">#383</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.16.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.16.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.16.0</guid>
-            <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- A server that only tests some domains can let users ask for more. Set <code>HTML_DOMAINREQUESTURL</code> in <code>.env</code> to a page where users can ask, for example a GitHub issue form, and the error page for a domain that the server cannot test links to it, with <code>{domain}</code> in the URL replaced by the domain. Before, the user only got &quot;This server can&#39;t test example.com&quot; and no way to ask for it <a href="https://github.com/sitespeedio/onlinetest/pull/381">#381</a>.<br>
-- <code>VALID_TEST_DOMAINS</code> (and <code>validTestDomains</code> for a location) also takes a list of domains, for example <code>example.com,mysite.org</code>, that allows each domain and its subdomains. One regular expression is hard to read and easy to break when the list grows, and a domain used on its own as a regular expression also matched <code>example.com.evil.net</code> and <code>notexample.com</code>. A value with only domains is read as a list; anything else is still a regular expression, so your configuration works as before <a href="https://github.com/sitespeedio/onlinetest/pull/381">#381</a>.<br>
-- The start page shows which sites you can test, in a fold under the intro, when the domains are a list. Before, users found out by getting an error after they had typed a URL. With several locations, it shows the sites of the chosen location, and the link to ask for another site when <code>HTML_DOMAINREQUESTURL</code> is set. A regular expression cannot be shown as a list, so with one the start page is as before <a href="https://github.com/sitespeedio/onlinetest/pull/382">#382</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.15.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.15.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.15.0</guid>
-            <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- A running test on the search page is a yellow status with a dot that pulses, so you can see at a glance that it runs. Before, it was a plain &quot;active&quot; link, while completed and failed tests have colored pills. The dot does not pulse for users who ask for reduced motion <a href="https://github.com/sitespeedio/onlinetest/pull/380">#380</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- An update or a restart of the testrunner killed the test that was running. Docker waits only 10 seconds after a stop and a test takes minutes, so the test ran again from the start on the next testrunner: it ran twice, and a monitoring test could send its metrics twice. The testrunner now stops taking new tests, finishes the running test and then exits, and keeps its heartbeat until then so the server does not remove it while it works. Docker waits up to 65 minutes, longer than the default test time limit; set <code>TESTRUNNER_STOP_GRACE_PERIOD</code> in <code>.env</code> if you have a longer <code>TEST_TIMEOUT</code>. A second Ctrl+C or signal still stops at once. This makes it safe to update a testrunner while it runs a test. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/379">#379</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-        </item>
-        <item>
-            <title><![CDATA[onlinetest 7.14.0]]></title>
-            <link>https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md#7.14.0</guid>
-            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The <code>date:</code>, <code>before:</code> and <code>after:</code> filters still use the day of the database <a href="https://github.com/sitespeedio/onlinetest/pull/376">#376</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status <a href="https://github.com/sitespeedio/onlinetest/pull/377">#377</a>.<br>
-- A script test sent through the sitespeed.io API ran with a double file extension, for example <code>loginWikipedia.js.mjs</code>, and that name showed up in the result. The API sends the file name of the script and the testrunner added <code>.mjs</code> or <code>.cjs</code> to it. The testrunner now removes an existing <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> first, and the content of the script still decides if it runs as an ES module or CommonJS. The same happened when a name typed in the web GUI ended with <code>.js</code>. Update the testrunner <a href="https://github.com/sitespeedio/onlinetest/pull/378">#378</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
         </item>
