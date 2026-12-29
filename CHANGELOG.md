@@ -1,6 +1,13 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.10.0 - 2026-12-29
+
+### Added
+* Browsertime 29.13.0 [#5203](https://github.com/sitespeedio/sitespeed.io/pull/5203):
+  * `--browsertime.consent` and `commands.consent` find the consent button in more languages: Norwegian, Danish, Finnish, Italian, Spanish, Portuguese, Dutch, Polish, Czech and Romanian, and more texts in German and French. Before, only English, Swedish, German and French worked, so a test of a site in another language measured the page under the consent dialog.
+  * The result tells if the cookie consent was given: `info.consent` in the Browsertime JSON has the mode and how the consent was given in each run, or an empty string when no consent was found.
+
 ## 44.9.0 - 2026-12-29
 
 ### Added
