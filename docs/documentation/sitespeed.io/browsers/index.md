@@ -238,7 +238,7 @@ Browsertime gives the consent in this order:
 
 1. With the API of OneTrust, Didomi, Cookiebot, Usercentrics or Cookie Information.
 2. With the accept or reject button of Complianz, CookieYes, Consentmanager, TrustArc, Quantcast, Google Funding Choices, and the platforms in step 1. It also looks in open shadow roots, and in iframes, for example Sourcepoint.
-3. With a button that has a common text, like *Accept all*, *Decline*, *Only necessary*, *Godkänn alla*, *Avvisa alla*, *Alle akzeptieren* or *Tout refuser*, in English, Swedish, German or French. This is how it handles CookieTractor, Termly and many WordPress plugins.
+3. With a button that has a common text, like *Accept all*, *Decline*, *Only necessary*, *Godkänn alla*, *Godta alle*, *Alle akzeptieren*, *Tout refuser* or *Accetta tutto*. It knows the texts in English, Swedish, Norwegian, Danish, Finnish, German, French, Italian, Spanish, Portuguese, Dutch, Polish, Czech and Romanian (Norwegian and the languages after it in sitespeed.io 44.10.0 and later). The whole text of the button must match. This is how it handles CookieTractor, Termly and many WordPress plugins.
 
 It tries for up to 5 seconds, because many dialogs show after the page has loaded. The log tells what it used, for example `Gave cookie consent (accept) with the Cookiebot API`, or `Found no cookie consent`. If it finds no consent, the test runs as usual, and you can [give the consent in a script]({{site.baseurl}}/documentation/sitespeed.io/scripting/cookies-and-consent/).
 
@@ -250,6 +250,8 @@ Some things to know:
 * It works when you test a URL. In a script, use `commands.consent.accept()` or `commands.consent.reject()`.
 * Each run loads the page one extra time, so the test takes longer.
 * A dialog that is not a consent dialog, like a language or country chooser, is not closed.
+* Some dialogs have no button that rejects in one click, only a button like *Customize or reject* that opens more settings. Then `reject` finds no consent.
+* The result tells if the consent was given (sitespeed.io 44.10.0 and later). `info.consent` in the Browsertime JSON has the mode and how the consent was given in each run, for example `{"mode": "accept", "given": ["button with the text \"godta alle\" in an iframe"]}`. An empty string means that it found no consent in that run.
 
 ## Choose when to end your test
 By default sitespeed.io will use JavaScript to decide when to end the test. The script will run inside the browser and it will stop the test two seconds after the *window.performance.timing.loadEventEnd* has happened. You can also define your own JavaScript that decides when to end the test or use the `--pageCompleteCheckNetworkIdle` switch that stops the tests after 5 seconds of silence on the network.
