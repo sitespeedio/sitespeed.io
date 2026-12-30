@@ -15,7 +15,7 @@
 * Browsertime 29.14.0 to 29.16.0 [#5206](https://github.com/sitespeedio/sitespeed.io/pull/5206) [#5210](https://github.com/sitespeedio/sitespeed.io/pull/5210) [#5214](https://github.com/sitespeedio/sitespeed.io/pull/5214):
   * `--browsertime.consent` finds the consent button when the dialog is built of web components, for example on Skatteverket, and clicks the Cookiebot button when the site also uses the IAB consent framework. Before, the test measured the page under the dialog.
   * Firefox on Linux: the settings in the result show the path to Firefox, not `[object Object]`.
-* Coach core 9.7.1 to 9.7.3 [#5205](https://github.com/sitespeedio/sitespeed.io/pull/5205) [#5208](https://github.com/sitespeedio/sitespeed.io/pull/5208):
+* Coach core 9.7.1 to 9.7.3 [#5205](https://github.com/sitespeedio/sitespeed.io/pull/5205) [#5208](https://github.com/sitespeedio/sitespeed.io/pull/5208) [#5215](https://github.com/sitespeedio/sitespeed.io/pull/5215):
   * The content type and keep-alive advice count only first party responses, because you cannot change a third party.
   * The long cache advice tells you about cache times shorter than 30 days, not shorter than one year.
   * The mixed content advice does not count the HSTS upgrades that Chrome does itself.
