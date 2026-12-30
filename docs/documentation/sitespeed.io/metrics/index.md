@@ -19,7 +19,7 @@ We collect a lot of metrics in sitespeed.io and not all of them are super easy t
 {:toc}
 
 ## Visual Metrics
-Visual Metrics are metrics calculated from screenshots/video of the browser's screen. We use the library [Visual Metrics](https://github.com/WPO-Foundation/visualmetrics) to do that.
+Visual Metrics are metrics calculated from screenshots/video of the browser's screen. We use the library [Visual Metrics](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics) to do that.
 
 ### Speed Index
 The Speed Index is the average time at which visible parts of the page are displayed. It is expressed in milliseconds and depends on the size of the viewport. It was created by Pat Meenan and you can check out the [full documentation](https://sites.google.com/a/webpagetest.org/docs/using-webpagetest/metrics/speed-index).

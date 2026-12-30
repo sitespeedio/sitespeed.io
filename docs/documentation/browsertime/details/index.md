@@ -36,7 +36,7 @@ This loads `https://www.sitespeed.io/` once in Chrome and writes the JSON file w
 
 ## Speed Index and video
 
-The easiest way to get a video and Speed Index is to use [our Docker container](https://hub.docker.com/r/sitespeedio/browsertime/) — it ships with the dependencies needed to run [VisualMetrics](https://github.com/WPO-Foundation/visualmetrics).
+The easiest way to get a video and Speed Index is to use [our Docker container](https://hub.docker.com/r/sitespeedio/browsertime/) — it ships with the dependencies needed to run [VisualMetrics](https://github.com/sitespeedio/browsertime/tree/main/visualmetrics).
 
 The default video has a timer overlay and markers showing when the metrics fire. You can turn that off with `--videoRaw`.
 
