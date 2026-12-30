@@ -181,10 +181,15 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
       //- show the page when it moved. The filmstrip frames have the size of
       //- the viewport, so the boxes are placed in percent of the frame.
       - const viewport = browsertime.browser && browsertime.browser.windowSize ? browsertime.browser.windowSize.split('x').map(Number) : undefined
-      - const frames = Array.isArray(filmstrip) ? filmstrip : []
+      //- The filmstrip has the time of its 100 ms step, not of the frame, so
+      //- it can name a frame from before the burst as after it
+      - const frames = Array.isArray(filmstripFrames) ? filmstripFrames : []
       - const frameRun = medianRun ? medianRun.runIndex : (Number(runIndex) + 1)
-      - const frameBefore = top && top.start !== undefined ? frames.filter(frame => frame.time * 1000 < top.start).at(-1) : undefined
-      - const frameAfter = top && top.end !== undefined ? frames.find(frame => frame.time * 1000 > top.end + 50) : undefined
+      - const frameBefore = top && top.start !== undefined ? frames.filter(frame => frame.time < top.start).at(-1) : undefined
+      //- The video stops at the last visual change, so a late burst can have
+      //- no frame after it. Then the last frame shows the page at the end.
+      - const lastFrame = frames.at(-1) === frameBefore ? undefined : frames.at(-1)
+      - const frameAfter = top && top.end !== undefined ? frames.find(frame => frame.time > top.end + 50) || lastFrame : undefined
       //- The likely cause is number 1, so the list reads from cause to effect
       - const boxable = topElements.filter(element => element.previous && element.current && element.score >= 0.01)
       - const boxed = (topCause ? [topCause.element, ...boxable.filter(element => element !== topCause.element)] : boxable).slice(0, 5)
@@ -216,9 +221,11 @@ if browsertime.pageinfo && browsertime.pageinfo.cumulativeLayoutShift !== undefi
               //- The frame before can be from long before the burst, when
               //- nothing changed in between, so name the burst time
               if isBefore
-                figcaption Before the burst at #{h.time.ms(Math.round(top.start))}, the frame at #{h.time.ms(Math.round(frame.time * 1000))}
+                figcaption Before the burst at #{h.time.ms(Math.round(top.start))}, the frame at #{h.time.ms(frame.time)}
+              else if frame.time > top.end
+                figcaption After the burst, at #{h.time.ms(frame.time)}
               else
-                figcaption After the burst, at #{h.time.ms(Math.round(frame.time * 1000))}
+                figcaption The last frame of the video, at #{h.time.ms(frame.time)}
         ol.cls-frame-legend
           each element, elementIndex in boxed
             - const isCause = topCause && topCause.element === element
