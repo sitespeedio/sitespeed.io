@@ -31,10 +31,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.9rem;
 }
 
-.waterfall-controls label {
+.waterfall-controls label,
+.waterfall-regex {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -43,6 +43,7 @@
   border-radius: $radius--pill;
   background: $color--surface;
   color: $color--text-secondary;
+  font-size: 0.9rem;
   cursor: pointer;
   user-select: none;
   transition: background-color $motion--fast, border-color $motion--fast,
@@ -61,7 +62,8 @@
   }
 }
 
-.waterfall-controls input {
+.waterfall-controls input,
+.waterfall-regex input {
   margin: 0;
   accent-color: $color--black;
 }
@@ -70,12 +72,22 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex: 0 1 360px;
-  min-width: 200px;
+  flex: 0 1 340px;
+  min-width: min(280px, 100%);
 
   .pages-filter {
     flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .pages-filter-count {
+    flex: 0 0 11ch;
+    text-align: end;
+
+    &[hidden] {
+      display: block;
+      visibility: hidden;
+    }
   }
 }
 

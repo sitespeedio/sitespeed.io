@@ -36,8 +36,11 @@ if (options.html.showAllWaterfallSummary === true)
         span Connection view
 
     .waterfall-filter
-      input.pages-filter(type='search', id='wt-req-filter', placeholder='Filter requests by URL…', aria-label='Filter requests by URL')
+      input.pages-filter(type='search', id='wt-req-filter', placeholder='Filter by URL…', aria-label='Filter requests by URL')
       span.pages-filter-count#wt-req-filter-count(hidden)
+      label.waterfall-regex(title='Interpret the filter as a regular expression')
+        input(type='checkbox', id='wt-req-regex')
+        span Regex
 
     //- Shown by the onZoom callback in _waterfallRender.pug once a
     //- drag/pinch gesture has narrowed the visible time window.
