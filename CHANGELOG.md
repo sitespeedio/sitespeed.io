@@ -1,6 +1,29 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.11.0 - 2026-12-30
+
+### Added
+* The settings page tells, for each page, in how many runs the cookie consent was given and how, or that it was not found. Before, a test that measured the page under the consent dialog looked like any other test [#5204](https://github.com/sitespeedio/sitespeed.io/pull/5204).
+* Browsertime 29.14.0 to 29.16.0 [#5206](https://github.com/sitespeedio/sitespeed.io/pull/5206) [#5210](https://github.com/sitespeedio/sitespeed.io/pull/5210) [#5214](https://github.com/sitespeedio/sitespeed.io/pull/5214): `--browsertime.consent` finds the consent button on more sites:
+  * *Accept and continue* in all the supported languages, more Polish texts, and Swedish texts that say *kakor*.
+  * Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Lithuanian, Latvian, Catalan and Turkish, and more texts in Czech and Estonian.
+  * The consent dialogs of the BBC and of the GOV.UK Design System, that many UK public sites use.
+* The waterfall filter can use a regular expression: turn on *Regex* next to the filter. Thank you [@pratyush61](https://github.com/pratyush61) for the PR and [@Florian-Cullmann](https://github.com/Florian-Cullmann) for the layout fix [#4941](https://github.com/sitespeedio/sitespeed.io/pull/4941).
+
+### Fixed
+* Browsertime 29.14.0 to 29.16.0 [#5206](https://github.com/sitespeedio/sitespeed.io/pull/5206) [#5210](https://github.com/sitespeedio/sitespeed.io/pull/5210) [#5214](https://github.com/sitespeedio/sitespeed.io/pull/5214):
+  * `--browsertime.consent` finds the consent button when the dialog is built of web components, for example on Skatteverket, and clicks the Cookiebot button when the site also uses the IAB consent framework. Before, the test measured the page under the dialog.
+  * Firefox on Linux: the settings in the result show the path to Firefox, not `[object Object]`.
+* Coach core 9.7.1 to 9.7.3 [#5205](https://github.com/sitespeedio/sitespeed.io/pull/5205) [#5208](https://github.com/sitespeedio/sitespeed.io/pull/5208):
+  * The content type and keep-alive advice count only first party responses, because you cannot change a third party.
+  * The long cache advice tells you about cache times shorter than 30 days, not shorter than one year.
+  * The mixed content advice does not count the HSTS upgrades that Chrome does itself.
+  * The favicon advice says each problem once, and a redirect to the favicon is not a broken favicon.
+  * The LCP image hints and image size advice count each file once, and the charset advice names the character set that the page uses.
+* The trend compares the tests of the last day with the tests of the week before, with at least 4 and 28 tests. Before, it always compared the last 4 tests with the 28 before, so a page tested every 2 hours compared 8 hours with 2.5 days. When there are more than 60 tests, a dot in the *Trend* tab is the median of a few tests, so the dots do not cover each other [#5213](https://github.com/sitespeedio/sitespeed.io/pull/5213).
+* The frames before and after the worst layout shift could show the blank start frame. They now use the real time of each video frame [#5211](https://github.com/sitespeedio/sitespeed.io/pull/5211).
+
 ## 44.10.0 - 2026-12-29
 
 ### Added
