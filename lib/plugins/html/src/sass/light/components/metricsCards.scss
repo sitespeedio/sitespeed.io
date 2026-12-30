@@ -15,6 +15,7 @@ $loaf--work: #d97706;            // amber — script work
 $loaf--render: #16a34a;          // green — rendering
 $loaf--pre-layout: #0095d2;      // brand blue — pre-layout overhead
 $loaf--style-layout: #7c3aed;    // violet — style + layout
+$loaf--layout: #db2777;          // pink — layout, when Chrome splits it from style
 
 .loaf-card {
   background: $color--surface-card;
@@ -74,6 +75,7 @@ $loaf--style-layout: #7c3aed;    // violet — style + layout
   &.loaf-render { background: $loaf--render; }
   &.loaf-pre-layout { background: $loaf--pre-layout; }
   &.loaf-style-layout { background: $loaf--style-layout; }
+  &.loaf-layout { background: $loaf--layout; }
 }
 
 .loaf-legend {
@@ -104,6 +106,7 @@ $loaf--style-layout: #7c3aed;    // violet — style + layout
   &.loaf-render { background: $loaf--render; }
   &.loaf-pre-layout { background: $loaf--pre-layout; }
   &.loaf-style-layout { background: $loaf--style-layout; }
+  &.loaf-layout { background: $loaf--layout; }
 }
 
 .loaf-legend-label {
@@ -370,10 +373,12 @@ $loaf--style-layout: #7c3aed;    // violet — style + layout
 // LCP card — hero render time + phase breakdown + element / DOM-path
 // metadata, side-by-side with the screenshot column.
 //
-$lcp--ttfb: #b91c1c;
-$lcp--resource-delay: #d97706;
-$lcp--resource-load: #0095d2;
-$lcp--render-delay: #7c3aed;
+// The same colours as the loading timeline on the summary page, where TTFB
+// is the network phase. Red and amber grade a metric in the report.
+$lcp--ttfb: #7c3aed;
+$lcp--resource-delay: #2563eb;
+$lcp--resource-load: #0e7490;
+$lcp--render-delay: #64748b;
 
 .lcp-card {
   background: $color--surface-card;
@@ -422,6 +427,17 @@ $lcp--render-delay: #7c3aed;
 .lcp-headline-sub {
   color: $color--text-muted;
   font-size: 0.95rem;
+}
+
+// Chrome's LCP or the worst layout shift came after the last change in the
+// video
+.lcp-after-video,
+.cls-after-video {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid $color--warning;
+  background: $color--warning-bg;
+  font-size: 0.9rem;
 }
 
 .lcp-phases-heading,
@@ -1144,4 +1160,102 @@ $lcp--render-delay: #7c3aed;
   margin: 8px 0 0;
   font-size: 0.85rem;
   color: $color--text-secondary;
+}
+
+.cls-shift-more {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: $color--text-muted;
+}
+
+// The video frames before and after the worst burst. The boxes are placed
+// in percent of the frame, so the frame must keep its aspect ratio.
+.cls-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cls-frame {
+  margin: 0;
+  min-width: 0;
+
+  figcaption {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: $color--text-secondary;
+  }
+}
+
+.cls-frame-image {
+  position: relative;
+  line-height: 0;
+  border: 1px solid $color--border;
+  border-radius: $radius--sm;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.cls-frame-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid $color--error;
+  pointer-events: none;
+}
+
+.cls-frame-box--before {
+  border-style: dashed;
+}
+
+// In the top right corner, where it covers less of the text. The number
+// can go outside a small box, so it is always readable, and it is above
+// the lines of all boxes.
+.cls-frame-box-label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  min-width: 1.4em;
+  padding: 0 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  background: $color--error;
+}
+
+// The list that names the numbered boxes
+.cls-frame-legend {
+  margin: -8px 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+
+  li {
+    margin: 0 0 4px;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.cls-frame-legend-number {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 6px;
+  padding: 0 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  background: $color--error;
 }

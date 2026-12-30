@@ -72,6 +72,17 @@ If you want to accept insecure certificates add ```--firefox.acceptInsecureCerts
 ### Collect CPU profile
 You can collect all the good stuff from Firefox using the new Gecko Profiler. Enable it with ```--firefox.geckoProfiler``` and view the profile at [https://profiler.firefox.com](https://profiler.firefox.com). You can configure what to profile with ```--firefox.geckoProfilerParams.features``` and ```--firefox.geckoProfilerParams.threads```.
 
+### Measure CPU power
+Firefox can record how much energy the CPU uses while the page loads. It is part of the Gecko profiler, so you need to turn on the profiler with the *power* feature:
+
+~~~bash
+docker run --rm -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} -b firefox --firefox.powerConsumption --firefox.geckoProfiler --firefox.geckoProfilerParams.features "js,stackwalk,leaf,power" https://www.sitespeed.io/
+~~~
+
+The median is shown as *Firefox CPU power* in the result. To show it as a column on the pages page, add `--html.pageSummaryMetrics cpu.powerConsumption`. You can also use it in a [budget](/documentation/sitespeed.io/performance-budget/).
+
+Firefox records power only on hardware that it supports. In a virtual machine or a container on a machine without power counters, the log tells you that there are no power counters and no power is collected. The power of one page load is small, so test with many iterations and on the same machine if you compare runs.
+
 ### Record video
 Firefox has a built-in way to record a video of the screen. That way you don't need to use FFmpeg. Enable it with:
 
@@ -135,15 +146,11 @@ Collect Chrome's net log with ```--chrome.collectNetLog```. This is useful if yo
 ### Render blocking information
 If you use Chrome/Chromium you can get render-blocking information (which requests block rendering). To get that from sitespeed.io you need the Chrome timeline (and we collect that by default). If you want to make sure it's enabled, turn it on with the flag ```--chrome.timeline``` or ```--cpu```.
 
-You can see the blocking information in the waterfall. Requests that block have different coloring.
-![Blocking information in the waterfall]({{site.baseurl}}/img/potentially-blocking.jpg){:loading="lazy"}
+You can see the blocking information in the [waterfall](/documentation/sitespeed.io/waterfall/). An orange circle with a cross marks each request that blocks rendering.
+![Render-blocking requests in the waterfall]({{site.baseurl}}/img/waterfall-render-blocking.jpg){:loading="lazy"}
 {: .img-thumbnail}
 
-You can also click on the request and see the exact blocking info from Chrome.
-![See more blocking info in the waterfall]({{site.baseurl}}/img/see-more-blocking.jpg){:loading="lazy"}
-{: .img-thumbnail}
-
-You can also see a summary on the Rendering tab (together with the video/filmstrip and the recalculate-style metrics). The tab opens with a verdict that says whether rendering was actually delayed and by what — the first byte, the render-blocking requests, or style and layout work — and the render-blocking requests card names each request (MediaWiki ResourceLoader load.php batches are named by their first module) and draws its download window on a timeline that ends at the last paint, so you can see what the paint waited for and what loaded after it. The document, the LCP resource and the latest web fonts join as quiet context rows — a font finishing after a paint is the classic reason text changed late. The timeline needs the run's HAR; without one (for example Safari) the card falls back to a plain table.
+You can also see a summary on the Rendering tab (together with the video/filmstrip and the recalculate-style metrics). The tab opens with a verdict that says whether rendering was actually delayed and by what — the first byte, the blocking requests, or style and layout work. Blocking requests are the render-blocking ones and scripts that block the parser in the body: a script at the end of the body can hold up the first paint in one run and not in the next, depending on whether Chrome painted before it arrived. When the paint waited at least 100 ms for blocking requests after the document arrived, the verdict says so. The render-blocking requests card names each request (MediaWiki ResourceLoader load.php batches are named by their first module) and draws its download window on a timeline that ends at the last paint, so you can see what the paint waited for and what loaded after it. The document, the LCP resource and the latest web fonts join as quiet context rows — a font finishing after a paint is the classic reason text changed late. The timeline needs the run's HAR; without one (for example Safari) the card falls back to a plain table.
 ![Render blocking requests on the Rendering tab]({{site.baseurl}}/img/page-xray-blocking.jpg){:loading="lazy"}
 {: .img-thumbnail}
 
@@ -217,6 +224,34 @@ You can use the [Brave browser](https://brave.com) by setting Brave as the Chrom
 ~~~bash
 sitespeed.io --chrome.binaryPath "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" https://www.sitespeed.io
 ~~~
+
+## Accept or reject the cookie consent
+Most sites in Europe show a cookie consent dialog on the first visit. Each run starts a new browser, so without consent you measure the dialog, and the page loads fewer third parties than for a returning visitor that has given consent. Add `--consent accept` or `--consent reject` to test the page that a returning visitor sees (sitespeed.io 44.5.0 and later):
+
+~~~bash
+docker run --rm -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} https://www.example.com/ --consent accept
+~~~
+
+Before each run, the browser loads the URL and gives the consent. Then it clears the cache but keeps the cookies, goes to a blank page, and tests the URL. So the test has the consent cookies and a cold cache, and the consent page load is not part of the metrics.
+
+Browsertime gives the consent in this order:
+
+1. With the API of OneTrust, Didomi, Cookiebot, Usercentrics or Cookie Information.
+2. With the accept or reject button of Complianz, CookieYes, Consentmanager, TrustArc, Quantcast, Google Funding Choices, and the platforms in step 1. It also looks in open shadow roots, and in iframes, for example Sourcepoint.
+3. With a button that has a common text, like *Accept all*, *Decline*, *Only necessary*, *Godkänn alla*, *Godta alle*, *Alle akzeptieren*, *Tout refuser* or *Accetta tutto*. It knows the texts in English, Swedish, Norwegian, Danish, Finnish, German, French, Italian, Spanish, Portuguese, Dutch, Polish, Czech and Romanian (Norwegian and the languages after it in sitespeed.io 44.10.0 and later). The whole text of the button must match. This is how it handles CookieTractor, Termly and many WordPress plugins.
+
+It tries for up to 5 seconds, because many dialogs show after the page has loaded. The log tells what it used, for example `Gave cookie consent (accept) with the Cookiebot API`, or `Found no cookie consent`. If it finds no consent, the test runs as usual, and you can [give the consent in a script]({{site.baseurl}}/documentation/sitespeed.io/scripting/cookies-and-consent/).
+
+Use `accept` to measure the page with all the third parties that consent turns on. Use `reject` to measure what a visitor that says no gets.
+
+Some things to know:
+
+* It works in Chrome, Edge and Firefox (Firefox in sitespeed.io 44.6.0 and later). They can clear the cache and keep the cookies. Safari can not.
+* It works when you test a URL. In a script, use `commands.consent.accept()` or `commands.consent.reject()`.
+* Each run loads the page one extra time, so the test takes longer.
+* A dialog that is not a consent dialog, like a language or country chooser, is not closed.
+* Some dialogs have no button that rejects in one click, only a button like *Customize or reject* that opens more settings. Then `reject` finds no consent.
+* The result tells if the consent was given (sitespeed.io 44.10.0 and later). `info.consent` in the Browsertime JSON has the mode and how the consent was given in each run, for example `{"mode": "accept", "given": ["button with the text \"godta alle\" in an iframe"]}`. An empty string means that it found no consent in that run.
 
 ## Choose when to end your test
 By default sitespeed.io will use JavaScript to decide when to end the test. The script will run inside the browser and it will stop the test two seconds after the *window.performance.timing.loadEventEnd* has happened. You can also define your own JavaScript that decides when to end the test or use the `--pageCompleteCheckNetworkIdle` switch that stops the tests after 5 seconds of silence on the network.
@@ -333,14 +368,15 @@ We use [Browsertime](https://github.com/sitespeedio/browsertime) to drive the br
 3. If you add a request header, a cookie, use Basic Auth, block domains, or clear the cache browser-side, the browser will open the [Browsertime extension](https://github.com/sitespeedio/browsertime-extension) and do what you asked.
 4. If you configured a <code>--preScript</code> it runs next.
 5. If you configured a <code>--preURL</code> the browser navigates to that URL (you should only do that if you don't use a **preScript**).
-6. If you configured the video, the video starts to record the screen.
-7. We ask the browser to navigate to the URL (using JavaScript).
-8. Check if the URL in the browser has changed to the configured URL (check every 500 ms, time out after 50 s).
-9. Loop to 2. until the URL in the browser has changed.
-10. Check if the page has finished loading using the preconfigured **pageCompleteCheck** or <code>--pageCompleteCheck</code> or <code>--pageCompleteCheckInactivity</code>.
-11. Loop to 4 until the check is done (return true).
-12. Stop the video.
-13. Collect all the default metrics using JavaScript and your own configured scripts <code>--script</code>.
-14. If you configured a <code>--postScript</code> it runs next.
-15. The browser is closed.
-16. Start over in step 2 for the next run for that URL.
+6. If you configured <code>--consent</code> the browser loads the URL, gives the cookie consent, clears the cache but keeps the cookies, and goes to a blank page.
+7. If you configured the video, the video starts to record the screen.
+8. We ask the browser to navigate to the URL (using JavaScript).
+9. Check if the URL in the browser has changed to the configured URL (check every 500 ms, time out after 50 s).
+10. Loop to 2. until the URL in the browser has changed.
+11. Check if the page has finished loading using the preconfigured **pageCompleteCheck** or <code>--pageCompleteCheck</code> or <code>--pageCompleteCheckInactivity</code>.
+12. Loop to 4 until the check is done (return true).
+13. Stop the video.
+14. Collect all the default metrics using JavaScript and your own configured scripts <code>--script</code>.
+15. If you configured a <code>--postScript</code> it runs next.
+16. The browser is closed.
+17. Start over in step 2 for the next run for that URL.

@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>browsertime-release-feed</id>
     <title>browsertime release feed</title>
-    <updated>2026-10-23T11:31:02.130Z</updated>
+    <updated>2026-12-29T18:34:20.713Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -17,20 +17,17 @@
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
     <entry>
-        <title type="html"><![CDATA[browsertime 28.5.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.5.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.5.0"/>
+        <title type="html"><![CDATA[browsertime 29.13.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.13.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.13.0"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-23T00:00:00.000Z</updated>
+        <updated>2026-12-29T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Updated the Docker image to Chrome 156 / Firefox 158 / Edge 156 and bumped <code>chromedriver</code> and <code>edgedriver</code> to 156 #2583 #2585.<br>
+- <code>--consent</code> and <code>commands.consent</code> find the consent button in more languages: Norwegian, Danish, Finnish, Italian, Spanish, Portuguese, Dutch, Polish, Czech and Romanian, and more texts in German and French, for example <em>Godta alle</em>, <em>Accetta tutto</em> and <em>Aceptar todo</em>. Before, only English, Swedish, German and French worked, so a test of a site in another language measured the page under the consent dialog. The whole text of the button must match <a href="https://github.com/sitespeedio/browsertime/pull/2725">#2725</a>.<br>
+- The result tells if the cookie consent was given. With <code>--consent</code>, <code>info.consent</code> in the JSON has the mode and how the consent was given in each run, for example <code>{&quot;mode&quot;: &quot;accept&quot;, &quot;given&quot;: [&quot;button with the text \&quot;godta alle\&quot; in an iframe&quot;]}</code>. An empty string means that no consent was found in that run. Before, you had to read the log to know if a run measured the page or the consent dialog <a href="https://github.com/sitespeedio/browsertime/pull/2723">#2723</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- Updated WebPageReplay in the Docker image to the latest version from its new repository, together with its new inject script. The replay server prepares the injected HTML once when the archive loads, not on every request. The inject script also gives every page the same <code>navigator.connection</code> and <code>navigator.onLine</code> values, so pages that adapt to the connection behave the same in every run. Replayed metrics can change after you upgrade #2578.<br>
-- The URL under test is now escaped in the navigation script. A URL with a quote, a backslash or a line break broke navigation, and a crafted URL could run its own script in the page #2582.<br>
-- Loading a <code>.js</code> script as CommonJS overwrote and then deleted an existing <code>package.json</code> in the folder of the script. Browsertime now only creates and removes its own temporary file #2579.<br>
-- The browser was not stopped after a failed iteration when Browsertime ran without connectivity settings, for example when used as a library #2580.<br>
-- The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test #2581.<br>
+- <code>--consent</code> did not work from the Browsertime command line: it always logged that it only works when you test a URL. sitespeed.io was not affected. With one URL, Browsertime now gives the consent <a href="https://github.com/sitespeedio/browsertime/pull/2724">#2724</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -38,36 +35,13 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 28.4.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.4.0"/>
+        <title type="html"><![CDATA[browsertime 29.12.2]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.2</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.2"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- On Linux, you can set a download limit with <code>--connectivity.throttle.localhost</code>, for example for WebPageReplay tests: <code>--connectivity.engine throttle --connectivity.throttle.localhost --connectivity.rtt 100 --connectivity.down 5000</code>. The limit is for all loopback traffic. A ready-made profile (like <code>--connectivity.profile 3g</code>) together with <code>--connectivity.throttle.localhost</code> now also uses the download limit of the profile #2577.<br>
-<br>
-<strong>Fixed</strong><br>
-- Updated to Throttle 6.2.0. On Linux, <code>--connectivity.throttle.localhost</code> now sets the loopback MTU to 1500, like a real network. With the old MTU (65536), WebPageReplay metrics were a full round trip apart from run to run. Localhost metrics can change (become lower and more stable) after you upgrade #2576 #2577.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.3.1]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.1</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.1"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-10-12T00:00:00.000Z</updated>
+        <updated>2026-12-29T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- WebPageReplay runs sent plain HTTP requests to the real internet instead of the replay server. The <code>--host-resolver-rules</code> value carried literal quotes, and Chrome drops any rule it cannot parse, so the port 80 mapping was silently lost. Pages with <code>http://</code> resources measured with WebPageReplay can change now that those requests are replayed. The same quotes made Chrome skip the first and last host of the built-in phone-home block list on runs without WebPageReplay #2572.<br>
-- The built-in phone-home hosts are blocked without opening a connection. They were mapped to 127.0.0.1, so Chrome still connected locally: a local server on that port received Chrome&#39;s background requests, and under WebPageReplay the recorder forwarded them to the real host. Now the name lookup fails inside Chrome (<code>^NOTFOUND</code>) #2573.<br>
-- Chrome no longer keeps a push messaging connection to <code>mtalk.google.com</code> open during tests. It opened on every browser start, even with <code>--disable-background-networking</code>, and with WebPageReplay it went to the real internet on port 5228 while the page was measured #2574.<br>
-- Chrome&#39;s network time check (<code>http://clients2.google.com/time/1/current</code>) is disabled. It ran on every browser start, outside the page under test #2575.<br>
-- Updated the Docker image to Chrome 153 / Firefox 155 / Edge 153 #2569.<br>
-- Bumped <code>chromedriver</code> and <code>edgedriver</code> to 153 and <code>geckodriver</code> to 0.37.1 #2567 #2568. Chrome 153 removed the old iPhone 4 to iPhone X entries from its device list, so <code>--chrome.mobileEmulation.deviceName &#39;iPhone 6&#39;</code> now fails with &quot;must be a valid device&quot;. The help text now suggests <code>iPhone 12 Pro</code>.<br>
-- Dropped the <code>serve</code> dev dependency. The test suite already had a static file server, and <code>serve</code> added about 90 packages to every contributor and CI install #2564.<br>
+- Chrome: the render-blocking status in the HAR (<code>_renderBlocking</code>) and in <code>renderBlocking.requests</code> now comes only from requests of the page, not from requests in an iframe. A request in an iframe blocks only the iframe, so a video player or an ad in an iframe was reported as blocking the first render of the page. The fix is both in Browsertime, for the data from the trace when you use <code>--chrome.timeline</code>, and in chrome-har 2.0.2, for the HAR from all tests <a href="https://github.com/sitespeedio/browsertime/pull/2721">#2721</a> <a href="https://github.com/sitespeedio/browsertime/pull/2722">#2722</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -75,34 +49,17 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 28.3.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.3.0"/>
+        <title type="html"><![CDATA[browsertime 29.12.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.1"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-07-31T00:00:00.000Z</updated>
+        <updated>2026-12-24T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New <code>cpuPerformance</code> field in <code>browserScripts.browser</code> (Chrome 152+): the browser&#39;s own coarse device rating (1 to 4) from <code>navigator.cpuPerformance</code>. Helps explain why the same page measures differently on different machines #2540.<br>
-- SPA route changes that make no requests are now measured: the page-complete check finishes on quiet time instead of waiting out the whole timeout, and the HAR page is no longer lost. Closes #2001 #2550.<br>
+- Updated selenium-webdriver to 4.55.0, and <code>ws</code>, <code>cross-spawn</code> and <code>brace-expansion</code> to versions with security fixes <a href="https://github.com/sitespeedio/browsertime/pull/2718">#2718</a> <a href="https://github.com/sitespeedio/browsertime/pull/2720">#2720</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- INP is now the slowest (p98) interaction, like web-vitals reports it. With more than one interaction the fastest was picked, so a journey with 500 ms and 150 ms clicks reported 150 #2556.<br>
-- Chrome&#39;s built-in list of disabled features was accidentally replaced by a later duplicated switch, so default runs kept Translate and other phone-home features enabled. User-supplied feature flags are now merged with the built-in list #2557.<br>
-- Firefox <code>--block</code> and <code>--appendToUserAgent</code> were silently ignored unless <code>--requestheader</code> was also set #2542.<br>
-- Soft-navigation LCP works again on Chromium 151+, where the API changed; older versions keep working #2538.<br>
-- Edge runs using <code>--proxy.*</code> crashed on a broken import #2543.<br>
-- A timeout in the page complete check escalated to a failed URL instead of logging and continuing to measure as documented #2544.<br>
-- One video failing visual-metrics analysis gave all later pages in the iteration metrics from the wrong video and failed the whole iteration #2545.<br>
-- Request header values containing a colon (like Referer URLs) were truncated at the first colon #2546.<br>
-- Installs without the optional jimp dependency saved every screenshot twice #2547.<br>
-- Recorded videos are now actually removed from Android devices; a doubled file path made cleanup silently fail on every run #2548.<br>
-- The documented <code>commands.wait</code> byId, byXpath and bySelector commands are visible to TypeScript users again. Closes #2495 #2549.<br>
-- Navigations with no network activity (cached pages, SPA routes) waited out the full timeout in the network idle check instead of finishing on idle time. Leftover CDP listeners are also cleaned up #2552.<br>
-- Firefox log and gecko profile post-processing was not awaited, so results could be handed over mid-write and a failure crashed the process #2553.<br>
-- When no viewport could be detected, the video was cropped to a sliver and produced garbage visual metrics; it is now analysed uncropped instead #2554.<br>
-- Scripts measuring more than one page per iteration got <code>_renderBlocking</code> and <code>_isLCP</code> annotations on the wrong HAR page #2551.<br>
-- <code>--android</code> swallowed the argument after it, so <code>browsertime --android url</code> dropped the URL and <code>--android false</code> still enabled Android #2560.<br>
-- With <code>--chrome.timeline</code>, one page load failing mid-trace made every remaining iteration fail #2558.<br>
-- The scripting stopWatch only worked as a single-use timer: <code>watch.start()</code> always threw, and so did stopping the same watch twice. Both work now #2559.<br>
+- With <code>--firefox.perfStats</code>, a test failed when Firefox could not start PerfStats. Now the log has a warning and the test runs without the PerfStats data <a href="https://github.com/sitespeedio/browsertime/pull/2712">#2712</a>.<br>
+- The time until the content of the INP interaction painted (<code>contentfulPaint</code> in <code>pageinfo.interactionToNextPaintInfo</code>) was counted from the start of the longest event of the interaction, not from the start of the interaction. For a click they are the same in Chrome, but an interaction where another event was the longest got a time that was too short <a href="https://github.com/sitespeedio/browsertime/pull/2711">#2711</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -110,20 +67,16 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 28.2.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.2.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.2.0"/>
+        <title type="html"><![CDATA[browsertime 29.12.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.12.0"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-07-20T00:00:00.000Z</updated>
+        <updated>2026-12-19T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New <code>videoParams.noiseTolerance</code>: a percentage of a frame&#39;s pixels that is allowed to differ before duplicate-frame elimination still treats the frame as unchanged. Browsers re-rasterize a visually-done page long after it settles, leaving invisible sub-pixel noise on glyph edges that the default handful-of-pixels tolerance counts as real change, inflating Last Visual Change, VisualComplete95/99 and Speed Index. Off by default #2528.<br>
-- New <code>videoParams.filmstripDiff</code> frame diffs: writes <code>diff_&lt;ms&gt;.png</code> next to each filmstrip frame (the frame dimmed with every changed pixel painted red, using the same per-pixel threshold report UIs use at runtime) plus a Frame Diffs metric. Report UIs cannot read frame pixels from <code>file://</code> results, so an exact &quot;what changed in this frame&quot; view was impossible exactly where people debug local results. Off by default #2531.<br>
-- Visual instability heatmap: the same <code>videoParams.filmstripDiff</code> run now also writes one <code>instability.png</code> showing how many times each pixel changed across the video (amber for changed once, deep red for ten or more), plus a Frame Instability summary in the JSON. Answers &quot;which parts of the page keep changing&quot;, so invisible re-rasterization noise can be told apart from a genuinely restless element #2533.<br>
-- <code>cpu.styleInvalidations</code> (Chrome only) now splits every reason, trigger and source at first paint: new <code>afterFirstPaint</code> counts and <code>styleRecalcsAfterFirstPaint</code> / <code>layoutInvalidationsAfterFirstPaint</code> totals separate building the page from churn on a page the user is already looking at. The fields only exist when the trace carried the FCP event, so absent means unknown rather than zero #2530.<br>
+- <code>--consent accept</code> and <code>--consent reject</code> now work in Firefox too. After the consent, Browsertime must clear the cache but keep the cookies, and before only Chrome and Edge could do that. Firefox now clears its network, image, style and script caches, so the test has the consent and a cold cache. <code>commands.cache.clearKeepCookies()</code> also works in Firefox, so a script can do the same <a href="https://github.com/sitespeedio/browsertime/pull/2710">#2710</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- Visual metrics no longer require OpenCV and pyssim unless the metrics that need them are requested: OpenCV is only used by <code>--contentful</code> and pyssim only by <code>--perceptual</code>, so a default install now runs on just ffmpeg, Numpy and Pillow. The Docker image keeps installing everything so both metrics keep working there #2535.<br>
-- <code>VisualComplete99</code> is now reset when the page repaints backward. Two copy-paste typos reset <code>VisualComplete95</code> twice and never reset <code>VisualComplete99</code>, so on a page that reaches 100%, repaints backward and then recovers, <code>VisualComplete99</code> could report a time earlier than <code>VisualComplete95</code> (99% complete before 95%, which cannot happen) #2537.<br>
+- The example for <code>commands.consent</code> went to a <code>data:</code> URL before the measurement. Firefox does not let a page navigate to a <code>data:</code> URL, so the video started with the page from before. The example now uses <code>about:blank</code>, which works in all browsers <a href="https://github.com/sitespeedio/browsertime/pull/2710">#2710</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -131,55 +84,16 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 28.1.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.1.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.1.0"/>
+        <title type="html"><![CDATA[browsertime 29.11.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.11.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.11.0"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-07-17T00:00:00.000Z</updated>
+        <updated>2026-12-19T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Long Animation Frames (<code>pageinfo.loaf</code>) now ship every per-script field the LoAF API exposes (<code>startTime</code>, <code>duration</code>, <code>executionStart</code>, <code>pauseDuration</code>) plus <code>startTime</code> and <code>firstUIEventTimestamp</code> per frame — enough to attribute blocking time to individual scripts, place each frame on the page timeline and spot frames where an input was waiting #2522 #2523 #2526.<br>
-- New <code>pageinfo.loafSummary</code> key (<code>totalFrames</code>, <code>totalBlockingDuration</code>, <code>totalDuration</code>): <code>pageinfo.loaf</code> only ships the 10 frames with the most blocking, so totals computed from it understate busy pages #2524.<br>
-- LoAF script URLs get the same ResourceLoader <code>label</code>s as <code>cpu.urls</code> (<code>load.php[startup]</code> and friends) #2525.<br>
-- Multi-module <code>load.php</code> batches are labeled with their first module name — pages lazy-load several general batches, so the bare <code>load.php[scripts]</code> label collided as soon as there was more than one #2527.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 28.0.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.0.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#28.0.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-07-17T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New <code>mainDocument</code> field per iteration (any browser with a HAR): final URL, status, redirect count and response headers of the main document, with sensitive headers always removed. Tag runs by cache state (<code>x-cache</code>, <code>age</code>) or experiment enrollment (<code>server-timing</code>) without HAR post-processing #2500.<br>
-- New <code>cpu.blocking</code> and <code>cpu.domains</code> keys (Chrome/Edge, <code>--cpu</code>): long-task blocking time per script (whole trace and before LCP) plus first vs third party CPU totals. Answers &quot;which script should I fix first&quot; #2503.<br>
-- <code>cpu.blocking</code> also splits blocking time by kind of work (<code>kinds</code>: script, style/layout, HTML parsing, …), and blocking HTML-parse tasks are attributed to the document URL instead of the anonymous <code>unknown</code> bucket. A page blocked by parsing its own large HTML needs a completely different fix than one blocked by JavaScript #2512.<br>
-- New <code>cpu.functionCosts</code> key (Chrome/Edge): the slowest JS functions by main-thread self time, with total time, source position and the owning ResourceLoader module for bundled code, parsed from the V8 sampling profiler that <code>--enableProfileRun</code> already enables. Says which function is slow instead of stopping at &quot;this script used 300 ms&quot; #2511. Rows also carry <code>callees</code>, showing where an orchestrator&#39;s total went (for example which modules MediaWiki&#39;s <code>runScript</code> executed) #2515.<br>
-- New <code>cpu.selectorStats</code> key (Chrome only, on <code>--enableProfileRun</code>): per-selector CSS matching cost, showing the slowest selectors by elapsed time plus the wasteful ones with thousands of match attempts and zero matches. The only signal that says which selectors the style-recalc time goes to #2517.<br>
-- New <code>cpu.styleInvalidations</code> key (Chrome only, with <code>--chrome.timeline</code>): style/layout invalidations aggregated by reason, by trigger (which class/attribute keeps changing) and by source, resolved to the owning ResourceLoader module when coverage runs. The invalidation-tracking events were in every trace for years but never parsed #2516 #2521.<br>
-- New <code>cpu.timers</code> key (Chrome only, with <code>--chrome.timeline</code>): setTimeout/setInterval pressure per script (installs, fires, fire time, timeout-0 and recurring counts) plus the individual timers grouped by install site, resolved to the owning ResourceLoader module when coverage runs. On Wikipedia the timeout-0 offender turns out to be jquery&#39;s deferred machinery #2518 #2519 #2520.<br>
-- <code>cpu.nonCompositedAnimations</code> entries now include <code>failureReasons</code>, the <code>compositeFailed</code> bitmask decoded via Blink&#39;s FailureReason enum, so consumers can tell a harmless &quot;animation has no visible change&quot; from a real &quot;unsupported CSS property&quot; #2514.<br>
-- New <code>cpu.frames</code> key (Chrome/Edge, <code>--cpu</code>): presented/partial/dropped frames, effective FPS and the longest gap between presented frames, from Chrome&#39;s PipelineReporter events. Counts only drops Chrome flags as smoothness-affecting #2506.<br>
-- Per-module coverage for MediaWiki ResourceLoader bundles: <code>load.php</code> coverage entries get a <code>modules</code> array with used/unused bytes per module, derived from the <code>mw.loader.impl</code> boundaries in the bundle source. Automatic, Chrome only #2502.<br>
-- New <code>cpu.moduleCosts</code> key: per-module main-thread CPU time inside ResourceLoader bundles, when both trace and coverage are collected. Per-module <code>selfTime</code> plus an <code>otherTime</code> bucket for whole-bundle work #2505.<br>
-- Stable <code>label</code> fields (<code>load.php[startup]</code>, <code>load.php[scripts]</code>, …) on ResourceLoader URLs in <code>cpu.urls</code>, <code>cpu.blocking</code>, <code>scriptCosts</code>, <code>forcedReflows</code> and coverage entries #2504, and on <code>cpu.moduleCosts</code> #2507. The raw URLs embed a <code>version=</code> parameter that changes every deploy and breaks per-bundle time series. Additive: <code>url</code> is untouched.<br>
-- Inline CSS coverage entries are labeled with the owning MediaWiki template (<code>TemplateStyles:rNNNNNNN</code>, from the style element&#39;s <code>data-mw-deduplicate</code> attribute). Inline sheets all share the document URL (or an empty one), so Wikipedia&#39;s CSS coverage collapsed into anonymous buckets and nobody could see which template ships the dead CSS #2509.<br>
-- The <code>renderBlocking.recalculateStyle</code> summary (Chrome only) now includes the event <code>count</code> and the largest single event (<code>maxElements</code>, <code>maxDurationInMillis</code>), before FCP and LCP. Tells one massive style invalidation apart from thousands of small forced recalcs #2496.<br>
-- Bumped <code>chromedriver</code> and <code>edgedriver</code> to 149 #2487.<br>
-- Updated the Docker image to Chrome 149 / Firefox 151 / Edge 149 #2486 #2488.<br>
-- Updated <code>@sitespeed.io/throttle</code> to 6.0.1 #2499.<br>
-- Releases are now built and published from GitHub Actions with npm provenance and an SBOM, so the published package can be verified against the source it was built from #2491.<br>
+- Accept or reject the cookie consent before the test with <code>--consent accept</code> or <code>--consent reject</code>. Most sites in Europe show a consent dialog on the first visit, so a test measured the dialog and not the page, and a page without consent loads fewer third parties than for most returning visitors. Browsertime now loads the URL, gives the consent, clears the cache but keeps the cookies, and then tests the URL. It uses the API of OneTrust, Didomi, Cookiebot, Usercentrics and Cookie Information, the buttons of Complianz, CookieYes, Consentmanager, TrustArc, Quantcast and Google Funding Choices, the dialogs in an iframe (Sourcepoint), and else a button with a common text in English, Swedish, German or French (this is how CookieTractor, Termly and many WordPress plugins work). The log tells which one it used. It works for Chrome and Edge. In a script, use <code>commands.consent.accept()</code> or <code>commands.consent.reject()</code> <a href="https://github.com/sitespeedio/browsertime/pull/2709">#2709</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- <code>--enableProfileRun</code> no longer affects the measured runs: combined with <code>--cpu</code> it misnamed every measured trace as <code>trace-N-extra-run.json</code>, let the profile trace overwrite iteration 1&#39;s trace and suppressed the result log line #2508.<br>
-- Navigation-script failures now include the URL and iteration number in the error message #2489.<br>
-<br>
-<strong>Changed</strong><br>
-- Coverage from <code>--enableProfileRun</code> is now a single object marked <code>source: &#39;profileRun&#39;</code> instead of a one-element array keyed by iteration; indexing it by run number read <code>undefined</code> and reported no coverage. <code>--chrome.coverage</code> keeps the per-iteration array shape #2501.<br>
-- Document body-loading events (<code>DocumentLoader::*</code>, <code>NavigationBodyLoader::*</code>, <code>URLLoader::*</code>) now count as parse time and V8 interrupt/housekeeping as script evaluation in <code>cpu.categories</code>, instead of falling into <code>other</code>. What remains in <code>other</code> is almost entirely Chrome&#39;s task-scheduling overhead (RunTask self time), so consumers can present the bucket honestly instead of as unexplained mystery time #2513.<br>
+- The style recalculation time before the first paint could be NaN, and the report said &quot;NaN s of restyling before the page painted&quot;. Chrome can also log the style recalculation as an event without a duration, and it was added to the total. Now it is skipped <a href="https://github.com/sitespeedio/browsertime/pull/2708">#2708</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -187,13 +101,15 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 27.4.1]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#27.4.1</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#27.4.1"/>
+        <title type="html"><![CDATA[browsertime 29.10.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.1"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-05-25T00:00:00.000Z</updated>
+        <updated>2026-12-19T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- <code>--chrome.coverage</code> no longer reports &quot;0 B unused&quot; for functions that executed at least once. The JS used-bytes calculation took the union of every V8 range with count &gt; 0, but V8 returns nested ranges — an outer range over the whole function body and inner ranges over sub-blocks. If a function ran at all, its outer range already covered the whole body and the inner count == 0 ranges (the actual dead branches) got absorbed into the union and contributed nothing. On modern bundles where module-evaluation top-level code runs for almost every function, the per-script unused-% collapsed to roughly zero across the board, leaving sitespeed.io rendering a &quot;0 B unused&quot; column on pages that obviously ship plenty of dead code. The calculation now walks the ranges as nested intervals, painting the innermost range&#39;s count at every byte (the same definition Chrome DevTools&#39; Coverage panel uses), so dead branches inside executed functions show up correctly. CSS rule-usage tracking returns flat, non-overlapping ranges and is unchanged #2484.<br>
+- A page that could not load now tells why. The error only said &quot;Failed to load&quot; and the URL, and the reason from the browser was lost, so you had to run again with the log to see it. Now the error has it, for example <code>Could not load https://example.com/: ERR_NAME_NOT_RESOLVED</code> or <code>ERR_CONNECTION_REFUSED</code>. The error also no longer points to a line in the code of the tool that started Browsertime, such as <code>analyzer.js line 358</code> in sitespeed.io, as if it was a line in your script <a href="https://github.com/sitespeedio/browsertime/pull/2706">#2706</a>.<br>
+- The LCP phase breakdown could show a negative element render delay, for example -82 ms. A video can paint its first frame before it is downloaded, and the delay was the time from the end of the download to the paint. Now the download is counted up to the paint, so the render delay is 0 and the phases add up to the LCP <a href="https://github.com/sitespeedio/browsertime/pull/2706">#2706</a>.<br>
+- The effective FPS in the frame stability data could be far above the refresh rate of the screen, for example 180 FPS on a page that was mostly static. Chrome can show more than one frame at the same screen refresh, and each one was counted. Now the screen updates are counted <a href="https://github.com/sitespeedio/browsertime/pull/2707">#2707</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -201,17 +117,16 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 27.4.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#27.4.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#27.4.0"/>
+        <title type="html"><![CDATA[browsertime 29.10.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-05-24T00:00:00.000Z</updated>
+        <updated>2026-12-18T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
-- JS/CSS coverage collection for Chrome. <code>--chrome.coverage</code> turns it on for every iteration for users who want the data and accept that detailed V8 coverage deoptimizes scripts and will skew their timing metrics. <code>--enableProfileRun</code> also turns coverage on for Chrome alongside the existing trace, so users who want coverage without affecting their timings can lean on the same extra-iteration pattern they already use for tracing — the result is merged back into the main <code>browsertime.json</code> so consumers like sitespeed.io see the data in the same place they read every other metric. Each entry has a per-file breakdown (<code>url</code>, <code>totalBytes</code>, <code>usedBytes</code>, <code>unusedBytes</code>, <code>unusedPercent</code>) #2480.<br>
-<br>
-<strong>Fixed</strong><br>
-- HAR post-processing no longer throws when a page has no matching entries. Occasionally a HAR contains a page whose <code>pageref</code> has no entries — typically a navigation that didn&#39;t produce any requests, or an extension-injected page. <code>getDocumentRequests</code> and <code>getFinalURL</code> dereferenced <code>shift()</code> / <code>pop()</code> without a guard, and <code>getMainDocumentTimings</code> wrapped its entire per-page loop in a single try/catch so one bad page wiped out the main-document timings for every other page in the same HAR. Downstream this surfaced as a noisy triplet of warnings followed by an empty coach-data payload in sitespeed.io. The three crash points are now guarded and unresolvable pages are skipped #2483.<br>
-- Bumped <code>geckodriver</code> to a version with native ARM-64 support #2482.<br>
+- Long animation frames now have the style and the layout time apart, in Chrome 157 and later. The frame had only <code>styleAndLayoutStart</code>, so the time between that and the end of the frame was style, layout and paint together, and you could not tell which one made a frame slow. Each frame in <code>pageinfo.loaf</code> now has <code>styleDuration</code> and <code>layoutDuration</code>, and each script has <code>forcedStyleDuration</code> and <code>forcedLayoutDuration</code>, the time a script made the browser calculate style or layout before it was ready (layout thrashing) <a href="https://github.com/sitespeedio/browsertime/pull/2702">#2702</a>.<br>
+- The INP details (<code>pageinfo.interactionToNextPaintInfo</code>) now have <code>contentfulPaint</code> in Chrome 151 and later: when the largest content that the INP interaction painted was on the screen (ms after the interaction), its size, its URL if it is an image and its element. INP ends at the next paint, but the content that the interaction shows, like a new list or an opened menu, can paint later. Browsers without Interaction Contentful Paint give no value <a href="https://github.com/sitespeedio/browsertime/pull/2703">#2703</a>.<br>
+- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and <code>timings.containerTimings</code> gets the first and the last paint in it, the painted area and the last painted element. The API is not on by default in the browsers yet, so Browsertime turns it on in Chrome and Edge (<code>--enable-blink-features=ContainerTiming</code>) and in Firefox (<code>dom.enable_container_timing</code>). If you give your own <code>--chrome.args=enable-blink-features=...</code>, Browsertime adds <code>ContainerTiming</code> to it, because Chrome only uses the last copy of a switch. Pages without the attribute get no container timings <a href="https://github.com/sitespeedio/browsertime/pull/2704">#2704</a>.<br>
+- The Google Web Vitals (<code>googleWebVitals</code>) now have INP for Firefox and Safari 26.2 and later, and TTFB for Firefox. Browsertime already collected the values, but only Chrome copied them there, so the tools that read the Web Vitals, like budgets, Graphite and compare, had no INP for Firefox and Safari <a href="https://github.com/sitespeedio/browsertime/pull/2705">#2705</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
@@ -219,19 +134,47 @@
         </author>
     </entry>
     <entry>
-        <title type="html"><![CDATA[browsertime 27.3.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#27.3.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#27.3.0"/>
+        <title type="html"><![CDATA[browsertime 29.9.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.9.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.9.0"/>
         <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-05-20T00:00:00.000Z</updated>
+        <updated>2026-12-17T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[<strong>Added</strong><br>
-- <code>browsertime --help</code> is now navigable by topic. The default view shows a short curated list of common options plus the available topic names. <code>browsertime --help &lt;topic&gt;</code> shows just that topic, and <code>browsertime --help-all</code> reproduces the historical full dump for scripts and power users. The old single-screen dump of every option from all 13 topic groups was overwhelming for new users and slow to skim; the topic-filtered view follows the curl/ffmpeg pattern #2467.<br>
+- Long tasks and CPU time for Firefox, read from the Gecko profile (<code>--firefox.geckoProfiler</code>). Firefox has no Long Task API for pages, so a Firefox test had no long tasks, no Total Blocking Time and almost no CPU data, also when the profiler had recorded everything. Browsertime now reads the main thread of the tested page from the profile: the time per kind of work in <code>cpu.categories</code> (in Firefox&#39;s own categories), the CPU time per script in <code>cpu.urls</code>, and the long tasks. The long tasks go where the Chrome long tasks go (<code>pageinfo.longTask</code> and the long task metrics), so the HAR gets them the same way. Total Blocking Time is not added to the Google Web Vitals, because the profiler makes the tasks longer than in a run without it <a href="https://github.com/sitespeedio/browsertime/pull/2698">#2698</a>.<br>
+- New connectivity profile <code>wifi</code> (<code>-c wifi</code>): 240 Mbps down, 120 Mbps up and 1 ms RTT, the same as WebPageTest&#39;s WiFi profile (WebPageTest says 2 ms: our profiles use half of WebPageTest&#39;s RTT, like <code>cable</code> with 14 ms where WebPageTest says 28 ms). There was no profile between <code>cable</code> (5 Mbps) and <code>native</code>, and on a server in a data centre <code>native</code> is much faster than the connection of any user <a href="https://github.com/sitespeedio/browsertime/pull/2699">#2699</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.8.1]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.1</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.1"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-15T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
+- The page scripts that read the LCP element, the visual elements, the layout shift elements and the INP element downloaded images after the test. To save the HTML tag of an element, they made a copy of it, and a copy of an <code>img</code> inside a <code>picture</code> has no <code>source</code> elements, so Chrome downloaded the fallback in its <code>src</code>: a PNG where the page loaded AVIF. Since 29.8.0 the visual elements are read before the video stops, so with <code>--visualElements</code> those downloads ended up in the HAR. On <a href="http://www.sitespeed.io">www.sitespeed.io</a> the HAR got two extra PNG requests late in the waterfall, which added to the page weight and the number of requests. The copy is now made in a document without a window, which never loads anything and gives the same tag <a href="https://github.com/sitespeedio/browsertime/pull/2697">#2697</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.8.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-13T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- New metric <code>visualMetrics.LastLargeVisualChange</code>: the last frame where at least 1% of the screen changed. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording, so that metric jumps between runs and does not tell when the page looked done. On a page without such changes the two metrics are the same. It uses the filmstrip frames and does not need <code>--videoParams.filmstripDiff</code> <a href="https://github.com/sitespeedio/browsertime/pull/2695">#2695</a>.<br>
+- The text cursor is hidden while the video records, in Chrome, Edge and Firefox. A focused text field, for example a search box with autofocus, shows a blinking cursor, and each blink was a visual change: Last Visual Change was the end of the recording, 3 to 5 seconds on online.sitespeed.io where the page is done after half a second. The cursor is drawn by the browser and is not part of the page, and the style sheet that hides it adds no element to the page. Last Visual Change goes down for pages with a focused field after you update. Use <code>--videoParams.hideTextCursor false</code> to keep the cursor <a href="https://github.com/sitespeedio/browsertime/pull/2694">#2694</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- TypeScript types and IntelliSense for navigation scripts are tightened across the script-facing surface. A new <code>BrowsertimeScript</code> type alias lets scripts annotate their default export and get both <code>context</code> and <code>commands</code> typed in one line. The high-level command helpers (<code>navigate</code>, <code>find</code>, <code>getText</code>, <code>fill</code>, <code>hover</code>, <code>press</code>, <code>getTitle</code>, <code>waitForUrl</code>, …) now surface their JSDoc parameter and return types in IntelliSense instead of being typed as <code>Function</code>, and <code>commands.find</code> resolves to a real <code>WebElement</code> so chained calls get completion from selenium-webdriver #2476. <code>context.options</code>, <code>context.result</code>, and <code>context.taskData</code> are typed as <code>Record&lt;string, any&gt;</code> so editors offer completion on <code>context.options.</code> etc. #2478. <code>commands.mouse</code> is now a proper shape (selector typed as <code>string</code>, <code>singleClick</code>&#39;s options surface <code>waitForNavigation</code>) instead of an anonymous object literal, and <code>measure.stop</code> / <code>measure.clickAndMeasure</code> / <code>measure.stopAsError</code> return types are explicit (<code>Promise&lt;void&gt;</code> / <code>Promise&lt;unknown&gt;</code>) instead of <code>Promise&lt;any&gt;</code> #2479.<br>
-- How Browsertime publishes its TypeScript types is now safer. <code>scripting.d.ts</code> moved to the repo root next to <code>package.json</code> so it can&#39;t be clobbered by a future <code>tsc</code> outDir change, the <code>types</code> condition comes first under <code>exports</code> to match TypeScript&#39;s documented resolution rules, and <code>publint</code> runs as part of <code>prepublishOnly</code> so common package.json mistakes fail before a release goes out #2477.<br>
-- Replaced the direct <code>lodash.merge</code> dependency with a small in-tree <code>merge()</code> helper in <code>lib/support/util.js</code>. The helper matches lodash&#39;s actual semantics for the cases Browsertime relies on — arrays merged by index, <code>undefined</code> source values skipped unless the key is missing on the target, <code>Date</code>/<code>RegExp</code>/class instances passed by reference, prototype-pollution keys rejected — which finishes the lodash unbundling the same way sitespeed.io did #2468.<br>
-- Bumped dependencies: <code>chrome-har</code> 1.3.1 #2469, <code>chrome-remote-interface</code> and <code>selenium-webdriver</code> #2475, <code>@sitespeed.io/log</code> 2.0 #2471, <code>chromedriver</code> / <code>edgedriver</code> / <code>geckodriver</code> #2472.<br>
+- The visual elements (the largest image, the largest heading and your own elements) are now read just before the video stops. They were read seconds later, so when the page changed in between, for example when a banner pushed the content down, Visual Metrics looked for an element at a place the video never showed. The metric was then 0 or the time of something else: on the Wikipedia Facebook page the largest image was 0 in about half of the runs, and it was the small wordmark instead of the infobox image <a href="https://github.com/sitespeedio/browsertime/pull/2693">#2693</a>.<br>
+- The layout shift screenshot is now taken after the scripts that read the CLS, like the LCP screenshot. It was taken before them, so a banner that showed in between counted in the CLS but the screenshot had no boxes for it: on the Wikipedia mobile Sweden page the CLS was 0.56 from the donation banner and the screenshot showed nothing. The scripts now run a little earlier, so a shift right at the end of the test can be left out of the CLS where it was counted before <a href="https://github.com/sitespeedio/browsertime/pull/2696">#2696</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>

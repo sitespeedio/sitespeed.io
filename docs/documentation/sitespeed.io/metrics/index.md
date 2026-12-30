@@ -41,6 +41,10 @@ When the page is visually complete to 99% (or more).
 
 ### Last Visual Change
 The time when something last changes within the viewport.
+A very small change counts too, for example an icon that changes a few pixels long after the page looked done. Use [frame diffs](../video/#frame-diffs-and-the-visual-instability-heatmap) to see how large the last change was.
+
+### Last Large Visual Change
+The time of the last change that covered at least 1% of the viewport. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording. This metric shows when the page stopped changing in a way you notice. On a page without such changes it is the same as Last Visual Change. It needs browsertime 29.8.0 or later.
 
 ### Largest Image
 The time when the largest image within the viewport has finished painting at its final position on the screen.
@@ -128,6 +132,9 @@ The Largest Contentful Paint (LCP) metric reports the render time of the largest
 
 ### Element timings
 Measure when specific elements appear on the screen. To get this metric you need to annotate your HTML element with the attribute **elementtiming**.
+
+### Container timings
+Measure when a part of your page, for example a product list or a header with its images and text, appears on the screen. Add the attribute **containertiming** with a name to the element that holds the part: `<section containertiming="product-list">`. You get the first render (when something in the container painted the first time), the last render (when the last part of it painted) and the painted area. Container Timing is not on by default in the browsers yet, so sitespeed.io turns it on in Chrome, Edge and Firefox. A browser that does not support it gives no container timings.
 
 ### Cumulative Layout Shift
 Cumulative Layout Shift (CLS) measures the sum total of individual layout shift scores for unexpected layout shifts that occur during the maximum session window with a 1-second gap, capped at 5 seconds. This is a Chrome-only metric. [Read how the CLS metric changed last year](https://web.dev/evolving-cls/).

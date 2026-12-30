@@ -29,24 +29,30 @@ To collect the metric first contentful paint we use the [Paint Timing API](https
 
 ### Largest Contentful Paint (LCP)
 
-Go to the metrics tab and scroll down to the Largest Contentful Paint metrics and you will see a screenshot where the largest element is highlighted in red.
+Go to the metrics tab and scroll down to the Largest Contentful Paint metrics. When you record a video (the default in Docker), you see the last frame of the video with a box around the LCP element. Without a video, you see a screenshot where the largest element is highlighted in red.
 
 ![Largest contentful paint]({{site.baseurl}}/img/lcp-result.png){:loading="lazy"}
 {: .img-thumbnail}
 
-The screenshot is generated after the page has finished loading. If the largest contentful element has been removed from the screen by that time, you will not see any highlight in the screenshot. You can instead use the information in the table to the left to identify the element.
+The frame comes from the video, so it shows the page as the video does. The screenshot is taken a moment after the video, so a banner that shows in between can be in the screenshot but not in the video. The screenshot is generated after the page has finished loading. If the largest contentful element has been removed from the screen by that time, you will not see any highlight in the screenshot. You can instead use the information in the table to the left to identify the element.
 
 If you have a hard time identifying the element in the screenshot, you can change the colour of the highlighting with `--browsertime.screenshotLCPColor blue`.
 
+Chrome keeps looking for a larger element until the user interacts with the page, also after sitespeed.io has stopped the video. A banner that shows seconds after the page looked done can then be the LCP element, while the video never shows it. When the LCP comes after the last visual change in the video, the LCP card says so, names the element, and also shows the largest paint that the video covers. On Wikipedia, a donation banner that shows after 10 seconds gave an LCP of 10.4 seconds, while the article was painted after 1.3 seconds. Real users who scroll before the banner shows do not get it as their LCP, because Chrome stops looking at the first input.
 
-If the largest contentful paint is an image you can also see that highlighted in the waterfall.
-![Highlighted LCP]({{site.baseurl}}/img/lcp-waterfall.jpg){:loading="lazy"}
-{: .img-thumbnail}
+
+In the [waterfall](/documentation/sitespeed.io/waterfall/), the dashed green line marks the largest contentful paint, so you can see which requests finished before it.
 ### Cumulative Layout Shift (CLS)
 
 The [layout shift API](https://wicg.github.io/layout-instability/) helps you find the DOM elements that shift on the screen and degrade the user experience.
 
-If those elements are still in the viewport after the page has finished loading, we try to highlight them in a screenshot. By default all elements that have a shift value of 0.01 or higher are highlighted. You can change that with `--browsertime.screenshotLSLimit`. That can help you if you have a lot of elements that shift. Say that you want to highlight only elements with a value higher than 0.1, then add `--browsertime.screenshotLSLimit 0.1` to your run settings.
+The *Cumulative Layout Shift* section on the *Metrics* tab groups the shifts in bursts: shifts less than 250 ms apart come from the same change on the page, for example a banner that animates in over many frames. Each burst shows when it happened, how many shifts it had, its share of the CLS and the elements that moved. The verdict at the top names the burst that gives most of the CLS. When an element in it changed size, the report names it as the likely cause. When no element changed size, it tells you how far the content moved, because something above or before it took that room.
+
+When you record a video (the default in Docker), the section also shows the video frames just before and just after the worst burst. Dashed boxes show where the elements were before the burst and solid boxes where they were after it, so you see the page at the moment it moved, also the element that pushed the others. Each box has a number, and the list below the frames names each element and tells if it changed size or how far it moved. The likely cause is number 1.
+
+sitespeed.io reads the layout shifts a few seconds after it stops the video, and on a slow device it can be more. A shift in that time, for example a banner that shows late, counts in the CLS but is not in the video or the filmstrip, so there are no frames for it. The section then says that the shift came after the last change in the video. On the Wikipedia mobile page, a donation banner at 15 seconds gave a CLS of 0.56, while the video ended at 7.7 seconds.
+
+If the elements are still in the viewport after the page has finished loading, we also highlight them in a screenshot: a dashed box where each element was before it moved and a solid box where it was after. By default all elements that moved by 0.01 or more in total are highlighted. You can change that with `--browsertime.screenshotLSLimit`. That can help you if you have a lot of elements that shift. Say that you want to highlight only elements with a value higher than 0.1, then add `--browsertime.screenshotLSLimit 0.1` to your run settings.
 
 ![Layout Shift]({{site.baseurl}}/img/ls-result.png){:loading="lazy"}
 {: .img-thumbnail}
@@ -58,6 +64,8 @@ Remember that the API points out the element that has shifted, not the element t
 ### Interaction to Next Paint (INP)
 
 INP is the Core Web Vital for responsiveness — it measures the latency of every user interaction with the page and reports the worst (or near-worst) one. To get INP you need to actually interact with the page, which means [scripting](/documentation/sitespeed.io/scripting/). Once interactions happen, sitespeed.io collects INP via the [Event Timing API](https://w3c.github.io/event-timing/) and surfaces it on the metrics tab next to LCP and CLS.
+
+INP ends at the next paint after the interaction, but the content that the interaction shows, like a new list or an opened menu, can paint later. In Chrome the INP card also shows when the largest content that the interaction painted was on the screen, and which element it was ([Interaction Contentful Paint](https://github.com/WICG/soft-navigations)). Content that paints later, for example an image that loads after the interaction or an element added by a `setTimeout`, is not counted for the interaction.
 
 ### Total Blocking Time (TBT) / First Input Delay
 Total blocking time is harder to measure: it really depends on what CPU you use when you run your tests (test on real mobile phones!). Total blocking time uses the [Long Tasks API](https://w3c.github.io/longtasks/) to get long-running tasks. The API has very limited support for showing what causes the long tasks. Note that INP has replaced FID as a Core Web Vital — TBT remains a useful lab proxy when you can't drive interactions in scripting.

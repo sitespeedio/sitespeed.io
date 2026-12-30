@@ -1,0 +1,28 @@
+//- A container is an element with the containertiming attribute. The
+//- browser tells when the first and the last part of it painted.
+if browsertime.timings.containerTimings && Object.keys(browsertime.timings.containerTimings).length > 0
+    a#containerTimings
+    details.iter-group(open)
+        summary.iter-group-summary
+            span.iter-group-title Container timings
+            span.iter-group-count #{Object.keys(browsertime.timings.containerTimings).length}
+        .et-list
+            each value, name in browsertime.timings.containerTimings
+                .et-card
+                    .et-body
+                        .et-header
+                            span.et-id #{name}
+                        .metric-tiles
+                            .metric-tile
+                                span.metric-tile-label First render
+                                span.metric-tile-value #{h.time.ms(value.firstRenderTime)}
+                            .metric-tile
+                                span.metric-tile-label Last render
+                                span.metric-tile-value #{h.time.ms(value.lastRenderTime)}
+                            .metric-tile
+                                span.metric-tile-label Painted area
+                                span.metric-tile-value #{value.size} px²
+                            if value.lastPaintedElement
+                                .metric-tile
+                                    span.metric-tile-label Last painted element
+                                    span.metric-tile-value #{value.lastPaintedElement}

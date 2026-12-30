@@ -6,13 +6,16 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-15
     if: ${{ !contains(github.event.head_commit.message, 'docs:') }}
     steps:
     - name: Harden Runner
-      uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
       with:
         egress-policy: audit
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -24,9 +27,9 @@ jobs:
     - name: Install dependencies
       run: |
         sudo safaridriver --enable
-        npm ci
+        npm ci --ignore-scripts
     - name: Install local HTTP server
-      run: npm install serve -g
+      run: npm install --ignore-scripts serve -g
     - name: Start local HTTP server
       run: (serve test/data/html/ -l 3001&)
     - name: Run test

@@ -56,6 +56,9 @@ Or use a configuration json:
 
 Which metric can you use? It is the same setup as when you create a budget file. At the moment you can choose between [these metrics](#configurable-metrics).
 
+## Download the pages as CSV
+Add `--csv.enable` and sitespeed.io also writes a *pages.csv* file in the result folder, with one row for each tested page and the same metrics as the columns on the pages page. Use the **Download as CSV** link above the table, or pick up the file directly in your scripts. The values are raw numbers for spreadsheets: timings in milliseconds and sizes in bytes. A metric that was not collected for a page is an empty cell. Change the columns with `--html.pageSummaryMetrics` as above.
+
 
 
 [Let us know](https://github.com/sitespeedio/sitespeed.io/issues/new) if there are any metrics that you are missing!
@@ -86,3 +89,9 @@ Make sure that your server has correct [CORS settings](https://en.wikipedia.org/
 
 ![Link to scripting]({{site.baseurl}}/img/compare-button.png)
 {: .img-thumbnail}
+
+# A preview when you share a result
+
+When you paste the link to the summary page of a URL in Slack, Teams, Mastodon or another app that shows link previews, the preview shows the URL and the median Web Vitals with their grades, for example *LCP 1.200 s Good · CLS 0.02 Good · TBT 350 ms Improve*. The summary page has [Open Graph](https://ogp.me/) tags for this.
+
+The preview also gets the screenshot of the median run when you set `--resultBaseURL` to the address where you publish the result: an image in a preview needs an absolute URL. The app that makes the preview must be able to fetch the page and the screenshot, so you get no image when the result is behind a login.

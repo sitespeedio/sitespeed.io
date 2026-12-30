@@ -53,17 +53,26 @@
 //- clamp to the track edge and lie about its position. It stays in the
 //- grouped list below.
 - const vmFlags = vmMerge(vmContent.filter(m => m.value <= vmMax), 0.02)
-//- Two elevations keep neighbouring flag labels apart. A label extends
+//- Elevations keep neighbouring flag labels apart. A label extends
 //- right from its stem (or left, when the stem sits past 55% of the
 //- track); estimate its horizontal extent from the label text (~0.75%
-//- of the track per character) and drop a flag to the low band when
-//- its label would run into the previous flag's.
-- let vmPrevFlag = null
-- for (const f of vmFlags) { f.end = f.pos > 55; f.width = Math.max(7, f.label.length) * 0.75; const start = f.end ? f.pos - f.width : f.pos; const prevEnd = vmPrevFlag ? (vmPrevFlag.end ? vmPrevFlag.pos : vmPrevFlag.pos + vmPrevFlag.width) : -100; f.low = vmPrevFlag !== null && start < prevEnd + 2 ? !vmPrevFlag.low : false; vmPrevFlag = f }
+//- of the track per character) and put each flag in the highest row
+//- where its label fits. Add a lower row when no row is free. A check
+//- against the previous flag only let a third flag land on the first.
+- const vmFlagRowEnds = []
+- for (const f of vmFlags) { f.end = f.pos > 55; const width = Math.max(7, f.label.length) * 0.75; const from = f.end ? f.pos - width : f.pos; let row = vmFlagRowEnds.findIndex(e => from > e + 2); if (row === -1) { row = vmFlagRowEnds.length; vmFlagRowEnds.push(0) } vmFlagRowEnds[row] = f.end ? f.pos : f.pos + width; f.row = row }
+- const vmFlagRows = Math.max(2, vmFlagRowEnds.length)
 
 //- Completeness ticks below the track, merged the same way when they
 //- coincide (a page that hits 85% on its first paint is common).
-- const vmTicks = vmMerge(vmProgress.filter(d => d.value).sort((a, b) => a.value - b.value), 0.01)
+//- 95% and 99% get no tick: they made the lane hard to read, and the
+//- track segments and the list below still show them.
+- const vmTicks = vmMerge(vmProgress.filter(d => d.value && d.key !== 'VisualComplete95' && d.key !== 'VisualComplete99').sort((a, b) => a.value - b.value), 0.01)
+//- A merged tick has a long label, so rows by turn let labels overlap.
+//- Use the same width estimate as the flags and put each tick in the
+//- first row where its label fits. Add a row when no row is free.
+- const vmTickRowEnds = []
+- for (const [i, t] of vmTicks.entries()) { t.end = t.pos > 66 || (i === 0 && t.pos > 25); const width = (t.label.length + 7) * 0.75; const from = t.end ? t.pos - width : t.pos; let row = vmTickRowEnds.findIndex(e => from > e + 2); if (row === -1) { row = vmTickRowEnds.length; vmTickRowEnds.push(0) } vmTickRowEnds[row] = t.end ? t.pos : t.pos + width; t.row = row }
 
 //- Track segments: the fill level after passing each completeness
 //- boundary. Between First Visual Change and 85% the page is still
@@ -112,13 +121,35 @@
         span.vm-stat-sub screen stops changing · #{vmFmt(visualMetrics.VisualReadiness)} after first
       else
         span.vm-stat-sub screen stops changing
+    //- Only when it is earlier than Last Visual Change: then a small change,
+    //- like a blinking cursor or a pulsing dot, set Last Visual Change
+    if visualMetrics.LastLargeVisualChange && visualMetrics.LastLargeVisualChange < visualMetrics.LastVisualChange
+      .vm-stat
+        span.vm-stat-label
+          span.vm-dot.vm-dot--purple
+          a(href=baseHelpURL + 'LastLargeVisualChange') Last Large Visual Change
+        span.vm-stat-value #{vmFmt(visualMetrics.LastLargeVisualChange)}
+        span.vm-stat-sub last change of 1 % or more · #{vmFmt(visualMetrics.LastVisualChange - visualMetrics.LastLargeVisualChange)} before Last Visual Change
+
+  - const vmSmallLast = h.smallLastVisualChange(visualMetrics)
+  if vmSmallLast
+    - const vmSmallShare = vmSmallLast.changedShare > 0 ? `${vmSmallLast.changedShare} %` : 'less than 0.01 %'
+    p.listing-card-help
+      if vmSmallLast.changedPixels > 0
+        | Last Visual Change changed only #{vmSmallShare} of the screen (#{h.plural(vmSmallLast.changedPixels, 'pixel')}).
+      else
+        | Last Visual Change is a very faint change: no pixel in the filmstrip frame changed enough to count in the frame diff.
+      if vmSmallLast.lastLargeChange
+        |  The last large change was at #{vmFmt(vmSmallLast.lastLargeChange)}, #{vmFmt(vmSmallLast.time - vmSmallLast.lastLargeChange)} earlier.
+      if vmSmallLast.box
+        |  The filmstrip on the Rendering tab marks where it changed.
 
   if vmMax > 0
     .vm-timeline
       .vm-canvas
-        .vm-upper
+        .vm-upper(style='--vm-flag-rows: ' + vmFlagRows + ';')
           each flag in vmFlags
-            .vm-flag(class=(flag.low ? 'vm-flag--low' : ''), class=(flag.end ? 'vm-flag--end' : ''), style='left: ' + flag.pos.toFixed(2) + '%;')
+            .vm-flag(class=(flag.end ? 'vm-flag--end' : ''), style='left: ' + flag.pos.toFixed(2) + '%; --vm-flag-level: ' + (vmFlagRows - 1 - flag.row) + ';')
               span.vm-flag-stem
               span.vm-flag-label
                 span.vm-flag-time #{vmFmt(flag.value)}
@@ -152,13 +183,12 @@
             each flag in vmFlags
               span.vm-track-dot.vm-track-dot--orange(class=(flag.edge ? 'vm-track-dot--edge' : ''), style='left: ' + flag.pos.toFixed(2) + '%;', data-tip=flag.label + ' · ' + vmFmt(flag.value))
 
-        .vm-lower
-          each tick, i in vmTicks
-            - const tickEnd = tick.pos > 66 || (i === 0 && tick.pos > 25)
-            .vm-tick(class=(i % 2 === 1 ? 'vm-tick--r2' : 'vm-tick--r1'), class=(tickEnd ? 'vm-tick--end' : ''), style='left: ' + tick.pos.toFixed(2) + '%;')
+        .vm-lower(style='--vm-tick-rows: ' + Math.max(2, vmTickRowEnds.length) + ';')
+          each tick in vmTicks
+            .vm-tick(class=(tick.end ? 'vm-tick--end' : ''), style='left: ' + tick.pos.toFixed(2) + '%; --vm-tick-row: ' + tick.row + ';')
               span.vm-tick-stem
               span.vm-tick-label
-                if tickEnd
+                if tick.end
                   span.vm-tick-name #{tick.label}
                   span.vm-tick-time #{vmFmt(tick.value)}
                 else
@@ -166,9 +196,12 @@
                   span.vm-tick-name #{tick.label}
 
         if visualMetrics.VisualReadiness && vmBlankWidth < 90
+          //- A short bracket is always at the end of the track. Its label
+          //- does not fit under it, so it ends at the track end instead.
+          - const vmBracketShort = 100 - vmBlankWidth < 40
           .vm-bracket-row
             .vm-bracket(style='left: ' + vmBlankWidth.toFixed(2) + '%; width: ' + (100 - vmBlankWidth).toFixed(2) + '%;')
-            .vm-bracket-label(style='left: ' + vmBlankWidth.toFixed(2) + '%; width: ' + (100 - vmBlankWidth).toFixed(2) + '%;')
+            .vm-bracket-label(class=(vmBracketShort ? 'vm-bracket-label--end' : ''), style=(vmBracketShort ? undefined : 'left: ' + vmBlankWidth.toFixed(2) + '%; width: ' + (100 - vmBlankWidth).toFixed(2) + '%;'))
               a(href=baseHelpURL + 'VisualReadiness') Visual Readiness
               b #{vmFmt(visualMetrics.VisualReadiness)}
               | · first to last change

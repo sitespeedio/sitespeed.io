@@ -19,6 +19,7 @@
          "pageLoadTime": limit,
          "FirstVisualChange": limit,
          "LastVisualChange": limit,
+         "LastLargeVisualChange": limit,
          "SpeedIndex": limit,
          "ContentfulSpeedIndex": limit,
          "PerceptualSpeedIndex": limit,
@@ -32,6 +33,7 @@
          "maxPotentialFid": limit,
          "longTasks": limit,
          "longTasksTotalDuration": limit,
+         "powerConsumption": limit,
     },
    "browser": {
          "cpuBenchmark": limit,

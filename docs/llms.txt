@@ -10,6 +10,10 @@ This file lists the current documentation. Older blog posts, forum answers and t
 - [Introduction](https://www.sitespeed.io/documentation/sitespeed.io/introduction/): What sitespeed.io is and how it works
 - [Installation](https://www.sitespeed.io/documentation/sitespeed.io/installation/): Install with npm or use Docker
 - [Docker](https://www.sitespeed.io/documentation/sitespeed.io/docker/): Run sitespeed.io in the Docker container
+- [Tutorial: test your first page](https://www.sitespeed.io/documentation/sitespeed.io/tutorials/first-test/): Run a test with Docker and read the HTML report
+- [Tutorial: find out if a change made your page slower](https://www.sitespeed.io/documentation/sitespeed.io/tutorials/find-a-regression/): Save a baseline, test after a change and read the Compare tab
+- [Tutorial: monitor your pages with Grafana](https://www.sitespeed.io/documentation/sitespeed.io/tutorials/monitor-with-grafana/): Docker Compose with Graphite and Grafana, the dashboards and the regression alert
+- [Tutorial: stop your page from getting heavier in CI](https://www.sitespeed.io/documentation/sitespeed.io/tutorials/budget-in-ci/): Why timing metrics are hard to test in CI, and a budget for size, requests, Coach scores and axe in GitHub Actions
 - [Web performance testing in practice](https://www.sitespeed.io/documentation/sitespeed.io/web-performance-testing-in-practice/): How to get stable and useful synthetic test results
 
 ## Configuration
@@ -42,10 +46,22 @@ This file lists the current documentation. Older blog posts, forum answers and t
 
 - [Metrics](https://www.sitespeed.io/documentation/sitespeed.io/metrics/): Definitions of the collected metrics
 - [Google Web Vitals](https://www.sitespeed.io/documentation/sitespeed.io/google-web-vitals/): Web Vitals in lab tests
+- [Waterfall](https://www.sitespeed.io/documentation/sitespeed.io/waterfall/): Read the request waterfall in the HTML report
 - [Compare](https://www.sitespeed.io/documentation/sitespeed.io/compare/): Use statistics to decide if a change is a regression
 - [Performance budget](https://www.sitespeed.io/documentation/sitespeed.io/performance-budget/): Fail a test when a metric is over its limit
 - [Continuous integration](https://www.sitespeed.io/documentation/sitespeed.io/continuous-integration/): Run tests in CI
+- [Webhook](https://www.sitespeed.io/documentation/sitespeed.io/webhook/): POST a JSON summary of each run to a URL (`--webhook.url`)
 - [Browsertime details](https://www.sitespeed.io/documentation/browsertime/details/): Browsertime output (`browsertime.json` and the HAR file)
+
+## Run your own test server (onlinetest)
+
+onlinetest is a web GUI and an API that send sitespeed.io tests to your own test machines. You deploy it with Docker Compose and `./deploy/update.sh` from the onlinetest repository. online.sitespeed.io is our own public server: its settings are not defaults for your server.
+
+- [onlinetest](https://www.sitespeed.io/documentation/onlinetest/): Install, deploy on one or many servers, update, and all settings
+- [Production guide](https://github.com/sitespeedio/onlinetest/blob/main/deploy/PRODUCTION.md): Reverse proxy, firewall, backups and upgrade notes for each major version
+- [.env.example](https://github.com/sitespeedio/onlinetest/blob/main/.env.example): Each setting in `.env`, with examples
+- [AGENTS.md](https://github.com/sitespeedio/onlinetest/blob/main/AGENTS.md): The rules that break an install when you forget them, for AI agents that deploy or change onlinetest
+- [How online.sitespeed.io is set up](https://www.sitespeed.io/documentation/onlinetest/online-sitespeed-io/): What our public server runs and its limits
 
 ## Optional
 

@@ -14,6 +14,7 @@ timings.backEndTime
 timings.pageLoadTime
 timings.FirstVisualChange
 timings.LastVisualChange
+timings.LastLargeVisualChange
 timings.SpeedIndex
 timings.ContentfulSpeedIndex
 timings.PerceptualSpeedIndex
@@ -25,6 +26,7 @@ cpu.totalBlockingTime
 cpu.maxPotentialFid
 cpu.longTasks
 cpu.longTasksTotalDuration
+cpu.powerConsumption
 browser.cpuBenchmark
 pageinfo.cumulativeLayoutShift
 pageinfo.domElements

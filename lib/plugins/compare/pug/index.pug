@@ -178,10 +178,13 @@
 a#compare
 h1.cmp-title Compare
 
-if meta.iterations < 21
+//- The same minimum as the log warning: lower with WebPageReplay. Results
+//- from older versions and sitespeed.io-compare have no minimum.
+- const minimumIterations = meta.minimumIterations || 20
+if meta.iterations < minimumIterations
   .cmp-alert.cmp-alert--warning
     | The number of iterations (#{meta.iterations}) is less than the&nbsp;
-    a(href='https://en.wikipedia.org/wiki/Mann–Whitney_U_test#Calculations') recommended minimum of 21
+    a(href='https://en.wikipedia.org/wiki/Mann–Whitney_U_test#Calculations') recommended minimum of #{minimumIterations}
     | . This may impact the reliability of the statistical comparison.
 
 //- ---------------------------------------------------------------------

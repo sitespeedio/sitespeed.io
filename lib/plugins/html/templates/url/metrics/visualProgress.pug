@@ -47,6 +47,9 @@ if vpData.length > 0
   //- to navigation start), so they slot straight onto the same timeline
   //- as the visual-progress curve.
   - const vpLongTasks = (browsertime && browsertime.pageinfo && browsertime.pageinfo.longTask) || []
+  //- The CPU tab numbers the long tasks of the same run in time order
+  //- (#long-task-N), so a click on a task can open it there.
+  - const vpTaskStarts = vpLongTasks.filter(task => typeof task.startTime === 'number').map(task => task.startTime).sort((a, b) => a - b)
 
   //- Extended marker set surfaced ONLY in the scrubber popover (the
   //- chart itself still draws just FCP / LCP / VC85 — drawing a dozen
@@ -113,7 +116,7 @@ if vpData.length > 0
             //- container type (window/iframe/embed) - translate it.
             - const ltContainer = task.attribution && task.attribution[0] ? task.attribution[0].containerType : undefined
             - const ltWhere = ltContainer ? (ltContainer === 'window' ? 'in the main page' : 'in an ' + ltContainer) : 'unknown origin'
-            .vp-longtask(class=ltClass, style='left: ' + ltLeft.toFixed(2) + '%; width: ' + ltWidth + '%;', title='Long task ' + task.duration.toFixed(0) + ' ms at ' + task.startTime.toFixed(0) + ' ms (' + ltWhere + ')')
+            a.vp-longtask(class=ltClass, href='#long-task-' + (vpTaskStarts.indexOf(task.startTime) + 1), onclick='const cpuTab = document.querySelector("#tabs #cpu"); if (cpuTab) selectTab(cpuTab, false)', style='left: ' + ltLeft.toFixed(2) + '%; width: ' + ltWidth + '%;', title='Long task ' + task.duration.toFixed(0) + ' ms at ' + task.startTime.toFixed(0) + ' ms (' + ltWhere + '). Click to see it on the CPU tab.')
     .vp-axis
       each tick in vpTicks
         span.vp-axis-tick(style='left: ' + tick.pct + '%') #{tick.sec.toFixed(1)}s

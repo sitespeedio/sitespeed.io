@@ -7,12 +7,15 @@
 // straight from disk — a flat IIFE that exposes
 // `globalThis.WaterfallTools` is the simplest contract.
 //
-// Run when bumping the waterfall-tools dependency:
+// Run when bumping the waterfall-tools dependency or changing a patch in
+// tools/waterfallToolsPatches.js:
 //   npm run build:waterfall-tools
 //
 import { build } from 'esbuild';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { patches, version as patchedVersion } from './waterfallToolsPatches.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -35,7 +38,44 @@ const externals = [
   'node:zlib'
 ];
 
-await build({
+// Apply our changes (tools/waterfallToolsPatches.js) to the npm code
+const installed = JSON.parse(
+  readFileSync(
+    path.join(repoRoot, 'node_modules/waterfall-tools/package.json'),
+    'utf8'
+  )
+).version;
+if (installed !== patchedVersion) {
+  throw new Error(
+    `The patches in tools/waterfallToolsPatches.js are for waterfall-tools ${patchedVersion}, but ${installed} is installed. Check each patch against the new release and change the version there.`
+  );
+}
+const found = new Map();
+const applyPatches = {
+  name: 'waterfall-tools-patches',
+  setup(esbuild) {
+    esbuild.onLoad(
+      { filter: /node_modules[/\\]waterfall-tools[/\\]dist[/\\].*\.js$/ },
+      args => {
+        let contents = readFileSync(args.path, 'utf8');
+        for (const patch of patches) {
+          for (const [index, replacement] of patch.replacements.entries()) {
+            const count = contents.split(replacement.find).length - 1;
+            if (count === 0) continue;
+            const key = `${patch.name} #${index + 1}`;
+            found.set(key, (found.get(key) || 0) + count);
+            contents = contents.replace(replacement.find, replacement.replace);
+          }
+        }
+        return { contents, loader: 'js' };
+      }
+    );
+  }
+};
+
+const result = await build({
+  plugins: [applyPatches],
+  write: false,
   stdin: {
     contents:
       `import { WaterfallTools } from 'waterfall-tools';\n` +
@@ -51,6 +91,19 @@ await build({
   outfile: outFile,
   legalComments: 'none'
 });
+
+// Write the bundle only when each change matched exactly once
+for (const patch of patches) {
+  for (const index of patch.replacements.keys()) {
+    const key = `${patch.name} #${index + 1}`;
+    if (found.get(key) !== 1) {
+      throw new Error(
+        `The waterfall-tools patch "${key}" matched ${found.get(key) || 0} times, not 1. Update it in tools/waterfallToolsPatches.js.`
+      );
+    }
+  }
+}
+writeFileSync(outFile, result.outputFiles[0].contents);
 console.log(
   'waterfall-tools bundle written to',
   path.relative(repoRoot, outFile)

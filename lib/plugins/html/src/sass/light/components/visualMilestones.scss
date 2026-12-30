@@ -116,7 +116,7 @@ $vm--tip-text: #ffffff;
 // Upper lane: Speed Index and the content-milestone flags.
 .vm-upper {
   position: relative;
-  height: 74px;
+  height: calc(2px + 36px * var(--vm-flag-rows, 2));
 }
 
 .vm-flag {
@@ -129,17 +129,17 @@ $vm--tip-text: #ffffff;
   bottom: 0;
   left: 0;
   width: 2px;
-  height: 62px;
+  height: calc(30px + 32px * var(--vm-flag-level, 0));
   border-radius: 1px;
   background: $vm--orange;
 }
 
-// The two elevations occupy disjoint vertical bands (high labels at
-// 40-70px, low at 4-34px above the track) so overlapping flags never
-// print on top of each other.
+// The elevations occupy disjoint vertical bands (36px apart, the
+// lowest at 4-34px above the track) so overlapping flags never print
+// on top of each other. The template sets the level of each flag.
 .vm-flag-label {
   position: absolute;
-  bottom: 40px;
+  bottom: calc(4px + 36px * var(--vm-flag-level, 0));
   left: 8px;
   white-space: nowrap;
   font-size: 0.78rem;
@@ -157,14 +157,6 @@ $vm--tip-text: #ffffff;
   color: $color--text-secondary;
   font-size: 0.76rem;
   line-height: 1.35;
-}
-
-.vm-flag--low .vm-flag-stem {
-  height: 30px;
-}
-
-.vm-flag--low .vm-flag-label {
-  bottom: 4px;
 }
 
 // Flags on the right half anchor their label to the left of the stem so
@@ -308,10 +300,11 @@ $vm--tip-text: #ffffff;
   }
 }
 
-// Lower lane: completeness ticks staggered on two rows.
+// Lower lane: completeness ticks staggered on rows (at least two).
+// The template sets the row count and the row of each tick.
 .vm-lower {
   position: relative;
-  height: 76px;
+  height: calc(24px + 26px * var(--vm-tick-rows, 2));
 }
 
 .vm-tick {
@@ -324,6 +317,7 @@ $vm--tip-text: #ffffff;
   top: 0;
   left: 0;
   width: 2px;
+  height: calc(16px + 26px * var(--vm-tick-row, 0));
   background: $vm--purple;
   opacity: 0.55;
   border-radius: 1px;
@@ -333,7 +327,11 @@ $vm--tip-text: #ffffff;
   position: absolute;
   white-space: nowrap;
   font-size: 0.76rem;
+  top: calc(18px + 26px * var(--vm-tick-row, 0));
   left: -4px;
+  // The stem of a tick in a lower row goes behind the labels above it.
+  z-index: 1;
+  background: $color--surface-card;
 
   > span + span {
     margin-left: 5px;
@@ -347,24 +345,6 @@ $vm--tip-text: #ffffff;
 
 .vm-tick-name {
   color: $color--text-muted;
-}
-
-.vm-tick--r1 {
-  .vm-tick-stem {
-    height: 16px;
-  }
-  .vm-tick-label {
-    top: 18px;
-  }
-}
-
-.vm-tick--r2 {
-  .vm-tick-stem {
-    height: 42px;
-  }
-  .vm-tick-label {
-    top: 44px;
-  }
 }
 
 .vm-tick--end .vm-tick-label {
@@ -394,6 +374,7 @@ $vm--tip-text: #ffffff;
   position: absolute;
   top: 18px;
   text-align: center;
+  white-space: nowrap;
   font-size: 0.76rem;
   color: $color--text-muted;
 
@@ -403,6 +384,11 @@ $vm--tip-text: #ffffff;
     font-weight: $font--weight--semibold;
     margin: 0 4px;
   }
+}
+
+.vm-bracket-label--end {
+  right: 0;
+  text-align: right;
 }
 
 .vm-axis {

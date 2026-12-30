@@ -48,6 +48,15 @@
   border-radius: $radius--md;
   border: 1px solid $color--border;
   background: $color--surface-card;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow $motion--med, transform $motion--med;
+
+  &:hover {
+    box-shadow: $shadow--md;
+    transform: translateY(-1px);
+  }
 
   // Same tinted good / needs-improvement / poor treatment as the Web
   // Vitals hero — soft tone tints, not big dark-green grade blocks.
@@ -121,6 +130,7 @@
     // cropping it into a fixed box — frames of one run share an aspect,
     // so the thumbnails still line up.
     img { display: block; width: 100%; height: auto; }
+    a { display: block; }
   }
 
   figcaption {
@@ -197,7 +207,7 @@
 // Phase timeline (flags over the coloured band)
 .summary-axis { position: relative; margin: 18px 2px 4px; }
 
-.summary-flags { position: relative; height: 30px; }
+.summary-flags { position: relative; height: 48px; }
 
 .summary-flag {
   position: absolute;
@@ -206,6 +216,22 @@
   top: 0;
 
   &.is-hi .summary-flag-tag { color: $color--blue-dark; }
+
+  // Near an end of the axis the flag grows inwards, and the stem stays
+  // on the point in time.
+  &.is-start {
+    transform: translateX(-1px);
+    text-align: left;
+
+    .summary-flag-stem { margin: 2px 0 0; }
+  }
+
+  &.is-end {
+    transform: translateX(calc(-100% + 1px));
+    text-align: right;
+
+    .summary-flag-stem { margin: 2px 0 0 auto; }
+  }
 }
 .summary-flag-tag { display: block; font-size: 0.68rem; font-weight: $font--weight--heavy; color: $color--text-secondary; white-space: nowrap; }
 .summary-flag-ms { display: block; font-size: 0.64rem; color: $color--text-muted; font-variant-numeric: tabular-nums; }
@@ -215,6 +241,8 @@
 
 .summary-seg {
   position: relative;
+  // The label shows only when the segment has room for it, also on a phone.
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,10 +250,33 @@
   // Timeline fill colours (decorative): network → render-blocking →
   // largest paint → tail. Kept as literals so the band reads the same
   // in both themes.
-  &--net { background: #b91c1c; }
-  &--rb { background: #d97706; }
-  &--lp { background: #0095d2; }
-  &--tail { background: #7c3aed; }
+  // Red and amber grade a metric in the rest of the report, so the phases
+  // use colours that do not tell good from bad.
+  &--net { background: #7c3aed; }
+  &--rb { background: #2563eb; }
+  &--lp { background: #0e7490; }
+  &--tail { background: #64748b; }
+  &--after { background: repeating-linear-gradient(135deg, #cbd5e1 0 4px, #e2e8f0 4px 8px); }
+  &--after .summary-seg-label { color: #334155; text-shadow: none; }
+}
+
+.summary-phase-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+  color: $color--text-secondary;
+
+  li { display: flex; align-items: center; gap: 6px; }
+}
+.summary-phase-swatch { width: 10px; height: 10px; border-radius: 2px; }
+.summary-phase-ms { color: $color--text-muted; font-variant-numeric: tabular-nums; }
+
+@container (max-width: 140px) {
+  .summary-seg-label { display: none; }
 }
 
 .summary-seg-label {

@@ -1,0 +1,38 @@
+version: 2
+# Wait 7 days before a new version can be in a pull request. A compromised
+# release is usually found and removed in that time.
+# A major version can break things, so update it by hand and test it.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      # Security updates from the Dependabot alerts come in one pull request,
+      # not one for each package
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      actions:
+        patterns:
+          - '*'

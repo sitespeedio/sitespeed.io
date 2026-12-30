@@ -330,6 +330,9 @@ button.btn:hover {
 .pull-right { float: right !important; }
 .img-big { margin-right: 20px; max-width: 100%; height: auto; }
 
+/* The box on the start page that sends visitors to online.sitespeed.io */
+.try-online .button { margin-right: 14px; }
+
 /*
  * Page panel — body is a light slate (set in navigation.css) and the
  * .white section is the white content panel that continues underneath

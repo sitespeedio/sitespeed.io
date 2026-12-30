@@ -6,13 +6,16 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     if: ${{ !contains(github.event.head_commit.message, 'docs:') }}
     steps:
     - name: Harden Runner
-      uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
       with:
         egress-policy: audit
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -22,13 +25,12 @@ jobs:
         node-version: '24.x'
         cache: 'npm'
     - name: Install sitespeed.io
-      run: npm ci
+      run: npm ci --ignore-scripts
     - name: Install Chrome
       run: |
-        wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
-        sudo sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list'
+        wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
         sudo apt-get update
-        sudo apt-get --only-upgrade install google-chrome-stable
+        sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
         google-chrome --version
     - name: Setup SSH/SCP container
       # Use a pre-built linuxserver/openssh-server image instead of an
@@ -53,7 +55,10 @@ jobs:
     - name: Setup GCS container
       run: |
           docker run -d -p 8081:8081 fsouza/fake-gcs-server:1.50 -scheme http -port 8081 -external-url http://localhost:8081 -backend memory
-          curl -X POST -H "Content-Type: application/json" \
+          # The server is not ready when docker run returns. Try again
+          # until it answers.
+          curl --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            -X POST -H "Content-Type: application/json" \
             -d '{"name": "sitespeed"}' \
             http://127.0.0.1:8081/storage/v1/b?project=sitespeed
     - name: Setup S3 container
@@ -67,7 +72,7 @@ jobs:
             -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=sitespeedio \
             adobe/s3mock:5.2.2
     - name: Install local HTTP server
-      run: npm install serve -g
+      run: npm install --ignore-scripts serve -g
     - name: Start local HTTP server
       run: (serve test/data/html/ -l 3001&)
     - name: Install sshpass for the rsync password test

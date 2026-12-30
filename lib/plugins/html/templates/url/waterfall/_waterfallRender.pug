@@ -1,6 +1,11 @@
 //- Shared waterfall rendering. Expects window.__waterfallBufferPromise to
 //- resolve to an ArrayBuffer/Uint8Array containing HAR bytes.
 script(src= assetsPath + 'js/waterfall-tools.min.js')
+//- All video frames of the run that the waterfall shows first: the median
+//- run on the summary page, the run itself on a run page. Not `filmstrip`:
+//- it keeps one frame per 100 ms and drops the frames between.
+- const wtFilmstripRun = medianRun ? medianRun.runIndex : iteration
+- const wtFrames = ((typeof filmstripFrames !== 'undefined' && filmstripFrames) || []).map(frame => ({ t: frame.time, src: 'data/filmstrip/' + wtFilmstripRun + '/' + frame.file }))
 script(type='text/javascript').
   (async function () {
     const rawBuffer = await window.__waterfallBufferPromise;
@@ -26,6 +31,11 @@ script(type='text/javascript').
       _visualComplete85: 'Visual Complete 85%'
     };
     let renderBuffer = rawBuffer;
+    // Without connection ids in the HAR, the connection view puts each
+    // request on its own row, the same as the normal view. Firefox has no
+    // ids: WebDriver BiDi does not give them yet. Look in the HAR as it is,
+    // because waterfall-tools fills in its own ids when it loads it.
+    let hasConnectionIds = true;
     try {
       // The fetched HAR may be gzipped (`browsertime.har.gz`). Sniff the
       // gzip magic bytes and inflate via DecompressionStream before parsing —
@@ -43,6 +53,13 @@ script(type='text/javascript').
         jsonText = new TextDecoder().decode(u8);
       }
       const har = JSON.parse(jsonText);
+      hasConnectionIds = ((har.log && har.log.entries) || []).some(
+        e =>
+          (e.connection !== undefined && e.connection !== '') ||
+          (e._connectionIdentifier !== undefined &&
+            e._connectionIdentifier !== -1 &&
+            e._connectionIdentifier !== '-1')
+      );
       let mutated = false;
       for (const page of (har.log && har.log.pages) || []) {
         const t = page.pageTimings;
@@ -80,6 +97,10 @@ script(type='text/javascript').
       showLongtasks: document.getElementById('wt-show-longtasks'),
       connectionView: document.getElementById('wt-connection-view')
     };
+    if (!hasConnectionIds && controls.connectionView) {
+      controls.connectionView.checked = false;
+      controls.connectionView.closest('label').style.display = 'none';
+    }
     const filterEl = document.getElementById('wt-req-filter');
     const filterCountEl = document.getElementById('wt-req-filter-count');
     const regexEl = document.getElementById('wt-req-regex');
@@ -154,6 +175,38 @@ script(type='text/javascript').
     // entries. Render whichever the cursor is over (or both, when stacked).
     const fmtTooltipMs = ms => (ms == null || !isFinite(ms)) ? ''
       : (ms < 1000 ? Math.round(ms) + 'ms' : (ms / 1000).toFixed(3) + 's');
+    // Show what the screen looked like at the metric under the cursor:
+    // the video frame at that time (see frameAt). We only have the
+    // frames of the first HAR page, not of the other runs.
+    const filmstripFrames = !{JSON.stringify(wtFrames)};
+    const tooltipFrame = document.createElement('img');
+    tooltipFrame.alt = '';
+    const tooltipFrameCaption = document.createElement('span');
+    tooltipFrameCaption.className = 'wt-tooltip-frame-caption';
+    // A paint shows in the video about one frame after the time that the
+    // browser gives. Take the first frame up to one video frame (30 fps)
+    // after the line, else the last frame before it.
+    const NEXT_FRAME_MS = 35;
+    const frameAt = ms => {
+      let frame;
+      for (const f of filmstripFrames) {
+        if (f.t >= ms) return f.t <= ms + NEXT_FRAME_MS ? f : frame;
+        frame = f;
+      }
+      return frame;
+    };
+    let lastTooltipEvent;
+    const placeTooltip = ev => {
+      let x = ev.clientX + 14;
+      let y = ev.clientY + 14;
+      if (x + tooltip.offsetWidth > window.innerWidth) x = window.innerWidth - tooltip.offsetWidth - 8;
+      if (y + tooltip.offsetHeight > window.innerHeight) y = window.innerHeight - tooltip.offsetHeight - 8;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    };
+    tooltipFrame.addEventListener('load', () => {
+      if (lastTooltipEvent && tooltip.style.display === 'block') placeTooltip(lastTooltipEvent);
+    });
     const onHover = (payload, metrics) => {
       if (!tooltip) return;
       const lines = [];
@@ -183,15 +236,22 @@ script(type='text/javascript').
         if (i > 0) tooltip.appendChild(document.createElement('br'));
         tooltip.appendChild(document.createTextNode(lines[i]));
       }
+      // Lines close together share the tooltip. Use the latest one, so the
+      // frame shows the paints and not the screen just before them.
+      const metricTimes = metrics ? [...(metrics.pageMetrics || []), ...(metrics.userTiming || [])].map(m => m.time) : [];
+      const frame = metricTimes.length > 0 && currentPageId === initialPageId ? frameAt(Math.max(...metricTimes)) : undefined;
+      if (frame) {
+        const src = new URL(frame.src, location.href).href;
+        if (tooltipFrame.src !== src) tooltipFrame.src = src;
+        tooltipFrameCaption.textContent = 'Screen at ' + fmtTooltipMs(frame.t);
+        tooltip.appendChild(tooltipFrame);
+        tooltip.appendChild(tooltipFrameCaption);
+      }
       tooltip.style.display = 'block';
       const ev = (payload && payload.event) || (metrics && metrics.event);
       if (ev) {
-        let x = ev.clientX + 14;
-        let y = ev.clientY + 14;
-        if (x + tooltip.offsetWidth > window.innerWidth) x = window.innerWidth - tooltip.offsetWidth - 8;
-        if (y + tooltip.offsetHeight > window.innerHeight) y = window.innerHeight - tooltip.offsetHeight - 8;
-        tooltip.style.left = x + 'px';
-        tooltip.style.top = y + 'px';
+        lastTooltipEvent = ev;
+        placeTooltip(ev);
       }
     };
 
@@ -581,7 +641,36 @@ script(type='text/javascript').
       });
     }
 
-    const onClick = payload => {
+    // A click on a long task opens that task on the CPU tab. The CPU tab
+    // lists the long tasks of this run in time order, the same tasks as
+    // _longTasks in the HAR, so the number of the task is its place there.
+    // The CPU tab shows the run of this page; other runs have their own page.
+    const multi = #{options.multi ? 'true' : 'false'};
+    const openLongTask = longTask => {
+      const page = pages.find(p => p.id === currentPageId);
+      const starts = ((page && page.pageTimings && page.pageTimings._longTasks) || [])
+        .map(task => task[0])
+        .sort((a, b) => a - b);
+      const number = starts.indexOf(longTask.startTime) + 1;
+      if (number === 0) return;
+      const hash = '#long-task-' + number;
+      if (currentPageId === initialPageId) {
+        const cpuTab = document.querySelector('#tabs #cpu');
+        const target = document.querySelector(hash);
+        if (!cpuTab || !target) return;
+        selectTab(cpuTab, false);
+        if (location.hash === hash) target.scrollIntoView();
+        else location.hash = hash;
+      } else if (!multi) {
+        location.href = './' + (pages.indexOf(page) + 1) + '.html' + hash;
+      }
+    };
+
+    const onClick = (payload, details) => {
+      if (details && details.longTask) {
+        openLongTask(details.longTask);
+        return;
+      }
       if (!payload || !payload.request) return;
       // waterfall-tools' click payload exposes its own internal Request
       // shape, which is missing fields the detail panel wants (HAR-shape

@@ -6,13 +6,16 @@ on:
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-2025
     if: ${{ !contains(github.event.head_commit.message, 'docs:') }}
     steps:
     - name: Harden Runner
-      uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
       with:
         egress-policy: audit
     - name: Use Node.js
@@ -24,17 +27,17 @@ jobs:
       run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
       shell: bash
     - name: Cache npm tarballs
-      uses: actions/cache@v4
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ steps.npm-cache-dir.outputs.dir }}
         key: windows-npm-sitespeed-${{ github.run_id }}
         restore-keys: |
           windows-npm-sitespeed-
+    # Test the latest release. With --prefer-offline, npm installed an old
+    # version from the cache. The driver downloads on the first test.
     - name: Install sitespeed.io
-      run: npm install sitespeed.io -g --prefer-offline --no-audit --no-fund
+      run: npm install --ignore-scripts sitespeed.io@latest -g --no-audit --no-fund
       shell: bash
-      env:
-        GECKODRIVER_SKIP_DOWNLOAD: true
     - name: Install ffmpeg
       # The action downloads the Windows build from BtbN/FFmpeg-Builds'
       # rolling "latest" release, which only keeps the two newest release
@@ -44,7 +47,7 @@ jobs:
       with:
         version: '8.1'
     - name: Set up Python
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
       with:
         python-version: '3.12'
     - name: Install Python dependencies

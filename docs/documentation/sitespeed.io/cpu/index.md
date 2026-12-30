@@ -55,6 +55,8 @@ One neat feature is that we show when the long tasks happen in the filmstrip vie
 ![CPU long tasks in the film strip]({{site.baseurl}}/img/filmstrip-cpu.png)
 {: .img-thumbnail}
 
+The CPU tab has a card for each long task in Chrome, with why it ran. The Long Task API does not tell which script ran, so the card uses the [long animation frame](https://developer.chrome.com/docs/web-platform/long-animation-frames) at the same time: the scripts that ran, how they started, and how much time went to style, to layout and to paint. It also tells how much style and layout each script forced while it ran. When most of the time went to style or to layout and not to scripts, the card says which one, because the fixes are different: too much layout often comes from scripts that read the layout after they change it, and too much style from changes that affect many elements or from complex CSS selectors. Chrome versions that do not split style from layout give one value for both.
+
 
 But what about that [magic number of 50 ms](https://calendar.perfplanet.com/2018/magic-numbers/)? Well, it is possible that 50 ms isn't the right number for you. By default a long task is >50ms. Want to change that? Use `--minLongTaskLength` to set it yourself (it needs to be larger than 50 ms though).
 

@@ -21,6 +21,10 @@
   max-height: 480px;
 }
 
+.rendering-video {
+  cursor: pointer;
+}
+
 .rendering-preview {
   background: $color--white;
   cursor: zoom-in;
@@ -204,6 +208,10 @@
 .rendering-flag {
   position: absolute;
   top: 0;
+  // A labelled flag is above the playhead and above the flags without a
+  // label. Each flag has its own stacking context (translate), so the
+  // z-index must be on the flag, not on its label.
+  z-index: 2;
   translate: -50%;
   text-align: center;
   padding: 0;
@@ -254,6 +262,44 @@
   }
 }
 
+// No room for the label in either row: only a marker on the axis. The
+// title gives the name, and the padding makes it easier to click.
+.rendering-flag--bare {
+  top: 32px;
+  padding: 0 4px;
+  z-index: 1;
+
+  .rendering-flag-label {
+    display: none;
+  }
+
+  // Lighter, so that it does not look like the stem of a label.
+  .rendering-flag-stem {
+    height: 14px;
+    opacity: 0.5;
+  }
+}
+
+// Near an end of the track the label grows inwards, and the stem stays
+// on the point in time.
+.rendering-flag--start {
+  translate: -1px;
+  text-align: left;
+
+  .rendering-flag-stem {
+    margin: 2px 0 0;
+  }
+}
+
+.rendering-flag--end {
+  translate: calc(-100% + 1px);
+  text-align: right;
+
+  .rendering-flag-stem {
+    margin: 2px 0 0 auto;
+  }
+}
+
 // Long-task lane under the playback axis — when the main thread was
 // busy, the CPU half of "why did nothing change here". Bars past the
 // recording end are dropped in the template, a straddler clamps.
@@ -274,6 +320,14 @@
   background: $color--error;
   opacity: 0.75;
   pointer-events: auto;
+  cursor: pointer;
+
+  // The bar is only 4px high: a larger area is easier to click
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
 }
 
 .rendering-tick {
@@ -339,6 +393,23 @@
   &:hover {
     background: $color--surface;
   }
+}
+
+// The frame image is the box the ring is positioned in.
+.rendering-frame-shot {
+  position: relative;
+  display: block;
+}
+
+// Rings the spot of a small Last Visual Change. The white outline keeps
+// the ring visible on dark parts of the page.
+.rendering-frame-ring {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid $color--error;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px $color--white;
+  pointer-events: none;
 }
 
 .rendering-frame--current {
@@ -694,7 +765,10 @@
 // the text readable if it ever has to sit on top of a bar.
 .rb-span-ms {
   position: absolute;
-  top: -2px;
+  // Centred on the track, so the chip cuts a clean gap in it.
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1.4;
   font-size: 0.7rem;
   color: $color--text-muted;
   font-variant-numeric: tabular-nums;
@@ -737,6 +811,8 @@
   position: absolute;
   top: 2px;
   translate: -50%;
+  // A time that wraps to a second line ran into the next label
+  white-space: nowrap;
   font-size: 0.7rem;
   font-weight: $font--weight--semibold;
   color: $color--text-secondary;

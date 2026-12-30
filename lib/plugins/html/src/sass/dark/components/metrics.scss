@@ -227,7 +227,7 @@
   bottom: 1px;
   border-radius: 1px;
   pointer-events: auto;
-  cursor: help;
+  cursor: pointer;
 
   &.vp-longtask--minor  { background: #fcd34d; }
   &.vp-longtask--major  { background: #d97706; }

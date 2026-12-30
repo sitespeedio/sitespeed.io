@@ -13,7 +13,8 @@
 //- tab (included later on this same compiled page) BARE-assigns the
 //- gwv* names, so declaring them const here would make that later
 //- assignment throw "assignment to constant". Same cutoffs as
-//- url/metrics/index.pug, summaryBox.pug and pages.pug — keep in sync.
+//- url/metrics/index.pug, summaryBox.pug, pages.pug and the share preview
+//- in metricHelper.js — keep in sync.
 - const psvTtfbClass = (v) => v == null ? '' : (v >= 1800 ? 'error' : (v >= 800 ? 'warning' : 'ok'))
 - const psvFcpClass = (v) => v == null ? '' : (v >= 3000 ? 'error' : (v >= 1800 ? 'warning' : 'ok'))
 - const psvLcpClass = (v) => v == null ? '' : (v >= 4000 ? 'error' : (v >= 2500 ? 'warning' : 'ok'))
@@ -46,29 +47,42 @@
 - const psvSegments = []
 - if (ttfb != null && fcp != null && lcp != null) { psvSegments.push({label: 'Network', ms: ttfb, kind: 'net'}); psvSegments.push({label: 'Render-blocking', ms: fcp - ttfb, kind: 'rb'}); psvSegments.push({label: 'Largest paint', ms: lcp - fcp, kind: 'lp'}); if (fullyLoaded && fullyLoaded > lcp) psvSegments.push({label: 'Tail', ms: fullyLoaded - lcp, kind: 'tail'}) }
 - const psvMilestoneEnd = (psvHasFilmstrip && lastVisualChange) ? lastVisualChange : fullyLoaded
+//- The axis goes on to the last visual change. Fill that part, or the band
+//- ends early and the rest of the axis looks like data that is missing.
+- if (psvSegments.length && psvMilestoneEnd > psvPhaseEnd) psvSegments.push({label: 'Still changing', ms: psvMilestoneEnd - psvPhaseEnd, kind: 'after'})
 - const psvAxisEnd = Math.max(psvPhaseEnd || 0, psvMilestoneEnd || 0) || psvPhaseEnd
 - const psvFlags = []
 - if (fcp != null) psvFlags.push({t: fcp, tag: 'FCP', hi: true})
 - if (lcp != null) psvFlags.push({t: lcp, tag: 'LCP', hi: true})
 - if (psvHasFilmstrip && lastVisualChange) psvFlags.push({t: lastVisualChange, tag: 'Visually complete', hi: false})
 - else if (fullyLoaded) psvFlags.push({t: fullyLoaded, tag: 'Fully loaded', hi: false})
+//- The tail goes on to fully loaded, also when that is after the last
+//- visual change. Then mark where the tail ends.
+- if (psvHasFilmstrip && lastVisualChange && fullyLoaded > lastVisualChange && psvSegments.length) psvFlags.push({t: fullyLoaded, tag: 'Fully loaded', hi: false})
 
 //- Representative filmstrip frames: up to six evenly spaced, first and
 //- last always kept, with the two closest to FCP / LCP tagged.
 - const psvFrames = []
-- if (psvHasFilmstrip) { const n = filmstrip.length; const want = Math.min(6, n); for (let i = 0; i < want; i++) { psvFrames.push(filmstrip[Math.round(i * (n - 1) / (want - 1 || 1))]) } }
+//- The frame for a paint milestone is the first frame at or after it that
+//- differs from the start frame. The video shows a paint some ms after
+//- Chrome reports it, so the first frame after FCP can still be blank.
+- const psvAtOrAfter = (list, t) => { const at = (f, i) => i > 0 && Math.round(f.time * 1000) >= t; const painted = list.findIndex((f, i) => at(f, i) && f.file !== list[0].file); return painted === -1 ? list.findIndex(at) : painted }
+//- The first frame at or after FCP and LCP replaces the nearest evenly
+//- spaced frame. Else the frame tagged "Largest paint" can be a second
+//- after LCP.
+- if (psvHasFilmstrip) { const n = filmstrip.length; const want = Math.min(6, n); const picks = []; for (let i = 0; i < want; i++) picks.push(Math.round(i * (n - 1) / (want - 1 || 1))); const locked = []; for (const t of [fcp, lcp]) { if (t == null) continue; const hit = psvAtOrAfter(filmstrip, t); if (hit < 1 || picks.includes(hit)) { locked.push(hit); continue; } let best = -1; for (let j = 1; j < picks.length - 1; j++) { if (!locked.includes(picks[j]) && (best === -1 || Math.abs(picks[j] - hit) < Math.abs(picks[best] - hit))) best = j } if (best !== -1) { picks[best] = hit; locked.push(hit) } } for (const i of [...new Set(picks)].sort((a, b) => a - b)) psvFrames.push(filmstrip[i]) }
 //- Tag the first frame AT OR AFTER each paint milestone (i >= 1, so the
 //- blank start frame is never a paint milestone). "Nearest" landed the
 //- label on a pre-paint frame when the milestone fell between two sparse
 //- samples — an early LCP (564 ms) sat closer to the 0 ms start than to
 //- the first content frame, so the white start got tagged "Largest paint".
 - let psvFcpIdx = -1, psvLcpIdx = -1
-- if (psvFrames.length) { for (let i = 1; i < psvFrames.length; i++) { const ms = Math.round(psvFrames[i].time * 1000); if (psvFcpIdx === -1 && fcp !== undefined && ms >= fcp) psvFcpIdx = i; if (psvLcpIdx === -1 && lcp !== undefined && ms >= lcp) psvLcpIdx = i } }
+- if (psvFrames.length) { if (fcp !== undefined) psvFcpIdx = psvAtOrAfter(psvFrames, fcp); if (lcp !== undefined) psvLcpIdx = psvAtOrAfter(psvFrames, lcp) }
 
 //- Coach report card + top performance fixes.
 - const psvCoach = h.get(d, 'coach.pageSummary.advice')
 - const psvCoachTiles = []
-- if (psvCoach) { if (psvCoach.score != null) psvCoachTiles.push({s: psvCoach.score, label: 'Coach overall', overall: true}); if (psvCoach.performance && psvCoach.performance.score != null) psvCoachTiles.push({s: psvCoach.performance.score, label: 'Performance'}); if (psvCoach.bestpractice && psvCoach.bestpractice.score != null) psvCoachTiles.push({s: psvCoach.bestpractice.score, label: 'Best practice'}); if (psvCoach.privacy && psvCoach.privacy.score != null) psvCoachTiles.push({s: psvCoach.privacy.score, label: 'Privacy'}) }
+- if (psvCoach) { if (psvCoach.score != null) psvCoachTiles.push({s: psvCoach.score, label: 'Coach overall', overall: true, href: '#coach'}); if (psvCoach.performance && psvCoach.performance.score != null) psvCoachTiles.push({s: psvCoach.performance.score, label: 'Performance', href: '#coach-perf'}); if (psvCoach.bestpractice && psvCoach.bestpractice.score != null) psvCoachTiles.push({s: psvCoach.bestpractice.score, label: 'Best practice', href: '#coach-bestpractice'}); if (psvCoach.privacy && psvCoach.privacy.score != null) psvCoachTiles.push({s: psvCoach.privacy.score, label: 'Privacy', href: '#coach-privacy'}) }
 - const psvAdviceList = h.get(d, 'coach.pageSummary.advice.performance.adviceList')
 //- Same selection as the Coach page's "What to fix first": imperfect
 //- advice (score < 100), worst score first, capped at 3.
@@ -87,15 +101,23 @@
 //- Draws the milestone flags over the phase band. A mixin so both hero
 //- branches share it; segments/flags/axis passed as args because
 //- mixins can't see the psv* consts above.
-mixin phaseTimeline(segments, flags, axisEnd)
+mixin phaseTimeline(allSegments, flags, axisEnd)
+  //- A phase of 0 ms, for example when FCP and LCP are the same paint, has
+  //- no width and only adds a "0 ms" line to the legend.
+  - const segments = allSegments.filter(s => Math.round(s.ms) > 0)
+  //- Milestones close to each other (FCP and LCP are often the same
+  //- paint) share one flag, or their labels cover each other. A flag near
+  //- an end of the axis grows inwards, so that it stays in the card.
+  - const psvPlaced = []
+  - for (const f of [...flags].sort((a, b) => a.t - b.t)) { const left = f.t / axisEnd * 100; const ms = h.time.ms(f.t.toFixed ? f.t.toFixed(0) : f.t); const prev = psvPlaced.at(-1); if (prev && left - prev.left < 8) { prev.tags.push(f.tag); if (!prev.times.includes(ms)) prev.times.push(ms); prev.hi = prev.hi || f.hi } else psvPlaced.push({left, tags: [f.tag], times: [ms], hi: f.hi}) }
   if segments.length
     .summary-axis
       .summary-flags
-        each f in flags
-          - const psvLeft = (f.t / axisEnd * 100).toFixed(1)
-          .summary-flag(class=f.hi ? 'is-hi' : '', style='left:' + psvLeft + '%')
-            span.summary-flag-tag #{f.tag}
-            span.summary-flag-ms #{h.time.ms(f.t.toFixed ? f.t.toFixed(0) : f.t)}
+        each f in psvPlaced
+          - const psvEdge = f.left < 10 ? 'is-start' : (f.left > 90 ? 'is-end' : '')
+          .summary-flag(class=[f.hi ? 'is-hi' : '', psvEdge], style='left:' + f.left.toFixed(1) + '%')
+            span.summary-flag-tag #{f.tags.join(' · ')}
+            span.summary-flag-ms #{f.times.join(' · ')}
             span.summary-flag-stem
       .summary-phase-band
         each s in segments
@@ -103,6 +125,14 @@ mixin phaseTimeline(segments, flags, axisEnd)
           .summary-seg(class='summary-seg--' + s.kind, style='width:' + psvW + '%', title=s.label + ': ' + s.ms.toFixed(0) + ' ms')
             if Number(psvW) >= 12
               span.summary-seg-label #{s.label} #{h.time.ms(s.ms.toFixed(0))}
+      //- A short phase gets no label in the band, so the legend names each
+      //- colour. It also works on a phone, where the title does not show.
+      ul.summary-phase-legend
+        each s in segments
+          li
+            span.summary-phase-swatch(class='summary-seg--' + s.kind)
+            | #{s.label}&nbsp;
+            span.summary-phase-ms #{h.time.ms(s.ms.toFixed(0))}
 
 //- Renders a list of tone-highlighted verdict phrases with no Oxford
 //- comma: "a", "a and b", "a, b and c".
@@ -120,7 +150,7 @@ mixin verdictList(items)
 //- janky to interact with." Only paint + interactivity are always
 //- judged; the rest join in when their data is present or notable.
 - const psvJudged = []
-- if (lcp !== undefined) psvJudged.push({ok: lcp < 2500, txt: lcp < 2500 ? 'fast to paint' : 'slow to paint', tone: lcp < 2500 ? 'is-ok' : 'is-error'})
+- if (lcp !== undefined) psvJudged.push({ok: lcp < 2500, txt: lcp < 2500 ? 'fast to paint' : (lcp < 4000 ? 'a little slow to paint' : 'slow to paint'), tone: lcp < 2500 ? 'is-ok' : (lcp < 4000 ? 'is-warning' : 'is-error')})
 - if (tbt !== undefined) psvJudged.push({ok: tbt < 200, txt: tbt < 200 ? 'snappy to interact with' : (tbt < 600 ? 'a little janky to interact with' : 'janky to interact with'), tone: tbt < 200 ? 'is-ok' : (tbt < 600 ? 'is-warning' : 'is-error')})
 - if (cls !== undefined) psvJudged.push({ok: cls < 0.1, txt: cls < 0.1 ? 'visually stable' : 'prone to layout shifts', tone: cls < 0.1 ? 'is-ok' : (cls < 0.25 ? 'is-warning' : 'is-error')})
 - if (psvAxe) psvJudged.push({ok: psvAxeHigh === 0, txt: psvAxeHigh === 0 ? 'accessible' : 'missing some accessibility basics', tone: psvAxeHigh === 0 ? 'is-ok' : 'is-error'})
@@ -145,7 +175,7 @@ if psvCoachTiles.length
     each tile in psvCoachTiles
       //- h.scoreLabel matches the Coach page's tile colours exactly:
       //- >90 green, >80 amber, else red.
-      .summary-rc(class=h.scoreLabel(tile.s) + (tile.overall ? ' is-overall' : ''))
+      a.summary-rc(class=h.scoreLabel(tile.s) + (tile.overall ? ' is-overall' : ''), href=tile.href, onclick='const coachTab = document.querySelector("#tabs #coach"); if (coachTab) selectTab(coachTab, false)')
         .summary-rc-score #{tile.s}
           small  / 100
         .summary-rc-label #{tile.label}
@@ -157,19 +187,22 @@ if psvHasFilmstrip
       h3.listing-card-title
         a.summary-stage-link(href='#rendering', onclick='const renderingTab = document.querySelector("#tabs #rendering"); if (renderingTab) selectTab(renderingTab, false)') How it loaded →
       if lastVisualChange
-        span.listing-card-meta 0 → #{h.time.ms(lastVisualChange.toFixed ? lastVisualChange.toFixed(0) : lastVisualChange)} · median run
+        - const psvHeadEnd = Math.max(lastVisualChange, psvAxisEnd || 0)
+        span.listing-card-meta 0 → #{h.time.ms(psvHeadEnd.toFixed ? psvHeadEnd.toFixed(0) : psvHeadEnd)} · median run
     .summary-film
       each f, i in psvFrames
         - const psvMs = Math.round(f.time * 1000)
         - const psvLabel = (i === psvFrames.length - 1) ? 'Complete' : (i === psvLcpIdx ? 'Largest paint' : (i === psvFcpIdx ? 'First paint' : ''))
         figure.summary-frame(class=psvLabel ? 'is-milestone' : '')
           .summary-frame-pic
-            img(src=psvFilmstripPath + f.file, alt='Frame at ' + psvMs + ' ms', loading='lazy')
+            a(href=psvFilmstripPath + f.file)
+              img(src=psvFilmstripPath + f.file, alt='Frame at ' + psvMs + ' ms', loading='lazy')
           figcaption
             b #{psvLabel}
             span #{i === 0 ? 'start' : h.time.ms(psvMs)}
     +phaseTimeline(psvSegments, psvFlags, psvAxisEnd)
-else
+//- A page that failed to load has nothing to show here
+else if psvVitals.length || fullyLoaded || totalTransferSize
   .summary-stage
     .summary-stage-head
       h3.listing-card-title How it scored

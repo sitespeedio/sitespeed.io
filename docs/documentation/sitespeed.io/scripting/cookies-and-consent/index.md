@@ -39,6 +39,34 @@ await commands.cookie.deleteAll();
 
 Cookies are scoped to the current domain — you have to navigate to the site at least once before setting a cookie for it (the browser needs to know whose origin the cookie belongs to).
 
+## Let Browsertime give the consent
+
+When you test a URL, add `--consent accept` or `--consent reject`, and Browsertime gives the consent before each run. Read about it on the [Browsers page]({{site.baseurl}}/documentation/sitespeed.io/browsers/#accept-or-reject-the-cookie-consent).
+
+In a script, use `commands.consent.accept()` or `commands.consent.reject()` (sitespeed.io 44.5.0 and later). It works with the same consent platforms and button texts as `--consent`, so you do not need to know the cookie name or the selector of the button. It returns how it gave the consent, or an empty string if it found no consent.
+
+```javascript
+/**
+ * @param {import('browsertime').BrowsertimeContext} context
+ * @param {import('browsertime').BrowsertimeCommands} commands
+ */
+export default async function (context, commands) {
+  await commands.navigate('https://www.example.org/');
+  await commands.consent.accept();
+
+  // Measure with a cold cache, but keep the consent cookies
+  await commands.cache.clearKeepCookies();
+  // Leave the page, so the video does not start with the page that is open
+  await commands.navigate('about:blank');
+
+  return commands.measure.start('https://www.example.org/');
+};
+```
+
+`commands.cache.clearKeepCookies()` works in Chrome, Edge and Firefox (Firefox in sitespeed.io 44.6.0 and later). In a user journey, give the consent on the first page and measure the next pages as usual: the consent cookies stay.
+
+If Browsertime does not find the consent dialog of your site, use one of the patterns below.
+
 ## Pattern 1: dismiss the banner before measuring
 
 If your site shows the consent banner and you want metrics that reflect "user already consented", set the consent cookie before the measure starts. Most banners read a cookie like `cookieConsent=true` or `OptanonAlertBoxClosed=...` and skip rendering if it's set.
@@ -104,8 +132,10 @@ export default async function (context, commands) {
 Run it like this:
 
 ```bash
-sitespeed.io --preScript preScript-consent.mjs https://www.example.org/page1 https://www.example.org/page2
+sitespeed.io --multi --preScript preScript-consent.mjs https://www.example.org/page1 https://www.example.org/page2
 ```
+
+With `--multi` both pages are tested in the same browser, so the cookie is set once per iteration. Without it, each page gets its own browser and the preScript runs before each page.
 
 See the [Pre and post scripts]({{site.baseurl}}/documentation/sitespeed.io/scripting/pre-and-post-scripts/) tutorial for the full pattern.
 

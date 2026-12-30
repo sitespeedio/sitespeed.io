@@ -152,6 +152,10 @@ If you test many URLs or many runs at the same time you may get errors like `All
 docker run -e MAX_OLD_SPACE_SIZE=4096 --rm -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} https://www.sitespeed.io/
 ```
 
+## Stop a test early
+
+Press Ctrl+C or use `docker stop --time 300 <container>` to stop a test after the run that is going on. You still get the report from the runs that finished. Read more in [Stop a test early]({{site.baseurl}}/documentation/sitespeed.io/configuration/#stop-a-test-early).
+
 ## Access localhost
 
 If you run a server locally on your machine and want to access it from sitespeed.io, you can do that easily on Mac and Windows with Docker 18.03 or later by using _host.docker.internal_.
@@ -198,6 +202,20 @@ We autostart sitespeed.io when you run the container. If you want to check what'
 ```bash
 docker run -it --entrypoint bash sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %}
 ```
+
+### Slow first request on a busy disk
+
+Each run starts the browser with a new, empty profile in `/tmp` in the container. When Chrome makes the profile, it writes small databases (cookies, and the certificate database it sets up at the first TLS connection) and waits until the disk has saved them. On a fast disk that takes a few milliseconds. On a spinning disk that other programs write to all the time, for example a server that also runs Graphite, the wait can be seconds.
+
+You see it as a slow first request in some runs: a long TLS time or a long *blocked* time in the waterfall, while the server response time (*wait*) is normal. It changes from run to run, so time to first byte and everything after it get a large spread. On dashboard.sitespeed.io's Graphite server, the first request of a run took between 0.1 and 4 seconds extra.
+
+Keep `/tmp` in memory with `--tmpfs`, so the profile never waits for the disk:
+
+```bash
+docker run --rm --shm-size=2g --tmpfs /tmp:rw,size=2g -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} https://www.sitespeed.io/
+```
+
+The result is still saved in `/sitespeed.io`, so only the temporary files of the browser move to memory. The size is a maximum, not memory that Docker keeps for the container. On that server, the spread of time to first byte went from 222 ms to 7 ms.
 
 ### Visualise your test in XVFB
 

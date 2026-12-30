@@ -30,3 +30,17 @@ if browsertime.pageinfo && browsertime.pageinfo.interactionToNextPaintInfo!== un
       if inpInfo.loadState
         dt Page load state when fired
         dd= inpInfo.loadState
+      if inpInfo.contentfulPaint
+        - const paint = inpInfo.contentfulPaint
+        dt Content on screen after
+        dd #{h.time.ms(paint.time)}
+        if paint.element
+          dt Largest content
+          dd
+            code= paint.element
+        if paint.url
+          dt Content URL
+          dd
+            a(href=paint.url)= h.shortAsset(paint.url)
+        dt Painted area
+        dd #{paint.size} px²

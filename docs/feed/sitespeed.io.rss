@@ -4,7 +4,7 @@
         <title>sitespeed.io release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of sitespeed.io</description>
-        <lastBuildDate>Fri, 23 Oct 2026 11:31:33 GMT</lastBuildDate>
+        <lastBuildDate>Tue, 29 Dec 2026 18:34:43 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -17,160 +17,191 @@
         <category>Web Performance</category>
         <atom:link href="https://www.sitespeed.io/feed/rss.xml" rel="self" type="application/rss+xml"/>
         <item>
-            <title><![CDATA[sitespeed.io 42.10.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.10.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.10.0</guid>
-            <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.10.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.10.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.10.0</guid>
+            <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Chrome 156, Firefox 158 and Edge 156 in the Docker container, and Browsertime 28.5.0 with Chromedriver and Edgedriver 156 #4913. In Browsertime, the URL under test is now escaped in the navigation script, so a URL with a quote, a backslash or a line break works. Loading a <code>.js</code> script does not overwrite an existing <code>package.json</code> in the folder of the script anymore. See the Browsertime changelog.<br>
+- Browsertime 29.13.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5203">#5203</a>:<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[sitespeed.io 44.9.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.9.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.9.0</guid>
+            <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Coach core 9.5.0 to 9.7.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5197">#5197</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5198">#5198</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5201">#5201</a>:<br>
 <br>
 <strong>Fixed</strong><br>
-- First Contentful Paint was missing from the Pages table, the summary box and the run page, and the run page lost its render-phase breakdown. Metric paths with bracket notation, like <code>paintTiming[&#39;first-contentful-paint&#39;]</code>, did not match anything after lodash.get was replaced. Configuration paths in the lodash style broke the same way #4910.<br>
-- When the coach was on (the default), the scripts that other plugins add with <code>browsertime.scripts</code> were lost, so third-party plugins did not get their data #4908.<br>
-- <code>--open</code> failed when the result path had spaces, and the shell interpreted special characters in the path #4912.<br>
-- The pre-warm run on iOS now uses the device set with <code>--safari.deviceUDID</code>. Before, with several devices or simulators, it could run on a different device than the test #4909.<br>
+- Coach core 9.4.8 to 9.7.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5194">#5194</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5197">#5197</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5198">#5198</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5201">#5201</a>. We went through the advice on many real sites and fixed what was wrong or not useful:<br>
+- Chrome: a request in an iframe was reported as blocking the first render of the page. A video player or an ad in an iframe blocks only the iframe (Browsertime 29.12.2 and chrome-har 2.0.2) <a href="https://github.com/sitespeedio/sitespeed.io/pull/5200">#5200</a>.<br>
+- The summary could show the blank start frame as First paint when the paint was just before a filmstrip step. It now shows the first frame that differs from the start frame <a href="https://github.com/sitespeedio/sitespeed.io/pull/5195">#5195</a>.<br>
+- The Page info flags the DOM depth only above 32, the same limit as the coach advice, and the text says that the flags use the limits of the coach <a href="https://github.com/sitespeedio/sitespeed.io/pull/5196">#5196</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5199">#5199</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.9.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.9.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.9.0</guid>
-            <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.8.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.8.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.8.0</guid>
+            <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Browsertime 28.4.0. On Linux, <code>--connectivity.throttle.localhost</code> now also sets a download limit. Use it for WebPageReplay tests, for example <code>--connectivity.engine throttle --connectivity.throttle.localhost --connectivity.rtt 100 --connectivity.down 5000</code>. A ready-made profile like <code>--connectivity.profile 3g</code> also uses its download limit. Throttle 6.2.0 sets the loopback MTU to 1500, like a real network. With the old MTU, WebPageReplay metrics were a full round trip apart from run to run. Localhost metrics can become lower and more stable after you upgrade. See the Browsertime changelog.<br>
+- The screenshots in the timeline on the summary page link to the full image, so you can look closer at what the page showed at that time <a href="https://github.com/sitespeedio/sitespeed.io/pull/5192">#5192</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- Updated WebPageReplay to the latest version from its new repository, together with its new inject script. The inject script changes the replayed HTML a little, so replay metrics can change after you upgrade #4907.<br>
+- Coach core 9.4.7 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5186">#5186</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5188">#5188</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5189">#5189</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5190">#5190</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5193">#5193</a>. Many advice texts are easier to understand and many offender lists more useful:<br>
+- The CLS section on the Metrics tab agrees with itself: it shows only the layout shift bursts that count, says when the only burst is too small to single out, has no screenshots when CLS is 0.01 or less, names the element instead of <code>#text</code> when text moved, and tells how to fix a shift from a web font <a href="https://github.com/sitespeedio/sitespeed.io/pull/5187">#5187</a>.<br>
+- The upload to Google Cloud Storage used the default Google credentials of the machine also when you gave a key with <code>--gcs.key</code>. It now uses the key. Updated <code>@google-cloud/storage</code> to 9.1.0, which removes <code>uuid</code> 9.0.1 that had a security alert <a href="https://github.com/sitespeedio/sitespeed.io/pull/5191">#5191</a>.<br>
+- Updated <code>@aws-sdk/client-s3</code>, <code>@slack/webhook</code>, <code>pug</code>, <code>yargs</code> and the build and lint tools <a href="https://github.com/sitespeedio/sitespeed.io/pull/5182">#5182</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.8.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.8.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.8.0</guid>
-            <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.7.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.7.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.7.0</guid>
+            <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Chrome 154, Firefox 156 and Edge 153 in the Docker container #4893 #4903.<br>
-- New llms.txt and a guide for AI coding agents. Agents often use old flags and APIs. The guide shows the current way to do it #4901. The scripting docs do not show fixed sleeps or CommonJS anymore #4900.<br>
+- The Trend tab tells what changed at the same time when a metric got slower. Each test now saves the possible causes in the trend history: TTFB, style recalculation and long tasks before FCP and LCP, CPU time per category, your user timings, the first and third party transfer size per content type, the Firefox PerfStats, and the browser, sitespeed.io version and connectivity. When a metric gets slower, the same statistics run on them, and the tab lists the ones that changed, for example &quot;Style recalculations before FCP: 7 → 17&quot;. A cause is a hint, not a proof, so it never alerts by itself. The causes start to compare when the history has 32 tests with them <a href="https://github.com/sitespeedio/sitespeed.io/pull/5154">#5154</a>.<br>
+- Statistics for the most important Firefox PerfStats counters, when you test with <code>--browsertime.firefox.perfStats</code>: the time for styling, reflow, frame building, display lists, rasterizing, compositing and garbage collection. Graphite gets them as <code>statistics.geckoPerfStats.*</code>, and the trend can use them. Firefox has no style recalculation data like Chrome, and these counters are its closest view of the rendering work <a href="https://github.com/sitespeedio/sitespeed.io/pull/5153">#5153</a>.<br>
+- Updated <code>axios</code>, <code>lodash</code>, <code>ws</code>, <code>follow-redirects</code>, <code>fast-xml-parser</code>, <code>fast-xml-builder</code>, <code>jws</code>, <code>brace-expansion</code> and <code>@tootallnate/once</code> to versions with security fixes <a href="https://github.com/sitespeedio/sitespeed.io/pull/5177">#5177</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- Browsertime 28.3.1 #4905. With WebPageReplay, Chrome sent HTTP requests on port 80 to the internet. Now the replay server gets them. Pages with <code>http://</code> resources can show different metrics. Chrome does not connect to <code>mtalk.google.com</code> and <code>clients2.google.com</code> during tests anymore. Chrome 153 does not know <code>iPhone 6</code> for <code>--chrome.mobileEmulation.deviceName</code>. Use a newer device, for example <code>iPhone 12 Pro</code>. See the Browsertime changelog.<br>
-- Result page URLs use the <code>URL</code> API. Node deprecated <code>url.parse</code> #4904.<br>
+- The Coach advice in the HTML came from the first run, while the other tabs show the median run. The advice could then tell about a long task that the CPU tab did not have. The Coach tab, the page list and the CSV now use the median run <a href="https://github.com/sitespeedio/sitespeed.io/pull/5152">#5152</a>.<br>
+- Running sitespeed.io without a URL printed the full help with almost 400 options, and the error that the URL is missing was at the bottom. It now prints the short help, like <code>--help</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5148">#5148</a>.<br>
+- Browsertime 29.12.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5181">#5181</a>. With <code>--browsertime.firefox.perfStats</code>, a test no longer fails when Firefox cannot start PerfStats, and the time until the content of the INP interaction painted is counted from the start of the interaction.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.7.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.7.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.7.0</guid>
-            <pubDate>Fri, 11 Sep 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.6.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.6.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.6.0</guid>
+            <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Chrome 152, Firefox 154 and Edge 151 in the Docker container #4891.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 42.6.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.6.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.6.0</guid>
-            <pubDate>Thu, 06 Aug 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Browsertime 28.3.0 #4887. Single page app journeys measure better: a route change that makes no network requests used to wait out the whole page-complete timeout and lose its HAR page, now it finishes on quiet time and keeps the page. INP is reported as the slowest (p98) interaction like the web-vitals library does, where a journey with a 500 ms and a 150 ms click used to report 150. Chrome&#39;s built-in list of disabled phone-home features (Translate and friends) is back in default runs after a duplicated switch had silently replaced it, soft-navigation LCP works again on Chromium 151+ and multi-page scripts no longer get render-blocking and LCP annotations on the wrong HAR page. New <code>cpuPerformance</code> field (Chrome 152+) with the browser&#39;s own coarse device rating, which helps explain why the same page measures differently on different machines. See the Browsertime changelog for the full list of fixes.<br>
-- Chrome 151 in the Docker container, and Chrome now runs natively in the arm64 image #4888.<br>
+- Browsertime 29.12.0: <code>--consent accept</code> and <code>--consent reject</code> now work in Firefox too. After the consent, the cache must be cleared but the cookies kept, and before only Chrome and Edge could do that. <code>commands.cache.clearKeepCookies()</code> also works in Firefox, so a script can do the same <a href="https://github.com/sitespeedio/sitespeed.io/pull/5146">#5146</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- Following a deep link to a Compare metric row (from the verdict card&#39;s jump chips or a shared <code>#chart-</code> URL) mangled the targeted row: the distribution strip collapsed into the delta column and the chip wrapped under the metric name. The old fixed-header anchor offset inserted an invisible spacer box that a CSS grid container counts as an extra first item, pushing every cell one column over. The offset now uses scroll-margin, which moves the scroll position without creating a box, so any targeted card that is a grid or flex container keeps its layout #4886.<br>
+- The example for <code>commands.consent</code> went to a <code>data:</code> URL before the measurement. Firefox does not let a page navigate to a <code>data:</code> URL, so the video started with the page from before. The example now uses <code>about:blank</code>, which works in all browsers (Browsertime 29.12.0) <a href="https://github.com/sitespeedio/sitespeed.io/pull/5146">#5146</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.5.1]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.1</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.1</guid>
-            <pubDate>Wed, 29 Jul 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Fixed</strong><br>
-- The Compare tab merged metrics with identical run values into one stacked row, which read as if before-FCP and before-LCP element counts were one metric when they are different measurements that happen to agree whenever FCP and LCP are the same paint, and the stacked names broke the name column mid-word. Every metric is its own row again and counts separately in the verdict; a row whose values match an earlier one carries a quiet &quot;same values as X&quot; tag instead, so identical numbers don&#39;t read as a rendering mistake. Direction words now follow the unit (higher/lower for counts and unitless metrics like CLS, slower/faster for times), since a &quot;slower&quot; chip on an element count read as a bug, and the about-the-statistics fold spells out what negligible, small, medium and large effect mean in plain text #4885.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 42.5.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.5.0</guid>
-            <pubDate>Tue, 28 Jul 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.5.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.5.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.5.0</guid>
+            <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Every tested Compare row now shows how big the change is, not just how certain: the Hodges-Lehmann shift estimate with a 95% confidence interval (&quot;shift +7 (+4 to +9 ms)&quot;). A p-value kept being read as a size, but 21 fully separated runs give p = 1e-10 whether the shift is 1 ms or 100 ms. An interval away from zero is a real change of about that size, an interval straddling zero is noise no matter what the bare delta suggests. Added as a new additive field on the compare.pageSummary message, the graphite export is untouched #4882.<br>
-- Compare catches regressions that change run-to-run behaviour without moving the median. The rank test is blind to a metric whose median holds while the runs split into a fast and a slow group, for example a race sending a third of the iterations down a slow path. Every compared metric now also runs a two-sample Kolmogorov-Smirnov test over the whole distributions; it only surfaces when the rank test saw nothing, marking the row amber with &quot;spread changed&quot; and the change in the middle-80% span, and the verdict card lists it as possible intermittent behaviour rather than a regression. The new statisticalTestKS field is additive #4883.<br>
-- The Compare statistics explain themselves to engineers who are not statisticians: the setup strip carries a collapsed &quot;about the statistics&quot; fold naming every algorithm and what it contributes, the verdict card ends with a &quot;How to read the numbers&quot; primer, every p-value and effect line explains itself on hover and the spread verdict is worded from the data (&quot;spread changed&quot; when the median held, &quot;less steady&quot; when it moved but runs vary more) instead of citing test initials #4884.<br>
+- Accept or reject the cookie consent before the test with <code>--consent accept</code> or <code>--consent reject</code>. Most sites in Europe show a consent dialog on the first visit, so the test measured the dialog and not the page, and with fewer third parties than most returning visitors get. Browsertime 29.11.0 loads the URL, gives the consent, clears the cache but keeps the cookies, and then tests the URL. It knows the most common consent platforms (OneTrust, Didomi, Cookiebot, Usercentrics, Complianz, CookieYes, Sourcepoint and more) and else clicks a button with a common text in English, Swedish, German or French. The log tells what it used. It works for Chrome and Edge. In a script, use <code>commands.consent.accept()</code> or <code>commands.consent.reject()</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5145">#5145</a>.<br>
+- The CPU tab tells style from layout. A long task was mostly &quot;style and layout&quot;, but those have different causes and fixes. With Chrome 157 and later, the long task cards, the frame bar and the script details show style, layout and paint one by one, also the style and layout that a script forced (layout thrashing), and the advice names the larger part. Before, the style and layout time of a frame also had paint in it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5129">#5129</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and the Metrics tab gets a card with the first and the last paint in it, and Graphite gets the values. Browsertime turns the API on in Chrome, Edge and Firefox <a href="https://github.com/sitespeedio/sitespeed.io/pull/5130">#5130</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- The INP card shows when the content of the interaction painted, with the element that painted. INP ends at the next paint, but the content that the user waits for, like a new list or an opened menu, can paint later. This needs Chrome 151 and later <a href="https://github.com/sitespeedio/sitespeed.io/pull/5131">#5131</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- INP for Firefox and Safari, and TTFB for Firefox, in the Google Web Vitals, so budgets, Graphite and compare get them. Browsertime already collected the values, but only for Chrome did it copy them there <a href="https://github.com/sitespeedio/sitespeed.io/pull/5132">#5132</a>.<br>
+- The Trend tab shows how much a metric normally moves: a band with the middle 80 % of the tests before, and the median before and of the last tests. Each chart says in a sentence if the last tests are in the normal noise. The tab also compares the last tests with the oldest tests in the history, so a page that gets a little slower with each test, and never alerts, is now in the headline <a href="https://github.com/sitespeedio/sitespeed.io/pull/5137">#5137</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5138">#5138</a>.<br>
+- The loading timeline on the summary page has a legend with the time of each phase, and a striped part for the time the page still changed on the screen until it was visually complete. The phases used red and amber, the colours that the report uses for bad and warning, so a fast network looked like a problem. They now use colours that do not grade, also in the LCP phase breakdown on the Metrics tab <a href="https://github.com/sitespeedio/sitespeed.io/pull/5133">#5133</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5134">#5134</a>.<br>
+- The overview tells how many pages could not be tested, and how many pages answered with an HTTP error, like 404, 503 or a Cloudflare 522. The report graded an error page as if it was the real page, so a Cloudflare timeout page could be the worst LCP of the run, and a 503 page &quot;fast to paint&quot;. The page summary and the page list now mark those pages <a href="https://github.com/sitespeedio/sitespeed.io/pull/5141">#5141</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5142">#5142</a>.<br>
+- A test of a file with URLs is named after the file, not after the first URL in it. A run of six different sites said &quot;6 pages analysed for <a href="https://www.aftonbladet.se">https://www.aftonbladet.se</a>&quot; <a href="https://github.com/sitespeedio/sitespeed.io/pull/5140">#5140</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- The compare plugin skipped the statistical test whenever either sample had zero variance, reporting &quot;No variability&quot;. In a WebPageReplay lab the most deterministic metrics are constant within a session, so the guard suppressed exactly the clearest regressions: every run shifting cleanly from 303 ms to 310 ms was never tested while noisy metrics always were. Constant samples now reach Mann-Whitney (which handles them fine), only truly identical datasets are short-circuited. Also fixes the compare CLI option definitions: the only non-default Mann-Whitney method choice was misspelled so picking it crashed scipy, three choices carried leading spaces and one misspelled describe key kept its help text from rendering #4881.<br>
-- The Compare tab is honest about tiny, duplicate and hidden changes. A 0.0005 CLS shift rendered as &quot;0 → 0, Δ 0 (0 %)&quot; yet was flagged red as significantly slower; small values now keep two significant digits and a significant change whose medians display the same value gets an amber &quot;detectable, tiny&quot; tier so it cannot read as a regression. Before-FCP/before-LCP pairs with identical values merge into one row instead of rendering and counting twice (old #chart- anchors kept), runs piling on the same value render as counted pills instead of a single dot, the effect size gets its own line under a short verdict pill and a clear improvement under a one-sided test is called out as &quot;likely faster&quot; instead of &quot;no change&quot; #4880.<br>
+- Browsertime 29.10.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5144">#5144</a>. A page that could not load tells why, for example <code>ERR_NAME_NOT_RESOLVED</code>, and the error no longer points to a line in sitespeed.io as if it was in your script. The LCP phase breakdown no longer shows a negative render delay for a video, and the effective FPS is no longer above the refresh rate of the screen.<br>
+- Coach core 9.4.2 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5143">#5143</a>. The advice texts use the right singular and plural, not &quot;1 request that are missing a cache time&quot;, and the viewport advice no longer calls a fixed viewport width a fallback.<br>
+- Several numbers and labels on the result pages were wrong or did not agree with each other. The summary timeline said the page loaded in 11 seconds while its bar went to 13, the CPU tab said a long task was not in TBT but marked it red as blocking, the LCP size was an area labelled as width × height, and the filmstrip could put &quot;Largest paint&quot; on a frame a second after LCP. The Trend tab no longer tells about noise as news when one of the last tests is outside the band by chance. All tabs fit on one line with the Compare tab, and there are no half bytes, no −0.0 % and no &quot;1 pages&quot; <a href="https://github.com/sitespeedio/sitespeed.io/pull/5139">#5139</a>.<br>
+- A page that failed to load showed a broken screenshot, a tip about <code>--video</code> and an empty metrics table under its error. Those parts only show when there is data for them. A storage size that the Coach could not read showed as &quot;NaN MB&quot;, a &quot;pages flagged&quot; pill was green when the median was good, and a value on the overview cards could break between the number and its unit <a href="https://github.com/sitespeedio/sitespeed.io/pull/5140">#5140</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5141">#5141</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5142">#5142</a>.<br>
+- The style recalculation time before the first paint could be NaN, and the report said &quot;NaN s of restyling before the page painted&quot; (Browsertime 29.11.0) <a href="https://github.com/sitespeedio/sitespeed.io/pull/5145">#5145</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.4.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.4.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.4.0</guid>
-            <pubDate>Sun, 26 Jul 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.4.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.4.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.4.0</guid>
+            <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Where the JavaScript and CSS bytes go: the Coverage tab opens with a plain-language lead and a treemap sized by bytes and tinted by unused share, so you can see at a glance which few files own most of the weight and how much never ran. Bundles with a module breakdown drill into a per-module treemap and back, the smallest files fold into one tile so nothing becomes an unclickable sliver#4875.<br>
-- Cumulative Layout Shift is now actionable: the card leads with a verdict naming the element that took the biggest share of the shift, when it fired and the fix that always applies (reserve space). Each shift shows its exact share of CLS, a score coloured by how dominant it is, its timing and its selector, and a cause line appears only where the markup proves one (an image or embed with no width and height, unmistakable ad markup), never a guess from a loose substring #4874.<br>
-- The Compare graphic shows run-to-run spread, not just the median: each series draws its middle-80% band (p10 to p90) behind the dots with a grey stripe marking where the two bands overlap, so a wide grey band means the shift sits inside run-to-run noise and a clean gap means it is real. Cliff&#39;s delta rides on every chip whether the change is significant or not, and the median percentage is shown only when the test calls the change real #4879.<br>
-- Firefox 153 and Edge 150 in the Docker container #4876.<br>
+- Browsertime 29.9.0 with the new connectivity profile <code>wifi</code> (<code>-c wifi</code>): 240 Mbps down, 120 Mbps up and 1 ms RTT, like WebPageTest&#39;s WiFi profile. There was no profile between <code>cable</code> (5 Mbps) and <code>native</code>, and on a server in a data centre <code>native</code> is much faster than the connection of any user <a href="https://github.com/sitespeedio/sitespeed.io/pull/5120">#5120</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5121">#5121</a>. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
+- Firefox tests get CPU data. A Firefox test with <code>--cpu</code> had an empty CPU tab, because Firefox gets its CPU data from the Gecko profiler, which makes the page slower. With <code>--enableProfileRun</code>, the summary page shows where the main-thread time went and the CPU time per script from the extra run, marked as profile run data. Without CPU data, the tab tells you how to get it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5125">#5125</a>.<br>
+- The CPU tab has a card for each long task, with why it ran: the scripts from the long animation frame at the same time, how they started, and how much time went to style and layout. Before, the tab only had totals, and the Long Task API never tells which script ran. On Wikipedia it shows that a 488 ms task was mostly style and layout forced by the startup module, not script work. Frames that blocked the main thread without a long task are listed too, because they are not in TBT <a href="https://github.com/sitespeedio/sitespeed.io/pull/5107">#5107</a>.<br>
+- A click on a long task in the waterfall, in Visual progress or on the Rendering tab opens that task on the CPU tab, so you do not have to find it again by its time. Chrome run pages get the CPU tab also without <code>--cpu</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5109">#5109</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5122">#5122</a>.<br>
+- The waterfall shows the long tasks before First Contentful Paint. They were not drawn at all, and that is often the task that delays the first paint: on a Wikipedia replay the longest task of the run was only on the CPU tab. TBT does not count them, so the part of a task before FCP is grey <a href="https://github.com/sitespeedio/sitespeed.io/pull/5111">#5111</a>.<br>
+- When you hover FCP, LCP or a User Timing mark in the waterfall, the tooltip shows the video frame of that time, so you see what the user saw without looking for the same time on the Rendering tab. It uses every frame of the video, not the 100 ms steps of the filmstrip, so a paint between two steps shows <a href="https://github.com/sitespeedio/sitespeed.io/pull/5117">#5117</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5118">#5118</a>.<br>
+- A link to a page summary that you paste in Slack, Teams or Mastodon gets a preview with the median Web Vitals and their grades. With <code>--resultBaseURL</code>, the preview also has the screenshot of the median run <a href="https://github.com/sitespeedio/sitespeed.io/pull/5128">#5128</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- A shared or bookmarked link to any Metrics-tab card opened on the default tab with the target hidden, so the card looked empty. Every Metrics-tab anchor now resolves to its tab so deep links land on the card they name #4874.<br>
-- The Cumulative Layout Shift list showed sub-0.01 shifts that printed as &quot;0.000&quot; and &quot;0% of CLS&quot;, a row that reads like a bug, and disagreed with the screenshot beside it, which only highlights shifts above 0.01. The list now shows shifts of 0.01 and up while smaller ones stay counted in the score and the verdict, and a page whose whole CLS is tiny movements gets an honest empty state pointing at the video #4878.<br>
-- The Coach Page info card was lopsided, stacking Document, DOM structure and Storage and connection in the left column while the right showed only a short Resource hints card. Storage and connection moved to the right column so the two end at roughly the same height, and the right column is no longer empty on pages that ship no resource hints #4872.<br>
+- In the waterfall, the runs in one HAR no longer share connections. Browsertime starts a new browser for each run, so the runs use the same connection ids, and the waterfall gave the later runs the connections of the first: in a 5-run HAR, 24 of 60 requests showed the connect and TLS times of another run <a href="https://github.com/sitespeedio/sitespeed.io/pull/5108">#5108</a>.<br>
+- A page that is the same in every test, like a frozen copy of an article, got no Trend tab: the statistics gave a text instead of a p-value, and the tab failed. Such windows now never alert <a href="https://github.com/sitespeedio/sitespeed.io/pull/5123">#5123</a>.<br>
+- The connection view is hidden when the HAR has no connection ids. The Firefox HAR has none yet, because WebDriver BiDi does not give them, so the view did nothing <a href="https://github.com/sitespeedio/sitespeed.io/pull/5124">#5124</a>.<br>
+- Axe core 4.14.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5126">#5126</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.3.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.3.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.3.0</guid>
-            <pubDate>Wed, 22 Jul 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.3.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.3.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.3.0</guid>
+            <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- The per-URL summary page leads with an action-first hero (what the user saw, the Coach score and the top fixes) instead of a box of numbers #4867.<br>
-- The CrUx tab opens with a Core Web Vitals verdict and draws the field-data breakdowns as donuts #4865.<br>
-- The Axe tab sorts violations worst-first, leads with a verdict and shows a real clean state when nothing failed #4866.<br>
-- The Coach Page info card groups the facts and explains each value in plain language #4870.<br>
-- Report composition donuts and cleanups #4871:<br>
+- Browsertime 29.8.0 and 29.8.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5099">#5099</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5106">#5106</a>. The text cursor is hidden while the video records: a search box with autofocus made each blink a visual change, so Last Visual Change was the end of the recording (3 to 5 seconds on pages that are done after half a second). Last Visual Change goes down for pages with a focused text field after you update; use <code>--browsertime.videoParams.hideTextCursor false</code> to keep the cursor. The visual elements are read just before the video stops, so the largest image is no longer 0 or the wrong element when the page changes after the video. The layout shift screenshot is taken after the CLS is read, so a late banner that counts in the CLS also has its boxes. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
+- The new metric Last Large Visual Change: the last frame where at least 1% of the screen changed. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording, so that metric jumps between runs. The Visual milestones card shows Last Large Visual Change when it is earlier than Last Visual Change, and the Detailed summary has a row for it. It has a friendly name, so you can use it in budgets and in the pages table, and it goes to Graphite with the other visual metrics <a href="https://github.com/sitespeedio/sitespeed.io/pull/5100">#5100</a>.<br>
+- The LCP card tells when Chrome&#39;s LCP comes after the video. Chrome keeps updating LCP until the user does something, and browsertime reads it seconds after the video has stopped, so a banner that shows late, like the Wikimedia Germany donation banner 10 seconds after the page looked done, becomes the LCP while the video never shows it. The card now says so, names the element, tells which was the largest paint in the video, and shows the last video frame with that paint marked next to the LCP screenshot with Chrome&#39;s element highlighted. The metric itself is not changed: it is what Chrome reports <a href="https://github.com/sitespeedio/sitespeed.io/pull/5096">#5096</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5102">#5102</a>.<br>
+- The Cumulative Layout Shift section tells when the worst shift comes after the video, for example a late banner. Before, the frames of the burst showed nothing, because the video had stopped <a href="https://github.com/sitespeedio/sitespeed.io/pull/5097">#5097</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- Score bands are inclusive at 80 and 90, so an exactly-80 score is no longer colored as a failure #4868.<br>
-- The summary hero&#39;s verdict phrases no longer look spaced out before their commas #4869.<br>
+- Coach core 9.4.1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5103">#5103</a>. The referrer policy advice accepts a <code>Referrer-Policy</code> header and not only a meta tag, and in the Content-Security-Policy advice <code>&#39;unsafe-inline&#39;</code> for styles costs less than for scripts. See the <a href="https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md">Coach changelog</a>.<br>
+- The LCP card marks the LCP element on the last video frame instead of showing the LCP screenshot. The screenshot is taken seconds after the video, so it could show a page the video never showed: on the Wikipedia mobile Sweden page the screenshot had the donation banner and nothing else in the report had it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5098">#5098</a>.<br>
+- The paint labels on the axis of the render blocking requests card were drawn on top of each other when First Contentful Paint came close to the Largest Contentful Paint, and the time wrapped onto a second line. FCP is now named in the end label together with LCP when it is in the last part of the axis, and FCP was no longer named twice when the paints were within 100 ms <a href="https://github.com/sitespeedio/sitespeed.io/pull/5101">#5101</a>.<br>
+- On the Trend tab, tests next to each other on the edge of the chart printed their values on top of each other. They now share one label with the range of their values <a href="https://github.com/sitespeedio/sitespeed.io/pull/5104">#5104</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[sitespeed.io 42.2.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.2.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#42.2.0</guid>
-            <pubDate>Mon, 20 Jul 2026 00:00:00 GMT</pubDate>
+            <title><![CDATA[sitespeed.io 44.2.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</guid>
+            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[<strong>Added</strong><br>
-- Browsertime 28.2 #4862, with the report surfacing its new visual diagnostics #4863. <code>--videoParams.filmstripDiff</code> adds a Diff toggle in the filmstrip lightbox (working on file:// too, where a tainted canvas used to block it) and a heatmap that tells a restless element apart from sub-pixel noise that inflates Last Visual Change and Speed Index. <code>--videoParams.noiseTolerance</code> ignores that noise at the source.<br>
-- The Rendering tab&#39;s &quot;Why was rendering delayed?&quot; section now opens with a verdict, and the render-blocking requests are one sortable table named by file (ResourceLoader <code>load.php</code> batches by their first module) with each download drawn on a clock ending at the paint, so a late-injected resource is visibly not the culprit Chrome&#39;s blocking flag makes it look like. Falls back to the pagexray shape without bars when the run has no HAR (Safari, old data) #4856 #4859.<br>
-- The Rendering tab&#39;s style cards lead with a verdict on whether to act and where, and Chrome&#39;s raw invalidation reasons (<code>Affected by :has()</code>, <code>Inline CSS style declaration was mutated</code>) are translated to plain language with a one-line fix on the four a developer can act on #4857 #4861.<br>
-- Web fonts, the classic &quot;document done, text late&quot; cause, appear in the render-blocking table as context rows flagged when they finished after a paint. With browsertime 28.2 the style-invalidation split uses the real first-paint boundary from the trace instead of guessing by reason category #4858.<br>
-- The playback timeline marks when the main thread was busy: the run&#39;s long tasks draw as a thin red band under the axis, so a filmstrip stall shows whether the CPU was the cause without leaving the tab #4860.<br>
+- Coach core 9.4.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5095">#5095</a>. Three new best practice rules: a page that tells search engines to not index it (<code>noindex</code> in a robots meta tag or an <code>X-Robots-Tag</code> header), JSON-LD structured data that search engines and AI systems cannot use, and missing or relative Open Graph tags for the preview of a shared link. Firefox and Safari no longer get an error for Cumulative Layout Shift, a metric they cannot measure, so their best practice and overall Coach scores go up. The modern image formats advice now checks the format the server sent and not the file extension, so an image service that answers a <code>.jpg</code> URL with WebP or AVIF is no longer flagged. A Content-Security-Policy in a meta tag counts, and scaled SVG images are no longer flagged. See the <a href="https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md">Coach changelog</a>.<br>
 <br>
 <strong>Fixed</strong><br>
-- The CPU tab&#39;s bar lists now line up: each row was its own grid, so bars started at a different x position whenever the value text length changed #4855.<br>
-- Shared links to the newer Rendering anchors (<code>#slow-ttfb</code>, <code>#recalculate-style</code>, <code>#reflows-before-paint</code>, <code>#main-thread-animations</code>) loaded onto the default tab with the target hidden #4859.<br>
-- The render-blocking document row disappeared on sites that redirect to a trailing slash #4857.<br>
+- The names on the boxes in the video frames of the Cumulative Layout Shift section could cover each other: on the Wikipedia Obama page the name of the donation banner, the element that caused the shift, showed as one letter under the name of the header. Each box now has a number, and a list below the frames names each element and tells if it changed size or how far it moved, with the likely cause as number 1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5093">#5093</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[sitespeed.io 44.1.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.1.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.1.0</guid>
+            <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- The Cumulative Layout Shift section groups shifts that happen less than 250 ms apart into one burst. A banner that animates in over 28 frames gave 28 almost identical rows; now it is one row with its time, its share of the score and the elements that moved. The verdict names an element that changed size as the likely cause. When no element did, it says how far the content moved, because Chrome reports the elements that moved and not what pushed them. With a video, the frames just before and after the worst burst show where the elements were and where they ended up. The screenshot is taken at the end of the test, so it could not show the page when it moved. The cause and the frames need Browsertime 29.7.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5089">#5089</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5090">#5090</a>.<br>
+- When the Last Visual Change changed less than 1% of the screen, the Visual milestones card says so and gives the time of the last change of 1% or more, and the filmstrip on the Rendering tab rings the spot that changed. A very small change can set Last Visual Change seconds after the page looked done: on a Wikipedia article a pulsing dot under the watchlist icon moves it to the end of the recording. It needs <code>--videoParams.filmstripDiff</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5074">#5074</a>.<br>
+- Each dot in the Trend tab links to its test when you use <code>--resultBaseURL</code>, so when the trend shows a jump you can open that test directly. The trend history now keeps two weeks of tests (and always at least 32), so you can see if a new value is a new level or one the page already had. Only the last 32 tests are compared, so the alerts do not change <a href="https://github.com/sitespeedio/sitespeed.io/pull/5054">#5054</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5055">#5055</a>.<br>
+- A WebPageReplay test in Docker can limit the download speed with <code>DOWNLOAD</code> (kbit/s). Before, a replay only got the latency, so a 3g replay and a cable replay differed only in latency <a href="https://github.com/sitespeedio/sitespeed.io/pull/5082">#5082</a>.<br>
+- Coach core 9.3.0 with PageXray 5.1.0 and third-party-web 0.30.0. The first and third party advice is more correct: on Wikipedia every request was first party <a href="https://github.com/sitespeedio/sitespeed.io/pull/5073">#5073</a>.<br>
+- Chrome 159, Firefox 162 and Edge 159 in the Docker container <a href="https://github.com/sitespeedio/sitespeed.io/pull/5065">#5065</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5080">#5080</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5081">#5081</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5088">#5088</a>.<br>
+- Browsertime 29.7.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5075">#5075</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5091">#5091</a>. The layout shift screenshot is readable on pages with many shifts and shows the shifts that give the CLS score, the elements that shifted have readable names, and each shift has where the elements were before and after. See the <a href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md">Browsertime changelog</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- A CrUx page without data no longer fails the test. Google only has data for pages and origins with enough Chrome users, and the CrUx plugin sent &quot;chrome ux report data not found&quot; as an error, so sitespeed.io exited with 1 for a test that worked: in CI, and in onlinetest, where most Wikipedia article pages failed. The CrUx tab now says why there is no data and uses the origin data for the verdict. Other CrUx errors, such as a key that is not valid, still fail the test <a href="https://github.com/sitespeedio/sitespeed.io/pull/5067">#5067</a>.<br>
+- The trend and compare plugins failed with <code>ENAMETOOLONG</code> for long URLs. The files are named after the URL with its query string, and a Grafana dashboard URL gave a 342 character name, more than the 255 bytes Linux allows, so the trend never saved a history for that page. A long name now gets a short hash, and names that already fit do not change, so existing baselines and trend histories are still found <a href="https://github.com/sitespeedio/sitespeed.io/pull/5057">#5057</a>.<br>
+- Adding an emulated mobile test to onlinetest with <code>--api.*</code> did not work. With <code>--mobile</code> before the URL, the URL was read as the value of <code>--mobile</code> and the server got a test without a URL. With <code>--api.testType emulatedMobile</code> the test ran as desktop <a href="https://github.com/sitespeedio/sitespeed.io/pull/5076">#5076</a>.<br>
+- The Compare tab warned that every WebPageReplay comparison could be unreliable. It had its own minimum of 21 runs, while with WebPageReplay the compare plugin only asks for 10, so the tab and the log said opposite things <a href="https://github.com/sitespeedio/sitespeed.io/pull/5053">#5053</a>.<br>
+- The Trend tab is easier to read. The charts show the alert limit and the median of the earlier tests, one spike no longer flattens the rest, and a wobble of 16 ms no longer fills the whole chart. The headline no longer says &quot;No metric got slower&quot; next to an amber row: it says that no metric reached the alert limit <a href="https://github.com/sitespeedio/sitespeed.io/pull/5056">#5056</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5060">#5060</a>.<br>
+- The Rendering tab said &quot;Rendering was not meaningfully delayed&quot; when the first paint waited for scripts that block the parser at the end of the body. It counted only the requests that Chrome marks as render-blocking, so it could say 1 blocking request while the card below listed 2. Now it counts both, and says when the paint waited 100 ms or more for them <a href="https://github.com/sitespeedio/sitespeed.io/pull/5084">#5084</a>.<br>
+- A page with a CLS that rounds to 0.000 got &quot;One shift is 100% of your 0.000 CLS&quot; and advice to reserve space. Now it says that the shifts are too small to see or to fix <a href="https://github.com/sitespeedio/sitespeed.io/pull/5070">#5070</a>.<br>
+- The Domains page marked domains as third party that PageXray and the Third party tab counted as first party, for example upload.wikimedia.org on en.wikipedia.org. It now uses the PageXray first party when you do not set <code>--firstParty</code> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5072">#5072</a>.<br>
+- The milestone labels in the report no longer cover each other. FCP and LCP on the same paint share one flag on the Summary tab, the Rendering tab and the Visual milestones card put each label in a row where it has room, and the labels no longer run into the phase bar <a href="https://github.com/sitespeedio/sitespeed.io/pull/5062">#5062</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5064">#5064</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5066">#5066</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5068">#5068</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5069">#5069</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5071">#5071</a>.<br>
+- WebPageReplay is updated to the December version. When the browser cancelled a request during the recording, which is common for late beacons and ads, every replay served an HTTP 500 or a cut-off body, and a request could get the response recorded for another method. Replayed metrics can change a little after the update <a href="https://github.com/sitespeedio/sitespeed.io/pull/5083">#5083</a>.<br>
+- Updated cross-spawn to 7.1.2, so the Docker security scan passes. The bug only affects Windows <a href="https://github.com/sitespeedio/sitespeed.io/pull/5059">#5059</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>

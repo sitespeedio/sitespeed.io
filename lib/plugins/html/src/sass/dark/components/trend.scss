@@ -1,0 +1,225 @@
+//
+// Trend tab — one dot for each test, coloured like the baseline and
+// current series of the Compare tab. Rows, chips and legend reuse the
+// compare classes. Dots are HTML, not SVG: a stretched SVG turns
+// circles into ellipses (the same lesson as the Compare strip).
+//
+// The chip goes under the numbers, so the chart gets the width of the
+// chip column. Each row is its own grid, so the columns must be fixed to
+// line up the charts.
+.trend-card .cmp-metric {
+  grid-template-columns: 170px minmax(0, 1fr) 190px;
+
+  .cmp-metric-name,
+  .cmp-metric-strip {
+    grid-row: span 2;
+  }
+
+  .cmp-metric-delta {
+    align-self: end;
+  }
+
+  .cmp-metric-chip {
+    grid-column: 3;
+    align-self: start;
+  }
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr 140px;
+
+    .cmp-metric-name,
+    .cmp-metric-strip {
+      grid-row: auto;
+    }
+
+    .cmp-metric-chip {
+      grid-column: auto;
+    }
+  }
+}
+
+// The values of the scale go in a column left of the chart, where they
+// cannot cover the dots.
+.trend-plot {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 6px;
+
+  .trend-axis,
+  .trend-note {
+    grid-column: 2;
+  }
+}
+
+.trend-note {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: $color--text-muted;
+}
+
+.trend-note-creep--slower {
+  color: $color--warning;
+  font-weight: 600;
+}
+
+.trend-scale {
+  position: relative;
+}
+
+.trend-scale-value {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: $color--text-muted;
+  font-variant-numeric: tabular-nums;
+
+  // The limit is above its line and the median under its line, so the
+  // two values never cover each other.
+  &--alert,
+  &--above { transform: translateY(calc(-100% - 2px)); }
+  &--below { transform: translateY(2px); }
+  &--alert { color: $color--error; }
+}
+
+.trend-chart {
+  position: relative;
+  height: 64px;
+  border-bottom: 1px solid $color--border;
+}
+
+.trend-current {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: rgba($cmp--current, 0.08);
+}
+
+// The line is the limit where the test alerts. No fill above it: a test
+// also needs p below 0.01 to alert, so a noisy test above the line is
+// not an alert.
+.trend-alert {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-bottom: 1px dashed $color--error;
+}
+
+.trend-baseline {
+  position: absolute;
+  border-top: 1px dashed $color--border-strong;
+}
+
+.trend-band {
+  position: absolute;
+  right: 0;
+  background: rgba($cmp--baseline, 0.22);
+}
+
+.trend-current-median {
+  position: absolute;
+  right: 0;
+  border-top: 2px solid $cmp--current;
+}
+
+.trend-dot {
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+
+  &--baseline { background: $cmp--baseline; }
+  &--current { background: $cmp--current; }
+  &--history { background: $color--border-strong; }
+}
+
+// A test outside the scale sits on the edge, with its value beside it.
+.trend-edge-value {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: $color--text-secondary;
+  font-variant-numeric: tabular-nums;
+
+  .trend-dot--high &::before { content: '\25B2  '; }
+  .trend-dot--low &::before { content: '\25BC  '; }
+
+  .trend-dot--right & {
+    left: auto;
+    right: 12px;
+  }
+}
+
+// A linked dot gets a bigger target than its 8px, and a ring on hover.
+a.trend-dot {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+
+  &:hover,
+  &:focus-visible {
+    z-index: 2;
+    outline: none;
+    box-shadow: 0 0 0 2px $color--surface-card, 0 0 0 4px $color--text;
+  }
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 0.66rem;
+  color: $color--text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-swatch--history { background: $color--border-strong; }
+
+.trend-swatch--alert {
+  display: inline-block;
+  width: 18px;
+  height: 9px;
+  border-bottom: 1px dashed $color--error;
+}
+
+.trend-swatch--baseline {
+  display: inline-block;
+  width: 18px;
+  border-top: 1px dashed $color--border-strong;
+}
+
+.trend-swatch--band {
+  display: inline-block;
+  width: 18px;
+  height: 9px;
+  background: rgba($cmp--baseline, 0.22);
+}
+
+.trend-swatch--current-median {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid $cmp--current;
+}
+
+.cmp-metric-delta small.trend-limit { color: $color--error; }
+
+// The list of possible causes has the same text as the lines around it
+.trend-causes {
+  font-size: 0.85rem;
+  color: $color--text-secondary;
+  margin: 2px 0 0;
+  padding-left: 20px;
+}
