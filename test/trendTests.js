@@ -21,6 +21,7 @@ import {
   getCauseWindows,
   getSetupChanges,
   getUnseenCauses,
+  getWindowSizes,
   BASELINE_TESTS,
   CURRENT_TESTS
 } from '../lib/plugins/trend/trend.js';
@@ -77,6 +78,33 @@ test('The current window is the last tests', t => {
   const windows = getWindows(historyOf(values), LCP);
   t.is(windows.baseline.length, BASELINE_TESTS);
   t.deepEqual(windows.current, [1200, 1200, 1200, 1200]);
+});
+
+test('A page tested every 2 hours compares the last day with the week before', t => {
+  const history = historyEvery(2, 14 * 12);
+  const sizes = getWindowSizes(history.tests.map(test => test.timestamp));
+  t.deepEqual(sizes, { current: 12, baseline: 84 });
+  const windows = getWindows(history, LCP);
+  t.is(windows.current.length, 12);
+  t.is(windows.baseline.length, 84);
+  t.is(windows.current.at(-1), 14 * 12 - 1);
+});
+
+test('A page tested once a day compares the last 4 tests with the 28 before', t => {
+  const history = historyEvery(24, 40);
+  t.deepEqual(getWindowSizes(history.tests.map(test => test.timestamp)), {
+    current: CURRENT_TESTS,
+    baseline: BASELINE_TESTS
+  });
+});
+
+test('The first windows of a page tested often are 4 and 28 tests', t => {
+  // 32 tests in less than 3 days
+  const history = historyEvery(2, 32);
+  t.deepEqual(getWindowSizes(history.tests.map(test => test.timestamp)), {
+    current: CURRENT_TESTS,
+    baseline: BASELINE_TESTS
+  });
 });
 
 test('A clear and big enough change is slower', t => {
@@ -392,6 +420,42 @@ test('The Trend tab names the metric that got slower', t => {
   });
   t.regex(html, /Largest contentful paint got 20% slower/);
   t.regex(html, /cmp-chip--error">slower/);
+});
+
+test('Many tests get one dot for a group of tests', t => {
+  const tests = Array.from({ length: 168 }, (_, index) => ({
+    timestamp: new Date(
+      Date.UTC(2026, 10, 1) + index * 7_200_000
+    ).toISOString(),
+    values: { [LCP]: 1000 + (index % 5) }
+  }));
+  const html = renderTab({
+    metrics: {
+      googleWebVitals: {
+        largestContentfulPaint: {
+          isSlower: 0,
+          change: 0,
+          pValue: 0.5,
+          baselineMedian: 1002,
+          currentMedian: 1002,
+          limit: 1102
+        }
+      }
+    },
+    tests,
+    missing: [],
+    followed: [LCP],
+    required: BASELINE_TESTS + CURRENT_TESTS,
+    currentTests: 12,
+    baselineTests: 84
+  });
+  const dots = html.match(/class="trend-dot trend-dot--\w+/g);
+  t.true(dots.length <= 60);
+  // 12 tests in the last day, 3 tests for each dot
+  t.is(dots.filter(dot => dot.endsWith('current')).length, 4);
+  t.is(dots.filter(dot => dot.endsWith('baseline')).length, 28);
+  t.regex(html, /3 tests from 2026-\d\d-\d\d \d\d:\d\d: median/);
+  t.regex(html, /The last 12 tests \(from/);
 });
 
 test('Tests next to each other on the edge of the chart get one label', t => {
