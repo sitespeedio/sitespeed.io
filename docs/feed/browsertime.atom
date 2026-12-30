@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>browsertime-release-feed</id>
     <title>browsertime release feed</title>
-    <updated>2026-12-29T18:34:20.713Z</updated>
+    <updated>2026-12-30T13:43:45.428Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,57 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.16.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.16.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.16.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-30T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- <code>--consent</code> and <code>commands.consent</code> find the consent buttons of the GOV.UK Design System (<em>Accept additional cookies</em> and <em>Reject additional cookies</em>), which many UK public sites use, and the reject button of Skatteverket (<em>Tillåt endast nödvändiga</em>) <a href="https://github.com/sitespeedio/browsertime/pull/2733">#2733</a>.<br>
+- <code>--consent</code> and <code>commands.consent</code> find Swedish consent buttons that say <em>kakor</em> and not <em>cookies</em>, for example <em>Godkänn alla kakor</em> and <em>Godkänn nödvändiga kakor</em> on Polisen <a href="https://github.com/sitespeedio/browsertime/pull/2734">#2734</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- <code>--consent</code> finds the consent button when the dialog is built of web components, where the text is on a component like <code>&lt;my-button&gt;Accept&lt;/my-button&gt;</code> and the real button is in its shadow root, also when that is inside another shadow root. Before, the test measured the page under the dialog, for example on Skatteverket <a href="https://github.com/sitespeedio/browsertime/pull/2732">#2732</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.15.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.15.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.15.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-30T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- <code>--consent</code> and <code>commands.consent</code> find the consent button in more languages: Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Lithuanian, Latvian, Catalan and Turkish, and more texts in Czech and Estonian, for example <em>Prijať všetko</em>, <em>Sprejmi vse</em> and <em>Pieņemt visus</em>. A site with its own consent dialog in one of those languages was measured under the dialog <a href="https://github.com/sitespeedio/browsertime/pull/2731">#2731</a>.<br>
+- <code>--consent</code> finds the consent buttons of the BBC (<em>I agree</em> and <em>I do not agree</em>) and of ERR in Estonia (<em>Nõustun kõigi küpsistega</em> and <em>Nõustun vajalike küpsistega</em>) <a href="https://github.com/sitespeedio/browsertime/pull/2730">#2730</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[browsertime 29.14.0]]></title>
+        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.14.0</id>
+        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.14.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
+        <updated>2026-12-30T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- <code>--consent</code> and <code>commands.consent</code> find more consent buttons: <em>accept and continue</em> in all the supported languages (for example <em>Zustimmen und weiter</em>, <em>Accetta e continua</em> and <em>Hyväksy ja jatka</em>), and more Polish texts (<em>Przejdź do serwisu</em>, <em>Zezwól na wszystkie</em> and <em>Odrzuć</em>). Many news sites show a consent wall where the only other choice is a paid subscription, so the test measured the consent wall instead of the page <a href="https://github.com/sitespeedio/browsertime/pull/2727">#2727</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- <code>--consent</code> clicks the Cookiebot button when the site also uses the IAB consent framework. The Cookiebot API did not save the IAB consent there, so the dialog came back and the test measured the page under it, while the result said that the consent was given <a href="https://github.com/sitespeedio/browsertime/pull/2728">#2728</a>.<br>
+- Firefox on Linux: the settings in the result show the path to Firefox. Before, they showed <code>[object Object]</code> <a href="https://github.com/sitespeedio/browsertime/pull/2726">#2726</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[browsertime 29.13.0]]></title>
         <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.13.0</id>
@@ -127,54 +178,6 @@
 - The INP details (<code>pageinfo.interactionToNextPaintInfo</code>) now have <code>contentfulPaint</code> in Chrome 151 and later: when the largest content that the INP interaction painted was on the screen (ms after the interaction), its size, its URL if it is an image and its element. INP ends at the next paint, but the content that the interaction shows, like a new list or an opened menu, can paint later. Browsers without Interaction Contentful Paint give no value <a href="https://github.com/sitespeedio/browsertime/pull/2703">#2703</a>.<br>
 - Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and <code>timings.containerTimings</code> gets the first and the last paint in it, the painted area and the last painted element. The API is not on by default in the browsers yet, so Browsertime turns it on in Chrome and Edge (<code>--enable-blink-features=ContainerTiming</code>) and in Firefox (<code>dom.enable_container_timing</code>). If you give your own <code>--chrome.args=enable-blink-features=...</code>, Browsertime adds <code>ContainerTiming</code> to it, because Chrome only uses the last copy of a switch. Pages without the attribute get no container timings <a href="https://github.com/sitespeedio/browsertime/pull/2704">#2704</a>.<br>
 - The Google Web Vitals (<code>googleWebVitals</code>) now have INP for Firefox and Safari 26.2 and later, and TTFB for Firefox. Browsertime already collected the values, but only Chrome copied them there, so the tools that read the Web Vitals, like budgets, Graphite and compare, had no INP for Firefox and Safari <a href="https://github.com/sitespeedio/browsertime/pull/2705">#2705</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.9.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.9.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.9.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-12-17T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Long tasks and CPU time for Firefox, read from the Gecko profile (<code>--firefox.geckoProfiler</code>). Firefox has no Long Task API for pages, so a Firefox test had no long tasks, no Total Blocking Time and almost no CPU data, also when the profiler had recorded everything. Browsertime now reads the main thread of the tested page from the profile: the time per kind of work in <code>cpu.categories</code> (in Firefox&#39;s own categories), the CPU time per script in <code>cpu.urls</code>, and the long tasks. The long tasks go where the Chrome long tasks go (<code>pageinfo.longTask</code> and the long task metrics), so the HAR gets them the same way. Total Blocking Time is not added to the Google Web Vitals, because the profiler makes the tasks longer than in a run without it <a href="https://github.com/sitespeedio/browsertime/pull/2698">#2698</a>.<br>
-- New connectivity profile <code>wifi</code> (<code>-c wifi</code>): 240 Mbps down, 120 Mbps up and 1 ms RTT, the same as WebPageTest&#39;s WiFi profile (WebPageTest says 2 ms: our profiles use half of WebPageTest&#39;s RTT, like <code>cable</code> with 14 ms where WebPageTest says 28 ms). There was no profile between <code>cable</code> (5 Mbps) and <code>native</code>, and on a server in a data centre <code>native</code> is much faster than the connection of any user <a href="https://github.com/sitespeedio/browsertime/pull/2699">#2699</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.8.1]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.1</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.1"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-12-15T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Fixed</strong><br>
-- The page scripts that read the LCP element, the visual elements, the layout shift elements and the INP element downloaded images after the test. To save the HTML tag of an element, they made a copy of it, and a copy of an <code>img</code> inside a <code>picture</code> has no <code>source</code> elements, so Chrome downloaded the fallback in its <code>src</code>: a PNG where the page loaded AVIF. Since 29.8.0 the visual elements are read before the video stops, so with <code>--visualElements</code> those downloads ended up in the HAR. On <a href="http://www.sitespeed.io">www.sitespeed.io</a> the HAR got two extra PNG requests late in the waterfall, which added to the page weight and the number of requests. The copy is now made in a document without a window, which never loads anything and gives the same tag <a href="https://github.com/sitespeedio/browsertime/pull/2697">#2697</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[browsertime 29.8.0]]></title>
-        <id>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0</id>
-        <link href="https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.8.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/browsertime.png" type="image/png"/>
-        <updated>2026-12-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- New metric <code>visualMetrics.LastLargeVisualChange</code>: the last frame where at least 1% of the screen changed. A small change that never stops, like a blinking cursor or a pulsing dot, sets Last Visual Change at the end of the recording, so that metric jumps between runs and does not tell when the page looked done. On a page without such changes the two metrics are the same. It uses the filmstrip frames and does not need <code>--videoParams.filmstripDiff</code> <a href="https://github.com/sitespeedio/browsertime/pull/2695">#2695</a>.<br>
-- The text cursor is hidden while the video records, in Chrome, Edge and Firefox. A focused text field, for example a search box with autofocus, shows a blinking cursor, and each blink was a visual change: Last Visual Change was the end of the recording, 3 to 5 seconds on online.sitespeed.io where the page is done after half a second. The cursor is drawn by the browser and is not part of the page, and the style sheet that hides it adds no element to the page. Last Visual Change goes down for pages with a focused field after you update. Use <code>--videoParams.hideTextCursor false</code> to keep the cursor <a href="https://github.com/sitespeedio/browsertime/pull/2694">#2694</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The visual elements (the largest image, the largest heading and your own elements) are now read just before the video stops. They were read seconds later, so when the page changed in between, for example when a banner pushed the content down, Visual Metrics looked for an element at a place the video never showed. The metric was then 0 or the time of something else: on the Wikipedia Facebook page the largest image was 0 in about half of the runs, and it was the small wordmark instead of the infobox image <a href="https://github.com/sitespeedio/browsertime/pull/2693">#2693</a>.<br>
-- The layout shift screenshot is now taken after the scripts that read the CLS, like the LCP screenshot. It was taken before them, so a banner that showed in between counted in the CLS but the screenshot had no boxes for it: on the Wikipedia mobile Sweden page the CLS was 0.56 from the donation banner and the screenshot showed nothing. The scripts now run a little earlier, so a shift right at the end of the test can be left out of the CLS where it was counted before <a href="https://github.com/sitespeedio/browsertime/pull/2696">#2696</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
