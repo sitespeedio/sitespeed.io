@@ -283,7 +283,7 @@ export default function (eleventyConfig) {
     url: SITE_URL,
     time: new Date(),
     // Santa logo and snow. Turn off after the holidays
-    christmas: true
+    christmas: false
   });
 
   return {
