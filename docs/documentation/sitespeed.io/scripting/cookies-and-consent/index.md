@@ -65,6 +65,8 @@ export default async function (context, commands) {
 
 `commands.cache.clearKeepCookies()` works in Chrome, Edge and Firefox (Firefox in sitespeed.io 44.6.0 and later). In a user journey, give the consent on the first page and measure the next pages as usual: the consent cookies stay.
 
+In a script, the consent and the test run in the same browser, so the measured page uses the connection that the consent page load opened: DNS, connect and TLS are not in the metrics. `--consent` with a URL gives the consent in a browser of its own and does not have that problem.
+
 If Browsertime does not find the consent dialog of your site, use one of the patterns below.
 
 ## Pattern 1: dismiss the banner before measuring

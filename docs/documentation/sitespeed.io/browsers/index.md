@@ -232,7 +232,7 @@ Most sites in Europe show a cookie consent dialog on the first visit. Each run s
 docker run --rm -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} https://www.example.com/ --consent accept
 ~~~
 
-Before each run, the browser loads the URL and gives the consent. Then it clears the cache but keeps the cookies, goes to a blank page, and tests the URL. So the test has the consent cookies and a cold cache, and the consent page load is not part of the metrics.
+Before each run, a browser loads the URL, gives the consent and closes. Then the test starts a new browser with the same profile and an empty cache, and tests the URL. So the test has the consent cookies, a cold cache and no open connections, like a visitor that comes back another day, and the consent page load is not part of the metrics. Before sitespeed.io 44.11.1, the test ran in the same browser as the consent and used its connection, so DNS, connect and TLS were missing from the measured page.
 
 Browsertime gives the consent in this order:
 
@@ -248,7 +248,8 @@ Some things to know:
 
 * It works in Chrome, Edge and Firefox (Firefox in sitespeed.io 44.6.0 and later). They can clear the cache and keep the cookies. Safari can not.
 * It works when you test a URL. In a script, use `commands.consent.accept()` or `commands.consent.reject()`.
-* Each run loads the page one extra time, so the test takes longer.
+* Each run loads the page one extra time in a browser of its own, so the test takes longer.
+* On Android, the consent is given in the same browser as the test, so the test uses the connection of the consent page load.
 * A dialog that is not a consent dialog, like a language or country chooser, is not closed.
 * Some dialogs have no button that rejects in one click, only a button like *Customize or reject* that opens more settings. Then `reject` finds no consent.
 * The result tells if the consent was given (sitespeed.io 44.10.0 and later). `info.consent` in the Browsertime JSON has the mode and how the consent was given in each run, for example `{"mode": "accept", "given": ["button with the text \"godta alle\" in an iframe"]}`. An empty string means that it found no consent in that run.
@@ -368,7 +369,7 @@ We use [Browsertime](https://github.com/sitespeedio/browsertime) to drive the br
 3. If you add a request header, a cookie, use Basic Auth, block domains, or clear the cache browser-side, the browser will open the [Browsertime extension](https://github.com/sitespeedio/browsertime-extension) and do what you asked.
 4. If you configured a <code>--preScript</code> it runs next.
 5. If you configured a <code>--preURL</code> the browser navigates to that URL (you should only do that if you don't use a **preScript**).
-6. If you configured <code>--consent</code> the browser loads the URL, gives the cookie consent, clears the cache but keeps the cookies, and goes to a blank page.
+6. If you configured <code>--consent</code>, a browser with the same profile loaded the URL and gave the cookie consent before step 2. Now the browser clears the cache but keeps the cookies.
 7. If you configured the video, the video starts to record the screen.
 8. We ask the browser to navigate to the URL (using JavaScript).
 9. Check if the URL in the browser has changed to the configured URL (check every 500 ms, time out after 50 s).
