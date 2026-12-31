@@ -12063,7 +12063,7 @@
                       },
                       "spec": {
                         "refCount": 0,
-                        "target": "alias($base.$path.$testname.pageSummary.$group.$page.$browser.$connectivity.browsertime.statistics.cpu.longTasks.lastLongTask.$function, 'Last CPU long task')",
+                        "target": "alias(removeBelowValue($base.$path.$testname.pageSummary.$group.$page.$browser.$connectivity.browsertime.statistics.cpu.longTasks.lastLongTask.$function, 1), 'Last CPU long task')",
                         "textEditor": false
                       }
                     },
