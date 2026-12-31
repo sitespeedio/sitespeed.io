@@ -37,7 +37,12 @@ if loaf
     //- (load.php[startup], …). An "external" script whose URL is the
     //- page itself is an inline script — say so instead of rendering
     //- the article name as if it were a file.
-    - const loafDisplayName = sc => sc.label || (sc.sourceURL ? (sc.sourceURL === loafPageUrl ? 'inline script in the document' : loafScriptName(sc.sourceURL)) : (sc.invoker || 'unknown'))
+    //- A third party file name such as gtag/js tells little, so use the
+    //- name of the tool from the third party data of the same run.
+    - const loafToolByHost = new Map()
+    - if (thirdpartyRun && thirdpartyRun.assets) { for (const list of Object.values(thirdpartyRun.assets)) { for (const a of list) { try { loafToolByHost.set(new URL(a.url).hostname, a.entity.name) } catch (e) {} } } }
+    - const loafToolName = u => { if (!loafIsThirdParty(u)) return undefined; try { return loafToolByHost.get(new URL(u).hostname) } catch (e) { return undefined } }
+    - const loafDisplayName = sc => sc.label || (sc.sourceURL ? (sc.sourceURL === loafPageUrl ? 'inline script in the document' : (loafToolName(sc.sourceURL) || loafScriptName(sc.sourceURL))) : (sc.invoker || 'unknown'))
     //- The LoAF API reports how a script started and where it ran as
     //- raw spec tokens (classic-script, descendant, ...) - translate
     //- them, falling back to the raw token for values the maps miss.
