@@ -25,7 +25,14 @@ block content
           li #{failureMessage}
 
   - const documentStatus = h.documentStatus(d.pagexray && d.pagexray.pageSummary)
-  if documentStatus >= 400
+  //- Browsertime tells when a bot protection answered with
+  //- a challenge instead of the page
+  - const botChallenge = d.browsertime && d.browsertime.pageSummary && d.browsertime.pageSummary.info.botChallenge
+  if botChallenge
+    .errors
+      b #{botChallenge.by} stopped the test with a bot challenge in #{h.plural(botChallenge.runs.length, 'run')}.
+      p The metrics below are for the challenge page, not for the page that you wanted to test. The site uses bot protection that does not let the test browser in. Ask the owner of the site to allow your test machine.
+  else if documentStatus >= 400
     .errors
       b The page answered with HTTP #{documentStatus}.
       p The metrics below are for the error page that the server sent, not for the page that you wanted to test.
