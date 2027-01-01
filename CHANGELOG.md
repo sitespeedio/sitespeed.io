@@ -1,6 +1,30 @@
 
 # CHANGELOG - sitespeed.io  (we use [semantic versioning](https://semver.org))
 
+## 44.12.0 - 2027-01-01
+
+### Added
+* `--eu` tells the coach that the tested site is under EU law. Then the coach gives a warning, and a lower privacy score, when the site is served through a US company like Cloudflare, Akamai, Fastly or Amazon CloudFront. Without `--consent` it also gives an error for each tracker that runs before the user has made a choice in the consent dialog. Read [how to use it with --consent](https://www.sitespeed.io/documentation/sitespeed.io/browsers/#test-a-site-under-eu-law) [#5224](https://github.com/sitespeedio/sitespeed.io/pull/5224).
+* The page summary tells when a bot protection answered with a challenge instead of the page, for example the Cloudflare challenge *Just a moment...*. Then the metrics are for the challenge page, not for the page that you test [#5223](https://github.com/sitespeedio/sitespeed.io/pull/5223).
+* The coach knows if the run gave the cookie consent, so it can tell when trackers run although the test rejected the consent, or when the test found no consent dialog [#5221](https://github.com/sitespeedio/sitespeed.io/pull/5221).
+* The long animation frame lists name a third party script by its tool, for example *Google Tag Manager*, and not by the last part of its URL, like *js* [#5218](https://github.com/sitespeedio/sitespeed.io/pull/5218).
+* Coach core 9.8.0 and 9.9.0 [#5222](https://github.com/sitespeedio/sitespeed.io/pull/5222) [#5225](https://github.com/sitespeedio/sitespeed.io/pull/5225):
+  * New privacy advice: fonts from Google Fonts, cookies without `Secure`, `HttpOnly` or `SameSite`, trackers that run without consent, and a US company that handles the traffic to the site. Google Maps counts as a Google service in the surveillance advice.
+  * New best practice advice for the canonical link.
+  * New performance advice for pages that cannot use the back/forward cache, your own domains that still use HTTP/1.1, and CSS that is loaded with `@import`.
+  * The new advice can make the coach score of a page lower.
+* Browsertime 29.17.0 [#5226](https://github.com/sitespeedio/sitespeed.io/pull/5226): Browsertime logs an error when a bot protection stopped a run, and keeps it in the result (`info.botChallenge`).
+
+### Fixed
+* Browsertime 29.16.1 and 29.17.0 [#5226](https://github.com/sitespeedio/sitespeed.io/pull/5226):
+  * `--consent` gives the consent in a browser session of its own, and the test then runs in a new session with the same cookies. Before, the measured page reused the connection from the page load that gave the consent, so it had no DNS lookup, connect or TLS handshake, and TTFB was too fast. Expect TTFB to go up for tests with `--consent`.
+  * The Firefox HAR has the redirect URL and the content size, so the coach gives the redirect, compression and image size advice in Firefox too, as in Chrome.
+* Coach core 9.8.0 [#5222](https://github.com/sitespeedio/sitespeed.io/pull/5222):
+  * More advice says what is wrong: the title advice shows the title, each error code lists its URLs, and the meta description, content type, Google Tag Manager, YouTube, Facebook, fingerprint and layout shift advice name what they found.
+  * The referrer advice does not give full score to `unsafe-url` and `no-referrer-when-downgrade`, which send the full URL to other sites.
+  * Fixed the texts of the scaled images advice, and Firefox uses the same short render blocking text as Chrome.
+* The graph of the last long task in the Page metrics dashboard does not draw a point at 0 when the page has no long task [#5217](https://github.com/sitespeedio/sitespeed.io/pull/5217).
+
 ## 44.11.0 - 2026-12-30
 
 ### Added
