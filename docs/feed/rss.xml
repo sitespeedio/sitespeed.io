@@ -4,7 +4,7 @@
         <title>sitespeed.io release feed</title>
         <link>https://www.sitespeed.io</link>
         <description>New releases and changelog feed of sitespeed.io</description>
-        <lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 01 Jan 2027 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
@@ -15,6 +15,52 @@
         </image>
         <copyright>All rights reserved 2022, Peter Hedenskog and team</copyright>
         <atom:link href="https://www.sitespeed.io/feed/rss.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[sitespeed.io 44.12.0]]></title>
+            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.12.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.12.0</guid>
+            <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- <code>--eu</code> tells the coach that the tested site is under EU law. Then the coach gives a warning, and a lower privacy score, when the site is served through a US company like Cloudflare, Akamai, Fastly or Amazon CloudFront. Without <code>--consent</code> it also gives an error for each tracker that runs before the user has made a choice in the consent dialog. Read <a href="https://www.sitespeed.io/documentation/sitespeed.io/browsers/#test-a-site-under-eu-law">how to use it with --consent</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5224">#5224</a>.<br>
+- The page summary tells when a bot protection answered with a challenge instead of the page, for example the Cloudflare challenge <em>Just a moment...</em>. Then the metrics are for the challenge page, not for the page that you test <a href="https://github.com/sitespeedio/sitespeed.io/pull/5223">#5223</a>.<br>
+- The coach knows if the run gave the cookie consent, so it can tell when trackers run although the test rejected the consent, or when the test found no consent dialog <a href="https://github.com/sitespeedio/sitespeed.io/pull/5221">#5221</a>.<br>
+- The long animation frame lists name a third party script by its tool, for example <em>Google Tag Manager</em>, and not by the last part of its URL, like <em>js</em> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5218">#5218</a>.<br>
+- Coach core 9.8.0 and 9.9.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5222">#5222</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5225">#5225</a>:<br>
+- Browsertime 29.17.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5226">#5226</a>: Browsertime logs an error when a bot protection stopped a run, and keeps it in the result (<code>info.botChallenge</code>).<br>
+<br>
+<strong>Fixed</strong><br>
+- Browsertime 29.16.1 and 29.17.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5226">#5226</a>:<br>
+- Coach core 9.8.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5222">#5222</a>:<br>
+- The graph of the last long task in the Page metrics dashboard does not draw a point at 0 when the page has no long task <a href="https://github.com/sitespeedio/sitespeed.io/pull/5217">#5217</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[browsertime 29.17.0]]></title>
+            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.17.0</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.17.0</guid>
+            <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Added</strong><br>
+- Browsertime tells when a bot protection answered with a challenge instead of the page. Then the metrics are for the challenge page, not for the page that you test. Browsertime logs an error for each run that got a challenge, and the result has <code>info.botChallenge</code> with the name of the bot protection and the runs. It finds the Cloudflare challenge (the <code>cf-mitigated</code> header) <a href="https://github.com/sitespeedio/browsertime/pull/2740">#2740</a>.<br>
+<br>
+<strong>Fixed</strong><br>
+- The Firefox HAR has the redirect URL and the content size. The HAR from Firefox always had an empty redirect URL and a content size of 0, so tools that read the HAR saw no redirects and no content. The coach then never gave the redirect, compression and image size advice in Firefox. Compressed responses still have the content size 0, because Firefox does not give the decoded size <a href="https://github.com/sitespeedio/browsertime/pull/2738">#2738</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
+        </item>
+        <item>
+            <title><![CDATA[browsertime 29.16.1]]></title>
+            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.16.1</link>
+            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.16.1</guid>
+            <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[<strong>Fixed</strong><br>
+- <code>--consent</code> gives the consent in a browser session of its own and then tests the URL in a new browser session with the same cookies. Before, the test reused the connection and the DNS answer from the page load that gave the consent, so the measured page had no DNS lookup, connect or TLS handshake, and TTFB and the metrics after it were too fast. This works in Chrome, Edge and Firefox. Expect TTFB to go up for tests with <code>--consent</code> when you update <a href="https://github.com/sitespeedio/browsertime/pull/2736">#2736</a>.<br>
+]]></description>
+            <author>Sitespeed.io</author>
+            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
+        </item>
         <item>
             <title><![CDATA[sitespeed.io 44.11.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.11.0</link>
@@ -404,19 +450,6 @@
             <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[browsertime 29.10.1]]></title>
-            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.1</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.1</guid>
-            <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Fixed</strong><br>
-- A page that could not load now tells why. The error only said &quot;Failed to load&quot; and the URL, and the reason from the browser was lost, so you had to run again with the log to see it. Now the error has it, for example <code>Could not load https://example.com/: ERR_NAME_NOT_RESOLVED</code> or <code>ERR_CONNECTION_REFUSED</code>. The error also no longer points to a line in the code of the tool that started Browsertime, such as <code>analyzer.js line 358</code> in sitespeed.io, as if it was a line in your script <a href="https://github.com/sitespeedio/browsertime/pull/2706">#2706</a>.<br>
-- The LCP phase breakdown could show a negative element render delay, for example -82 ms. A video can paint its first frame before it is downloaded, and the delay was the time from the end of the download to the paint. Now the download is counted up to the paint, so the render delay is 0 and the phases add up to the LCP <a href="https://github.com/sitespeedio/browsertime/pull/2706">#2706</a>.<br>
-- The effective FPS in the frame stability data could be far above the refresh rate of the screen, for example 180 FPS on a page that was mostly static. Chrome can show more than one frame at the same screen refresh, and each one was counted. Now the screen updates are counted <a href="https://github.com/sitespeedio/browsertime/pull/2707">#2707</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
             <title><![CDATA[sitespeed.io 44.4.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.4.0</link>
             <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.4.0</guid>
@@ -440,20 +473,6 @@
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
         </item>
         <item>
-            <title><![CDATA[browsertime 29.10.0]]></title>
-            <link>https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/browsertime/blob/main/CHANGELOG.md#29.10.0</guid>
-            <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Long animation frames now have the style and the layout time apart, in Chrome 157 and later. The frame had only <code>styleAndLayoutStart</code>, so the time between that and the end of the frame was style, layout and paint together, and you could not tell which one made a frame slow. Each frame in <code>pageinfo.loaf</code> now has <code>styleDuration</code> and <code>layoutDuration</code>, and each script has <code>forcedStyleDuration</code> and <code>forcedLayoutDuration</code>, the time a script made the browser calculate style or layout before it was ready (layout thrashing) <a href="https://github.com/sitespeedio/browsertime/pull/2702">#2702</a>.<br>
-- The INP details (<code>pageinfo.interactionToNextPaintInfo</code>) now have <code>contentfulPaint</code> in Chrome 151 and later: when the largest content that the INP interaction painted was on the screen (ms after the interaction), its size, its URL if it is an image and its element. INP ends at the next paint, but the content that the interaction shows, like a new list or an opened menu, can paint later. Browsers without Interaction Contentful Paint give no value <a href="https://github.com/sitespeedio/browsertime/pull/2703">#2703</a>.<br>
-- Container Timing: when a part of the page painted, not only one element. Mark a container with the <code>containertiming</code> attribute (<code>&lt;section containertiming=&quot;product-list&quot;&gt;</code>), and <code>timings.containerTimings</code> gets the first and the last paint in it, the painted area and the last painted element. The API is not on by default in the browsers yet, so Browsertime turns it on in Chrome and Edge (<code>--enable-blink-features=ContainerTiming</code>) and in Firefox (<code>dom.enable_container_timing</code>). If you give your own <code>--chrome.args=enable-blink-features=...</code>, Browsertime adds <code>ContainerTiming</code> to it, because Chrome only uses the last copy of a switch. Pages without the attribute get no container timings <a href="https://github.com/sitespeedio/browsertime/pull/2704">#2704</a>.<br>
-- The Google Web Vitals (<code>googleWebVitals</code>) now have INP for Firefox and Safari 26.2 and later, and TTFB for Firefox. Browsertime already collected the values, but only Chrome copied them there, so the tools that read the Web Vitals, like budgets, Graphite and compare, had no INP for Firefox and Safari <a href="https://github.com/sitespeedio/browsertime/pull/2705">#2705</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/browsertime.png" length="0" type="image/png"/>
-        </item>
-        <item>
             <title><![CDATA[sitespeed.io 44.3.0]]></title>
             <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.3.0</link>
             <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.3.0</guid>
@@ -469,20 +488,6 @@
 - The LCP card marks the LCP element on the last video frame instead of showing the LCP screenshot. The screenshot is taken seconds after the video, so it could show a page the video never showed: on the Wikipedia mobile Sweden page the screenshot had the donation banner and nothing else in the report had it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5098">#5098</a>.<br>
 - The paint labels on the axis of the render blocking requests card were drawn on top of each other when First Contentful Paint came close to the Largest Contentful Paint, and the time wrapped onto a second line. FCP is now named in the end label together with LCP when it is in the last part of the axis, and FCP was no longer named twice when the paints were within 100 ms <a href="https://github.com/sitespeedio/sitespeed.io/pull/5101">#5101</a>.<br>
 - On the Trend tab, tests next to each other on the edge of the chart printed their values on top of each other. They now share one label with the range of their values <a href="https://github.com/sitespeedio/sitespeed.io/pull/5104">#5104</a>.<br>
-]]></description>
-            <author>Sitespeed.io</author>
-            <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>
-        </item>
-        <item>
-            <title><![CDATA[sitespeed.io 44.2.0]]></title>
-            <link>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</link>
-            <guid isPermaLink="false">https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</guid>
-            <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[<strong>Added</strong><br>
-- Coach core 9.4.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5095">#5095</a>. Three new best practice rules: a page that tells search engines to not index it (<code>noindex</code> in a robots meta tag or an <code>X-Robots-Tag</code> header), JSON-LD structured data that search engines and AI systems cannot use, and missing or relative Open Graph tags for the preview of a shared link. Firefox and Safari no longer get an error for Cumulative Layout Shift, a metric they cannot measure, so their best practice and overall Coach scores go up. The modern image formats advice now checks the format the server sent and not the file extension, so an image service that answers a <code>.jpg</code> URL with WebP or AVIF is no longer flagged. A Content-Security-Policy in a meta tag counts, and scaled SVG images are no longer flagged. See the <a href="https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md">Coach changelog</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The names on the boxes in the video frames of the Cumulative Layout Shift section could cover each other: on the Wikipedia Obama page the name of the donation banner, the element that caused the shift, showed as one letter under the name of the header. Each box now has a number, and a list below the frames names each element and tells if it changed size or how far it moved, with the likely cause as number 1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5093">#5093</a>.<br>
 ]]></description>
             <author>Sitespeed.io</author>
             <enclosure url="https://www.sitespeed.io/img/logos/sitespeed.io.png" length="0" type="image/png"/>

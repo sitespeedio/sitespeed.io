@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>sitespeed.io-release-feed</id>
     <title>sitespeed.io release feed</title>
-    <updated>2026-12-30T13:44:12.037Z</updated>
+    <updated>2027-01-01T17:23:30.241Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Peter Hedenskog</name>
@@ -16,6 +16,30 @@
     <icon>http://www.sitespeed.io/favicon.ico</icon>
     <rights>All rights reserved 2022, Peter Hedenskog and team</rights>
     <category term="Web Performance"/>
+    <entry>
+        <title type="html"><![CDATA[sitespeed.io 44.12.0]]></title>
+        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.12.0</id>
+        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.12.0"/>
+        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
+        <updated>2027-01-01T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[<strong>Added</strong><br>
+- <code>--eu</code> tells the coach that the tested site is under EU law. Then the coach gives a warning, and a lower privacy score, when the site is served through a US company like Cloudflare, Akamai, Fastly or Amazon CloudFront. Without <code>--consent</code> it also gives an error for each tracker that runs before the user has made a choice in the consent dialog. Read <a href="https://www.sitespeed.io/documentation/sitespeed.io/browsers/#test-a-site-under-eu-law">how to use it with --consent</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5224">#5224</a>.<br>
+- The page summary tells when a bot protection answered with a challenge instead of the page, for example the Cloudflare challenge <em>Just a moment...</em>. Then the metrics are for the challenge page, not for the page that you test <a href="https://github.com/sitespeedio/sitespeed.io/pull/5223">#5223</a>.<br>
+- The coach knows if the run gave the cookie consent, so it can tell when trackers run although the test rejected the consent, or when the test found no consent dialog <a href="https://github.com/sitespeedio/sitespeed.io/pull/5221">#5221</a>.<br>
+- The long animation frame lists name a third party script by its tool, for example <em>Google Tag Manager</em>, and not by the last part of its URL, like <em>js</em> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5218">#5218</a>.<br>
+- Coach core 9.8.0 and 9.9.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5222">#5222</a> <a href="https://github.com/sitespeedio/sitespeed.io/pull/5225">#5225</a>:<br>
+- Browsertime 29.17.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5226">#5226</a>: Browsertime logs an error when a bot protection stopped a run, and keeps it in the result (<code>info.botChallenge</code>).<br>
+<br>
+<strong>Fixed</strong><br>
+- Browsertime 29.16.1 and 29.17.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5226">#5226</a>:<br>
+- Coach core 9.8.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5222">#5222</a>:<br>
+- The graph of the last long task in the Page metrics dashboard does not draw a point at 0 when the page has no long task <a href="https://github.com/sitespeedio/sitespeed.io/pull/5217">#5217</a>.<br>
+]]></summary>
+        <author>
+            <name>Sitespeed.io</name>
+            <uri>https://www.sitespeed.io</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[sitespeed.io 44.11.0]]></title>
         <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.11.0</id>
@@ -202,23 +226,6 @@
 - The LCP card marks the LCP element on the last video frame instead of showing the LCP screenshot. The screenshot is taken seconds after the video, so it could show a page the video never showed: on the Wikipedia mobile Sweden page the screenshot had the donation banner and nothing else in the report had it <a href="https://github.com/sitespeedio/sitespeed.io/pull/5098">#5098</a>.<br>
 - The paint labels on the axis of the render blocking requests card were drawn on top of each other when First Contentful Paint came close to the Largest Contentful Paint, and the time wrapped onto a second line. FCP is now named in the end label together with LCP when it is in the last part of the axis, and FCP was no longer named twice when the paints were within 100 ms <a href="https://github.com/sitespeedio/sitespeed.io/pull/5101">#5101</a>.<br>
 - On the Trend tab, tests next to each other on the edge of the chart printed their values on top of each other. They now share one label with the range of their values <a href="https://github.com/sitespeedio/sitespeed.io/pull/5104">#5104</a>.<br>
-]]></summary>
-        <author>
-            <name>Sitespeed.io</name>
-            <uri>https://www.sitespeed.io</uri>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[sitespeed.io 44.2.0]]></title>
-        <id>https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0</id>
-        <link href="https://github.com/sitespeedio/sitespeed.io/blob/main/CHANGELOG.md#44.2.0"/>
-        <link rel="enclosure" href="https://www.sitespeed.io/img/logos/sitespeed.io.png" type="image/png"/>
-        <updated>2026-12-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[<strong>Added</strong><br>
-- Coach core 9.4.0 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5095">#5095</a>. Three new best practice rules: a page that tells search engines to not index it (<code>noindex</code> in a robots meta tag or an <code>X-Robots-Tag</code> header), JSON-LD structured data that search engines and AI systems cannot use, and missing or relative Open Graph tags for the preview of a shared link. Firefox and Safari no longer get an error for Cumulative Layout Shift, a metric they cannot measure, so their best practice and overall Coach scores go up. The modern image formats advice now checks the format the server sent and not the file extension, so an image service that answers a <code>.jpg</code> URL with WebP or AVIF is no longer flagged. A Content-Security-Policy in a meta tag counts, and scaled SVG images are no longer flagged. See the <a href="https://github.com/sitespeedio/coach-core/blob/main/CHANGELOG.md">Coach changelog</a>.<br>
-<br>
-<strong>Fixed</strong><br>
-- The names on the boxes in the video frames of the Cumulative Layout Shift section could cover each other: on the Wikipedia Obama page the name of the donation banner, the element that caused the shift, showed as one letter under the name of the header. Each box now has a number, and a list below the frames names each element and tells if it changed size or how far it moved, with the likely cause as number 1 <a href="https://github.com/sitespeedio/sitespeed.io/pull/5093">#5093</a>.<br>
 ]]></summary>
         <author>
             <name>Sitespeed.io</name>
