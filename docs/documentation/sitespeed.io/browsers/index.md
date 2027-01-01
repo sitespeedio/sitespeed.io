@@ -253,6 +253,32 @@ Some things to know:
 * Some dialogs have no button that rejects in one click, only a button like *Customize or reject* that opens more settings. Then `reject` finds no consent.
 * The result tells if the consent was given (sitespeed.io 44.10.0 and later). `info.consent` in the Browsertime JSON has the mode and how the consent was given in each run, for example `{"mode": "accept", "given": ["button with the text \"godta alle\" in an iframe"]}`. An empty string means that it found no consent in that run.
 
+## Test a site under EU law
+The coach can not know which law a site is under. Add `--eu` to tell it that the site is under EU law (sitespeed.io 44.12.0 and later):
+
+~~~bash
+docker run --rm -v "$(pwd):/sitespeed.io" sitespeedio/sitespeed.io:{% include version/sitespeed.io.txt %} https://www.example.com/ --eu
+~~~
+
+With `--eu` the coach:
+
+* Gives a warning, and a lower privacy score, when the site is served through a US company, for example Cloudflare, Akamai, Fastly or Amazon CloudFront. The company decrypts all traffic to the site, and US law can require it to hand over data. Without `--eu` the advice is information only and does not change the score.
+* Checks the trackers that run before the user has made a choice in the consent dialog, when the test does not use `--consent`. A site under EU law must start the trackers only after the user agrees.
+
+How `--eu` works together with `--consent`:
+
+| Options | What the test measures | What the coach checks for trackers |
+|---|---|---|
+| `--eu` | A first visit, before the user makes a choice | Each tracker is an error |
+| `--eu --consent accept` | A visitor that has accepted | Trackers are OK. If the test finds no consent dialog, each tracker is an error |
+| `--eu --consent reject` | A visitor that has rejected | Each tracker is an error |
+| `--consent accept` or `--consent reject` | As above, for a site under any law | The same as with `--eu` |
+| Neither | A first visit | Nothing, because the coach does not know if the site must ask for consent |
+
+Browsertime gives the consent in a browser session before the measured page load, and that session is not part of the result. So with `--consent` the coach can not see the trackers that run before the user clicks. To check them, test the page with `--eu` and without `--consent`.
+
+The coach only finds the trackers that it knows. When it finds none, the site can still track in other ways, for example from the server.
+
 ## Choose when to end your test
 By default sitespeed.io will use JavaScript to decide when to end the test. The script will run inside the browser and it will stop the test two seconds after the *window.performance.timing.loadEventEnd* has happened. You can also define your own JavaScript that decides when to end the test or use the `--pageCompleteCheckNetworkIdle` switch that stops the tests after 5 seconds of silence on the network.
 
