@@ -60,8 +60,8 @@ block content
             li #{error} 
               b (#{tool})
   //- The Rendering tab exists whenever there is a render story to tell:
-  //- video or filmstrip, render-blocking requests from the HAR, or
-  //- recalculate-style data from the Chrome trace. The old #video,
+  //- video or filmstrip, screenshots of the median run, render-blocking
+  //- requests from the HAR, or recalculate-style data from the Chrome trace. The old #video,
   //- #filmstrip and #requests-render-blocking anchors stay alive inside
   //- it (see rendering/index.pug and the alias mapping in tabScripts.js).
   - const hasRenderingMedia = !!(options.browsertime.video || options.browsertime.enableVideoRun || ((options.browsertime.video || options.browsertime.visualMetrics) && options.videoParams && options.videoParams.createFilmstrip) || (options.browsertime.chrome && options.browsertime.chrome.enableTraceScreenshots))
@@ -84,7 +84,9 @@ block content
   //- past the Web Vitals good threshold (800 ms, same cutoff as the
   //- why-section's ttfbSlow — keep in sync) earns the tab on its own.
   - const summaryTtfbSlow = !!(summaryCpuTimings && summaryCpuTimings.ttfb && summaryCpuTimings.ttfb >= 800)
-  - const hasRendering = hasRenderingMedia || summaryTtfbSlow || !!(d.pagexray && d.pagexray.pageSummary && d.pagexray.pageSummary.renderBlocking) || !!(summaryRecalculateStyle && (summaryRecalculateStyle.beforeFCP || summaryRecalculateStyle.beforeLCP)) || hasCpuRenderSignals
+  - const medianRunData = runPages && medianRun && runPages[medianRun.runIndex - 1] ? runPages[medianRun.runIndex - 1].data : undefined
+  - const hasMedianScreenshots = !!(medianRunData && medianRunData.browsertime && medianRunData.browsertime.run && medianRunData.browsertime.run.screenshots && medianRunData.browsertime.run.screenshots.length > 0)
+  - const hasRendering = hasRenderingMedia || hasMedianScreenshots || summaryTtfbSlow || !!(d.pagexray && d.pagexray.pageSummary && d.pagexray.pageSummary.renderBlocking) || !!(summaryRecalculateStyle && (summaryRecalculateStyle.beforeFCP || summaryRecalculateStyle.beforeLCP)) || hasCpuRenderSignals
 
   include ./tabs.pug
 
